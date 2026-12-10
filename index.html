@@ -250,7 +250,7 @@
   <div id="workspace">
     <div id="primaryCol">
       <div id="sceneWrap">
-        <canvas id="gameCanvas" width="480" height="180"></canvas>
+        <canvas id="gameCanvas" width="1440" height="540"></canvas>
         <div class="scene-tag" id="sceneTag">ACİL SERVİS — ODA 1</div>
         <div class="clock-tag" id="clockTag">20:00</div>
         <div class="rank-tag" id="rankTag">🩺 PRATİSYEN HEKİM</div>
@@ -1132,10 +1132,10 @@ function renderLocationScene() {
     drawPixelCharacter(224, 72, { shirt: '#e03131', bob: Math.sin(tick * 0.14) * 2 });
   }
 }
-
-function renderLoop() {
+  function renderLoop() {
   tick++;
   syncLocationUi();
+  ctx.setTransform(3, 0, 0, 3, 0, 0);
   ctx.clearRect(0, 0, 480, 180);
   if (state.location !== 'er') {
     renderLocationScene();
