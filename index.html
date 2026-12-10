@@ -428,14 +428,14 @@ const INTERNS = [
 ];
 
 const WORLD_BUILDINGS = [
-  { id: 'er',      name: '🏥 HASTANE ACİL',    x: 16,  y: 18, w: 92,  h: 44, color: '#1c7ed6', roof: '#1864ab' },
-  { id: 'icafe',   name: '🕹️ İNTERNET KAFE',   x: 126, y: 18, w: 98,  h: 44, color: '#d6336c', roof: '#a61e4d' },
-  { id: 'tech',    name: '🖥️ PS5 & MONİTÖR',   x: 242, y: 18, w: 102, h: 44, color: '#0ca678', roof: '#087f5b' },
-  { id: 'home',    name: '🏠 EVİM',            x: 364, y: 18, w: 96,  h: 44, color: '#7048e8', roof: '#5f3dc4' },
-  { id: 'dealer',  name: '🚗 OTO GALERİ',      x: 242, y: 122,w: 102, h: 44, color: '#2b8a3e', roof: '#237032' },
-  { id: 'diner',   name: '🍲 ESNAF LOKANTASI', x: 126, y: 122,w: 98,  h: 44, color: '#e67700', roof: '#d9480f' },
-  { id: 'pitch',   name: '⚽ HALI SAHA',       x: 16,  y: 122,w: 92,  h: 44, color: '#2f9e44', roof: '#37b24d' },
-  { id: 'canteen', name: '☕ HASTANE KANTİNİ', x: 364, y: 122,w: 96,  h: 44, color: '#495057', roof: '#343a40' }
+  { id: 'er',      name: 'HASTANE ACİL',    icon: '🏥', x: 16,  y: 18, w: 92,  h: 44, color: '#1c7ed6', roof: '#1864ab', glow: '#74c0fc' },
+  { id: 'icafe',   name: 'İNTERNET KAFE',   icon: '🕹️', x: 126, y: 18, w: 98,  h: 44, color: '#c2255c', roof: '#a61e4d', glow: '#f783ac' },
+  { id: 'tech',    name: 'PS5 & MONİTÖR',   icon: '🖥️', x: 242, y: 18, w: 102, h: 44, color: '#0ca678', roof: '#087f5b', glow: '#63e6be' },
+  { id: 'home',    name: 'EVİM',            icon: '🏠', x: 364, y: 18, w: 96,  h: 44, color: '#6741d9', roof: '#5f3dc4', glow: '#d0bfff' },
+  { id: 'dealer',  name: 'OTO GALERİ',      icon: '🚗', x: 242, y: 122,w: 102, h: 44, color: '#2b8a3e', roof: '#237032', glow: '#8ce99a' },
+  { id: 'diner',   name: 'ESNAF LOKANTASI', icon: '🍲', x: 126, y: 122,w: 98,  h: 44, color: '#d9480f', roof: '#b83b0a', glow: '#ffd8a8' },
+  { id: 'pitch',   name: 'HALI SAHA',       icon: '⚽', x: 16,  y: 122,w: 92,  h: 44, color: '#2f9e44', roof: '#237032', glow: '#b2f2bb' },
+  { id: 'canteen', name: 'HASTANE KANTİNİ', icon: '☕', x: 364, y: 122,w: 96,  h: 44, color: '#495057', roof: '#343a40', glow: '#ced4da' }
 ];
 
 function createFreshState() {
@@ -645,6 +645,15 @@ function triggerGameOver() {
   }, 'danger');
 }
 
+/* ================= MEKÂN BAZLI ALT SEKME SENKRONİZASYONU ================= */
+let lastSyncedLocation = null;
+function syncLocationUi() {
+  if (lastSyncedLocation === state.location) return;
+  lastSyncedLocation = state.location;
+  const actions = document.getElementById('mainActions');
+  if (actions) actions.style.display = state.location === 'er' ? 'grid' : 'none';
+}
+
 /* ================= 16-BİT PİKSEL-ART RENDER MOTORU (480x180) ================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -824,23 +833,70 @@ function drawDetailedHospitalRoom(spec) {
 
 function renderOpenWorldCanvas() {
   if (typeof updateOpenWorld === 'function') updateOpenWorld();
-  pxRect(0, 0, 480, 180, '#163020');
-  pxRect(0, 80, 480, 28, '#1e293b');
-  pxRect(114, 0, 10, 180, '#1e293b'); pxRect(228, 0, 10, 180, '#1e293b'); pxRect(348, 0, 12, 180, '#1e293b');
-  for (let i = 0; i < 480; i += 20) pxRect(i, 93, 10, 2, '#fcc419');
+  // Çim zemin & kaldırımlar
+  pxRect(0, 0, 480, 180, '#132a1e');
+  pxRect(0, 74, 480, 40, '#334155'); // Ana bulvar kaldırımı
+  pxRect(0, 78, 480, 32, '#111827'); // Ana bulvar asfaltı
+  pxRect(112, 0, 12, 180, '#111827');
+  pxRect(228, 0, 12, 180, '#111827');
+  pxRect(348, 0, 12, 180, '#111827');
 
+  // Kesikli sarı yol çizgileri ve yaya geçitleri
+  for (let i = 4; i < 480; i += 20) pxRect(i, 93, 10, 2, '#fcc419');
+  [113, 229, 349].forEach(rx => {
+    for (let cy = 80; cy < 108; cy += 6) pxRect(rx, cy, 10, 3, 'rgba(255,255,255,0.28)');
+  });
+
+  // Sokak lambaları & ağaçlar
+  [62, 174, 292, 412].forEach(lx => {
+    pxRect(lx, 72, 2, 5, '#94a3b8');
+    pxRect(lx - 1, 71, 4, 2, '#fef08a');
+    pxRect(lx, 110, 2, 5, '#94a3b8');
+    pxRect(lx - 1, 114, 4, 2, '#fef08a');
+  });
+  [6, 468].forEach(tx => {
+    [32, 140].forEach(ty => {
+      pxRect(tx, ty, 6, 8, '#1b4332');
+      pxRect(tx + 1, ty - 2, 4, 4, '#2d6a4f');
+    });
+  });
+
+  // Detaylı 16-bit binalar
   for (const b of WORLD_BUILDINGS) {
+    // Gölge
+    pxRect(b.x + 3, b.y + 3, b.w, b.h, 'rgba(0,0,0,0.4)');
+    // Gövde & Çatı
     pxRect(b.x, b.y, b.w, b.h, b.color);
-    pxRect(b.x, b.y, b.w, 8, b.roof);
-    pxRect(b.x + b.w / 2 - 8, b.y + b.h - 11, 16, 11, '#090d16');
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 6.5px monospace';
-    ctx.fillText(b.name, b.x + 3, b.y + 20);
+    pxRect(b.x, b.y, b.w, 10, b.roof);
+    pxRect(b.x, b.y + 10, b.w, 1, b.glow || 'rgba(255,255,255,0.35)');
+    // Tabela barı
+    pxRect(b.x + 4, b.y + 13, b.w - 8, 11, 'rgba(9,13,22,0.78)');
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 6.2px monospace';
+    ctx.fillText(b.name, b.x + 7, b.y + 21);
+    // Pencereler (sol & sağ)
+    pxRect(b.x + 8, b.y + 28, 12, 9, '#0f172a');
+    pxRect(b.x + 9, b.y + 29, 10, 7, 'rgba(254, 240, 138, 0.65)');
+    pxRect(b.x + b.w - 20, b.y + 28, 12, 9, '#0f172a');
+    pxRect(b.x + b.w - 19, b.y + 29, 10, 7, 'rgba(254, 240, 138, 0.65)');
+    // Giriş kapısı & çerçeve
+    pxRect(b.x + b.w / 2 - 9, b.y + b.h - 14, 18, 14, '#0f172a');
+    pxRect(b.x + b.w / 2 - 7, b.y + b.h - 12, 14, 12, '#1e293b');
+    pxRect(b.x + b.w / 2 - 4, b.y + b.h - 1, 8, 2, '#fcc419');
   }
+
+  // Oyuncu veya Arabası
   const wp = state.worldPlayer;
   if (state.assets.car !== 'Yok (Belediye Otobüsü)') {
-    pxRect(wp.x - 10, wp.y - 6, 20, 12, state.assets.carColor); pxRect(wp.x - 5, wp.y - 4, 10, 8, '#38bdf8');
+    pxRect(wp.x - 10, wp.y - 6, 20, 12, state.assets.carColor);
+    pxRect(wp.x - 5, wp.y - 4, 10, 8, '#38bdf8');
+    pxRect(wp.x + 8, wp.y - 5, 2, 3, '#fef08a');
+    pxRect(wp.x + 8, wp.y + 2, 2, 3, '#fef08a');
   } else {
-    pxRect(wp.x - 4, wp.y - 8, 8, 8, '#f1c2a5'); pxRect(wp.x - 5, wp.y, 10, 10, '#f8f9fa');
+    pxRect(wp.x - 4, wp.y + 9, 8, 2, 'rgba(0,0,0,0.45)');
+    pxRect(wp.x - 4, wp.y - 8, 8, 8, '#f1c2a5');
+    pxRect(wp.x - 4, wp.y - 9, 8, 3, '#2b1d14');
+    pxRect(wp.x - 5, wp.y, 10, 10, '#f8f9fa');
+    pxRect(wp.x - 2, wp.y + 1, 4, 9, '#3bc9db');
   }
 }
 
@@ -863,13 +919,55 @@ function renderLocationScene() {
     if (state.assets.hasPs5) { pxRect(298, 80, 10, 16, '#f8f9fa'); pxRect(300, 80, 2, 16, '#3bc9db'); }
     if (state.assets.car !== 'Yok (Belediye Otobüsü)') drawPixelCar(90, 152);
   } else if (loc === 'icafe') {
-    pxRect(0, 0, 480, 124, '#1a1026');
-    for (let m = 0; m < 3; m++) {
-      const mx = 60 + m * 130;
-      pxRect(mx, 44, 76, 44, '#090d16'); ctx.strokeStyle = '#d6336c'; ctx.strokeRect(mx, 44, 76, 44);
-      ctx.fillStyle = '#fcc419'; ctx.font = 'bold 7px monospace'; ctx.fillText(`MASA ${m + 1}: PS5`, mx + 12, 68);
-      pxRect(mx - 6, 92, 88, 32, '#334155');
-    }
+    // 4 Masalı Neon E-Spor & PS5 Pro İnternet Kafe
+    pxRect(0, 0, 480, 124, '#130b21');
+    pxRect(0, 124, 480, 56, '#161b2e');
+    // Üst neon duvar tabelası
+    pxRect(130, 14, 220, 16, '#090d16');
+    ctx.strokeStyle = '#f06595'; ctx.lineWidth = 1.5; ctx.strokeRect(130, 14, 220, 16);
+    ctx.fillStyle = '#3bc9db'; ctx.font = 'bold 7.5px monospace';
+    ctx.fillText('AYDIN E-SPOR • 4K PS5 PRO ARENA', 152, 25);
+
+    const setups = [
+      { label: 'M1: FC 27',  neon: '#51cf66', bg: '#1b5e20', accent: '#ffffff' },
+      { label: 'M2: GTA 6',  neon: '#f06595', bg: '#1e1b4b', accent: '#fcc419' },
+      { label: 'M3: NFS',    neon: '#3bc9db', bg: '#0f172a', accent: '#ff6b6b' },
+      { label: 'M4: TEKKEN', neon: '#fcc419', bg: '#2b1438', accent: '#ff6b6b' }
+    ];
+    setups.forEach((s, m) => {
+      const mx = 18 + m * 114;
+      // 4K Monitör çerçevesi & mini oyun ekranı
+      pxRect(mx, 44, 82, 46, '#090d16');
+      pxRect(mx + 3, 47, 76, 36, s.bg);
+      ctx.strokeStyle = s.neon; ctx.lineWidth = 1.5; ctx.strokeRect(mx, 44, 82, 46);
+      // Mini ekran içi görsel detay
+      if (m === 0) {
+        pxRect(mx + 40, 47, 1, 36, 'rgba(255,255,255,0.6)');
+        pxRect(mx + 22, 62, 5, 5, '#fcc419'); pxRect(mx + 56, 58, 5, 5, '#ff6b6b');
+      } else if (m === 1) {
+        pxRect(mx + 12, 56, 18, 16, '#334155'); pxRect(mx + 48, 54, 18, 18, '#334155');
+        pxRect(mx + 34, 68, 10, 5, '#ff6b6b');
+      } else if (m === 2) {
+        pxRect(mx + 28, 47, 26, 36, '#1e293b');
+        pxRect(mx + 40, 52 + (tick % 12), 2, 8, '#fcc419');
+        pxRect(mx + 36, 70, 10, 8, '#51cf66');
+      } else {
+        pxRect(mx + 22, 58, 8, 18, '#3bc9db'); pxRect(mx + 50, 58, 8, 18, '#e03131');
+        pxRect(mx + 34, 62, 12, 4, '#fcc419');
+      }
+      ctx.fillStyle = s.neon; ctx.font = 'bold 6.5px monospace';
+      ctx.fillText(s.label, mx + 12, 56);
+      // Monitör ayağı & Masa + RGB alt şerit
+      pxRect(mx + 36, 90, 10, 8, '#334155');
+      pxRect(mx - 4, 98, 102, 26, '#1e293b');
+      pxRect(mx - 4, 98, 102, 2, s.neon);
+      // Dikey PS5 Pro Konsol
+      pxRect(mx + 85, 76, 10, 22, '#f8f9fa');
+      pxRect(mx + 89, 76, 2, 22, '#3bc9db');
+      // Oyuncu koltuğu başlığı
+      pxRect(mx + 26, 130, 30, 34, '#0f172a');
+      pxRect(mx + 28, 132, 26, 8, s.neon);
+    });
   } else if (loc === 'tech') {
     pxRect(0, 0, 480, 124, '#0f292e');
     pxRect(80, 42, 120, 62, '#090d16'); ctx.strokeStyle = '#3bc9db'; ctx.strokeRect(80, 42, 120, 62);
@@ -900,6 +998,7 @@ function renderLocationScene() {
 
 function renderLoop() {
   tick++;
+  syncLocationUi();
   ctx.clearRect(0, 0, 480, 180);
   if (state.location !== 'er') {
     renderLocationScene();
@@ -944,6 +1043,15 @@ function renderLoop() {
 }
 
 function initAppBoot() {
+  // Hastane dışındayken klinik sekmelerinin tetiklenmesini engelle
+  if (typeof window.setTab === 'function') {
+    const origSetTab = window.setTab;
+    window.setTab = function (t) {
+      if (state.location !== 'er') return;
+      origSetTab(t);
+    };
+  }
+
   document.querySelectorAll('.av-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.av-btn').forEach(b => b.classList.remove('active'));
