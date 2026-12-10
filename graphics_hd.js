@@ -178,7 +178,7 @@
   };
 
   /* =======================================================================
-     2. TEKKEN 8: HD EKLEMLİ DÖVÜŞÇÜLER, HIT-STOP, SCREEN SHAKE & KOMBO
+     2. TEKKEN 8: HD EKLEMLİ DÖVÜŞÇÜLER, ÇARPIŞMA, HIT-STOP, SHAKE & KOMBO
      ======================================================================= */
   let hdTk = null;
 
@@ -213,7 +213,7 @@
       const dmg = p1.comboStep === 2 ? 15 : 10;
       p2.hp = Math.max(0, p2.hp - dmg);
       p2.hurtFrame = 12;
-      p2.vx = (p2.x >= p1.x ? 1 : -1) * (p1.comboStep === 2 ? 8 : 4.5);
+      p2.kbVx = (p2.x >= p1.x ? 1 : -1) * (p1.comboStep === 2 ? 9.5 : 5.5);
       hdTk.hitStop = 4;
       hdTk.shake = p1.comboStep === 2 ? 9 : 5;
       hdTk.comboCount++;
@@ -242,7 +242,7 @@
       const dmg = 18;
       p2.hp = Math.max(0, p2.hp - dmg);
       p2.hurtFrame = 16;
-      p2.vx = (p2.x >= p1.x ? 1 : -1) * 11;
+      p2.kbVx = (p2.x >= p1.x ? 1 : -1) * 12.5;
       hdTk.hitStop = 6;
       hdTk.shake = 12;
       hdTk.comboCount++;
@@ -355,9 +355,10 @@
 
   window.startTekkenArena = function (c, x) {
     x.imageSmoothingEnabled = true;
+    const MIN_DIST = 62;
     const tk = {
-      p1: { x: 230, y: 372, vx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 0, comboStep: 0 },
-      p2: { x: 570, y: 372, vx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 45 },
+      p1: { x: 230, y: 372, vx: 0, kbVx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 0, comboStep: 0 },
+      p2: { x: 570, y: 372, vx: 0, kbVx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 45 },
       wins: 0, koTimer: 0, hitStop: 0, shake: 0, comboCount: 0, comboResetTimer: 0,
       particles: [], popups: [], t: 0
     };
@@ -379,25 +380,27 @@
         if (tk.comboResetTimer === 0) tk.comboCount = 0;
       }
 
-      // Oyuncu Kontrolleri (Yürüme + Zıplama)
+      // Oyuncu Kontrolleri (Yürüme + Zıplama + Geri Sekme)
       let ix = arcadeJoyVec.x, iy = arcadeJoyVec.y;
       if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
       if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
       if (keys['ArrowUp'] || keys['KeyW']) iy = -1;
 
       if (tk.koTimer === 0) {
-        tk.p1.vx = ix * 4.8;
-        tk.p1.x = Math.max(70, Math.min(730, tk.p1.x + tk.p1.vx));
+        tk.p1.vx = tk.p1.hurtFrame > 4 ? 0 : ix * 4.8;
+        tk.p1.x += tk.p1.vx + tk.p1.kbVx;
         if (iy < -0.55 && tk.p1.y >= 372) {
           tk.p1.vy = -12.5;
           playBlip(360, 'triangle', 0.05, 0.03);
         }
       }
-      // Yerçekimi
+      // Yerçekimi & Geri sekme sönümlemesi
       [tk.p1, tk.p2].forEach(f => {
         f.y += f.vy;
         if (f.y < 372) f.vy += 0.68;
         else { f.y = 372; f.vy = 0; }
+        f.kbVx *= 0.8;
+        if (Math.abs(f.kbVx) < 0.1) f.kbVx = 0;
         if (f.attackFrame > 0) f.attackFrame--;
         if (f.hurtFrame > 0) f.hurtFrame--;
         if (f.cd > 0) f.cd--;
@@ -405,17 +408,18 @@
       });
 
       // Rakip AI
-      const dist = tk.p2.x - tk.p1.x;
+      let dist = tk.p2.x - tk.p1.x;
       const facing1 = dist >= 0 ? 1 : -1;
       if (tk.koTimer === 0) {
         if (tk.p2.hurtFrame > 0) {
-          tk.p2.x = Math.max(70, Math.min(730, tk.p2.x + tk.p2.vx));
-          tk.p2.vx *= 0.8;
+          tk.p2.vx = 0;
+          tk.p2.x += tk.p2.kbVx;
         } else if (Math.abs(dist) > 88) {
           tk.p2.vx = -Math.sign(dist) * 2.5;
-          tk.p2.x = Math.max(70, Math.min(730, tk.p2.x + tk.p2.vx));
+          tk.p2.x += tk.p2.vx + tk.p2.kbVx;
         } else {
           tk.p2.vx = 0;
+          tk.p2.x += tk.p2.kbVx;
           if (tk.p2.cd <= 0) {
             tk.p2.cd = 48;
             tk.p2.attackType = Math.random() < 0.35 ? 'kick' : 'punch';
@@ -424,6 +428,7 @@
             if (Math.abs(tk.p1.y - tk.p2.y) < 55) {
               tk.p1.hp = Math.max(0, tk.p1.hp - dmg);
               tk.p1.hurtFrame = 10;
+              tk.p1.kbVx = -facing1 * (tk.p2.attackType === 'kick' ? 9 : 5.5);
               tk.shake = 6;
               spawnSparks(tk.particles, (tk.p1.x + tk.p2.x) / 2, tk.p1.y - 68, '#ff6b6b', 10);
               playBlip(170, 'square', 0.06, 0.05);
@@ -431,6 +436,18 @@
           }
         }
       }
+
+      // Karakterlerin yerdeyken iç içe geçmesini engelle (Zıplayarak üstünden atlanabilir)
+      dist = tk.p2.x - tk.p1.x;
+      if (Math.abs(dist) < MIN_DIST && Math.abs(tk.p1.y - tk.p2.y) < 70) {
+        const overlap = (MIN_DIST - Math.abs(dist)) / 2;
+        const pushDir = dist >= 0 ? 1 : -1;
+        tk.p1.x -= pushDir * overlap;
+        tk.p2.x += pushDir * overlap;
+      }
+
+      tk.p1.x = Math.max(70, Math.min(730, tk.p1.x));
+      tk.p2.x = Math.max(70, Math.min(730, tk.p2.x));
 
       if (tk.p2.hp <= 0 && tk.koTimer === 0) {
         tk.wins++; tk.koTimer = 75;
@@ -443,11 +460,16 @@
       if (tk.koTimer > 0) {
         tk.koTimer--;
         if (tk.koTimer === 0) {
-          tk.p1.hp = 100; tk.p1.dispHp = 100; tk.p1.x = 230;
-          tk.p2.hp = 100; tk.p2.dispHp = 100; tk.p2.x = 570;
+          tk.p1.hp = 100; tk.p1.dispHp = 100; tk.p1.x = 230; tk.p1.kbVx = 0;
+          tk.p2.hp = 100; tk.p2.dispHp = 100; tk.p2.x = 570; tk.p2.kbVx = 0;
           tk.comboCount = 0;
         }
       }
+
+      // Kare başı ekran temizliği (shake kenar izlerini önler)
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = '#090d1a';
+      x.fillRect(0, 0, c.width, c.height);
 
       // ÇİZİM (Kamera Titremesi dahil)
       x.save();
@@ -751,6 +773,7 @@
       }
 
       // STADYUM & ÇİM ÇİZİMİ
+      x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = '#0f172a'; x.fillRect(0, 0, 800, 450);
       // Tribün taraftar flaşları
       for (let f = 0; f < 14; f++) {
@@ -869,8 +892,8 @@
       return buildings.some(b => px + rad > b.x && px - rad < b.x + b.w && py + rad > b.y && py - rad < b.y + b.h);
     }
 
-    const player = { x: 235, y: 235, angle: 0, hp: 100, inCar: false, fireCd: 0, muzzleFlash: 0 };
-    const car = { x: 235, y: 295, angle: 0, speed: 0 };
+    const player = { x: 635, y: 635, angle: 0, hp: 100, inCar: false, fireCd: 0, muzzleFlash: 0 };
+    const car = { x: 635, y: 695, angle: 0, speed: 0 };
     hdGtaPlayer = player; hdGtaCar = car;
 
     const bullets = [], enemies = [], lootBags = [], skids = [], sparks = [];
@@ -902,12 +925,17 @@
       if (shake > 0.3) shake *= 0.84;
       if (player.muzzleFlash > 0) player.muzzleFlash--;
 
+      // Her karede tüm canvas'ı sıfırla (eski sahne ve iz kalmasını kesin engeller)
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = '#0c111d';
+      x.fillRect(0, 0, c.width, c.height);
+
       if (wastedTimer > 0) {
         wastedTimer--;
-        x.fillStyle = 'rgba(11, 16, 27, 0.85)'; x.fillRect(0, 0, 800, 450);
+        x.fillStyle = 'rgba(11, 16, 27, 0.88)'; x.fillRect(0, 0, 800, 450);
         x.fillStyle = '#ff6b6b'; x.font = 'bold 40px monospace';
         x.fillText('WASTED — ACİLE KALDIRILDIN', 100, 225);
-        if (wastedTimer === 0) { player.hp = 100; player.x = 235; player.y = 235; player.inCar = false; stars = 1; }
+        if (wastedTimer === 0) { player.hp = 100; player.x = 635; player.y = 635; player.inCar = false; stars = 1; }
         arcadeAnimId = requestAnimationFrame(loop); return;
       }
 
@@ -995,9 +1023,12 @@
         }
       }
 
-      // DÜNYA ÇİZİMİ
-      const camX = player.x - 400 + (Math.random() - 0.5) * shake;
-      const camY = player.y - 225 + (Math.random() - 0.5) * shake;
+      // DÜNYA ÇİZİMİ — Kamerayı dünya sınırlarına kilitle (harita dışına taşmaz)
+      const baseCamX = Math.max(0, Math.min(WORLD_SIZE - 800, player.x - 400));
+      const baseCamY = Math.max(0, Math.min(WORLD_SIZE - 450, player.y - 225));
+      const camX = baseCamX + (Math.random() - 0.5) * shake;
+      const camY = baseCamY + (Math.random() - 0.5) * shake;
+
       x.save(); x.translate(-camX, -camY);
 
       x.fillStyle = '#18212f'; x.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
@@ -1163,6 +1194,11 @@
         nextReward += 500; state.money += 100;
         addTx('NFS Gece Yarışı Primi', 100, 'pos'); updateHud(); saveCareer(); playSfx('coin');
       }
+
+      // Kare başı ekran temizliği (shake kenar izlerini önler)
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = '#070b16';
+      x.fillRect(0, 0, c.width, c.height);
 
       x.save();
       if (shake > 0.5) x.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
