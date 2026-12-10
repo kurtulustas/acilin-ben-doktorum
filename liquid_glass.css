@@ -1,0 +1,264 @@
+/* =========================================================================
+   LIQUID_GLASS.CSS — AÇILIN BEN DOKTORUM! İÇİN ÖZEL SIVI CAM TEMASI
+   Saf CSS, sıfır bağımlılık, 60 FPS Canvas dostu optik cam katmanı.
+   ========================================================================= */
+
+:root {
+  --lg-bg: rgba(255, 255, 255, 0.065);
+  --lg-bg-hover: rgba(255, 255, 255, 0.12);
+  --lg-bg-deep: rgba(11, 17, 30, 0.58);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-border-strong: rgba(255, 255, 255, 0.30);
+  --lg-rim-top: rgba(255, 255, 255, 0.34);
+  --lg-rim-bottom: rgba(0, 0, 0, 0.42);
+  --lg-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --lg-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--lg-rim-top), inset 0 -1px 0 var(--lg-rim-bottom);
+  --lg-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.32);
+}
+
+/* Arka plan camın arkasında derinlik vermesi için hafif ortam ışığı */
+#app {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(59, 201, 219, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 85%, rgba(177, 151, 252, 0.13) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #0d1526 0%, #060a12 100%) !important;
+}
+
+/* ================= 1. CAM KARTLAR & PANELLER ================= */
+.card-box,
+.title-banner,
+.setup-card,
+.modal-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(16, 24, 40, 0.62) 100%) !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  border: 1px solid var(--lg-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+#hud,
+.drawer-head,
+.console-bar,
+.arcade-footer {
+  background: linear-gradient(180deg, rgba(22, 33, 56, 0.72) 0%, rgba(10, 15, 26, 0.78) 100%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+#sideDrawer {
+  background: linear-gradient(160deg, rgba(16, 24, 42, 0.82) 0%, rgba(8, 12, 22, 0.88) 100%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  border-left: 1px solid var(--lg-border) !important;
+}
+
+#bottomZone {
+  background: transparent !important;
+}
+
+/* ================= 2. TÜM SIVI CAM BUTONLAR ================= */
+.icon-btn,
+.choice-btn,
+.act-btn,
+.av-btn,
+.c-tab,
+.app-icon,
+.team-card,
+.close-btn,
+.continue-btn,
+.chat-send-btn,
+.dev-footer a {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07) 100%) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  border: 1px solid var(--lg-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--lg-shadow-sm) !important;
+  transition: transform 0.24s var(--lg-spring), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease !important;
+}
+
+/* Cam üst parlama çizgisi + fare/parmak takip ışığı */
+.icon-btn::after,
+.choice-btn::after,
+.act-btn::after,
+.app-icon::after,
+.start-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    110px circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.26),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.icon-btn:hover::after,
+.choice-btn:hover::after,
+.act-btn:hover::after,
+.app-icon:hover::after,
+.start-btn:hover::after {
+  opacity: 1;
+}
+
+.icon-btn:hover,
+.choice-btn:hover,
+.act-btn:hover,
+.av-btn:hover,
+.c-tab:hover,
+.app-icon:hover,
+.team-card:hover {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+  border-color: var(--lg-border-strong) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+/* Sıvı esneme (squish) basma hissi */
+.icon-btn:active,
+.choice-btn:active,
+.act-btn:active,
+.av-btn:active,
+.c-tab:active,
+.app-icon:active,
+.start-btn:active,
+.close-btn:active,
+.pad-action-btn:active {
+  transform: scale(0.955) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 4px rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ================= 3. RENKLİ CAM VARYANTLARI (TINTED GLASS) ================= */
+.act-btn.active,
+.av-btn.active {
+  background: linear-gradient(155deg, rgba(59, 201, 219, 0.30) 0%, rgba(59, 201, 219, 0.11) 100%) !important;
+  border-color: rgba(59, 201, 219, 0.65) !important;
+  color: #e3fafc !important;
+  box-shadow: 0 0 18px rgba(59, 201, 219, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+.choice-btn.success,
+.start-btn {
+  background: linear-gradient(155deg, rgba(81, 207, 102, 0.34) 0%, rgba(43, 138, 62, 0.22) 100%) !important;
+  border: 1px solid rgba(81, 207, 102, 0.58) !important;
+  border-radius: 12px !important;
+  color: #ebfbee !important;
+  box-shadow: 0 6px 20px rgba(43, 138, 62, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+.choice-btn.danger,
+.close-btn {
+  background: linear-gradient(155deg, rgba(255, 107, 107, 0.28) 0%, rgba(224, 49, 49, 0.14) 100%) !important;
+  border-color: rgba(255, 107, 107, 0.55) !important;
+  color: #ffe3e3 !important;
+}
+
+.choice-btn.purple {
+  background: linear-gradient(155deg, rgba(177, 151, 252, 0.28) 0%, rgba(112, 72, 232, 0.14) 100%) !important;
+  border-color: rgba(177, 151, 252, 0.55) !important;
+  color: #f3f0ff !important;
+}
+
+.continue-btn,
+.c-tab.active,
+.team-card.selected {
+  background: linear-gradient(155deg, rgba(252, 196, 25, 0.28) 0%, rgba(252, 196, 25, 0.10) 100%) !important;
+  border-color: rgba(252, 196, 25, 0.62) !important;
+  color: #fff3bf !important;
+}
+
+/* ================= 4. SAHNE ROZETLERİ & HUD HAP TASARIMI ================= */
+.scene-tag,
+.clock-tag,
+.rank-tag,
+.zoom-hint,
+.triage-badge,
+.title-badge {
+  background: rgba(12, 18, 32, 0.56) !important;
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+  border-radius: 999px !important;
+  padding: 4px 11px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ================= 5. INPUT, TELEFON & KONSOL CAM KONTROLLERİ ================= */
+.pixel-input,
+.pixel-select,
+.chat-input-bar input {
+  background: rgba(6, 10, 18, 0.55) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38) !important;
+}
+.pixel-input:focus,
+.pixel-select:focus,
+.chat-input-bar input:focus {
+  border-color: rgba(59, 201, 219, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(59, 201, 219, 0.18), inset 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.phone-shell {
+  background: linear-gradient(160deg, rgba(18, 28, 48, 0.72) 0%, rgba(7, 11, 20, 0.86) 100%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1.5px solid rgba(116, 192, 252, 0.35) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+.bank-card {
+  background: linear-gradient(135deg, rgba(32, 201, 151, 0.26) 0%, rgba(18, 32, 54, 0.72) 100%) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(81, 207, 102, 0.45) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+.tx-row {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left-width: 3px !important;
+}
+
+/* Açık Dünya & PS5 Konsol Cam Joystick ve Aksiyon Tuşları */
+#worldJoyWrap,
+#arcadeJoyBase {
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), rgba(15, 23, 42, 0.45)) !important;
+  backdrop-filter: blur(12px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(170%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+#worldJoyKnob,
+#arcadeJoyKnob {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(59, 201, 219, 0.78)) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 2px #fff !important;
+}
+
+.pad-action-btn {
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow: var(--lg-shadow) !important;
+  transition: transform 0.18s var(--lg-spring) !important;
+}
+.btn-fire {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 135, 135, 0.65), rgba(224, 49, 49, 0.48)) !important;
+}
+.btn-car {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 243, 191, 0.78), rgba(252, 196, 25, 0.52)) !important;
+}
