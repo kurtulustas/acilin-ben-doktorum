@@ -124,6 +124,7 @@ function updateOpenWorld() {
     if (wp.x > b.x && wp.x < b.x + b.w && wp.y > b.y && wp.y < b.y + b.h) {
       wp.y += (wp.y < 90 ? 18 : -18);
       worldJoyVec.x = 0; worldJoyVec.y = 0;
+      Object.keys(keys).forEach(k => keys[k] = false);
       document.getElementById('worldJoyWrap').style.display = 'none';
       if (b.id === 'er') nextPatient();
       else goLocation(b.id);
@@ -280,6 +281,11 @@ function launchConsoleGame(mode) {
   const c = document.getElementById('arcadeCanvas');
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
+  // Oyun geçişinde eski sahne izlerini tamamen temizle
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, c.width, c.height);
+  x.fillStyle = '#090d16';
+  x.fillRect(0, 0, c.width, c.height);
 
   if (mode === 'fifa') {
     document.getElementById('consoleTitle').textContent = `⚽ EA FC 27: ${selectedMyTeam.name} vs ${selectedOppTeam.name}`;
@@ -483,7 +489,7 @@ function startFifaFull(c, x) {
   loop();
 }
 
-/* ================= 2. GTA 6: 3. ŞAHIS (TPS) + BİNA ÇARPIŞMASI + HUD ================= */
+/* ================= 2. GTA 6: 3. ŞAHIS (TPS) + BİNA ÇARPIŞMASI + TEMİZ KAMERA ================= */
 let gtaPlayerRef = null, gtaCarRef = null;
 
 function toggleGtaVehicle() {
@@ -505,8 +511,8 @@ function startGta6ThirdPerson(c, x) {
     return buildings.some(b => px + rad > b.x && px - rad < b.x + b.w && py + rad > b.y && py - rad < b.y + b.h);
   }
 
-  const player = { x: 235, y: 235, angle: 0, hp: 100, inCar: false, fireCd: 0 };
-  const car = { x: 235, y: 295, angle: 0, speed: 0 };
+  const player = { x: 635, y: 635, angle: 0, hp: 100, inCar: false, fireCd: 0 };
+  const car = { x: 635, y: 695, angle: 0, speed: 0 };
   gtaPlayerRef = player; gtaCarRef = car;
 
   const bullets = [], enemies = [], lootBags = [];
@@ -526,11 +532,17 @@ function startGta6ThirdPerson(c, x) {
 
   function loop() {
     if (activeArcadeMode !== 'gta6') return;
+
+    // Her karede tüm ekranı temizle (ghosting / iz bırakma engeli)
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = '#0b1120';
+    x.fillRect(0, 0, c.width, c.height);
+
     if (wastedTimer > 0) {
       wastedTimer--;
-      x.fillStyle = 'rgba(15, 23, 42, 0.85)'; x.fillRect(0, 0, 800, 450);
+      x.fillStyle = 'rgba(15, 23, 42, 0.9)'; x.fillRect(0, 0, 800, 450);
       x.fillStyle = '#ff6b6b'; x.font = 'bold 38px monospace'; x.fillText('WASTED — ACİLE KALDIRILDIN', 110, 225);
-      if (wastedTimer === 0) { player.hp = 100; player.x = 235; player.y = 235; player.inCar = false; stars = 1; }
+      if (wastedTimer === 0) { player.hp = 100; player.x = 635; player.y = 635; player.inCar = false; stars = 1; }
       arcadeAnimId = requestAnimationFrame(loop); return;
     }
 
@@ -609,12 +621,25 @@ function startGta6ThirdPerson(c, x) {
 
     document.getElementById('arcadeScore').textContent = `CAN: %${player.hp} | LEŞ: ${kills} | VICE CASH: $${viceCash} (+120₺/Leş) | ARANMA: ${'★'.repeat(stars)}`;
 
-    const camX = player.x - 400, camY = player.y - 225;
+    // Kamerayı dünya sınırlarına kilitle (harita dışına taşma olmaz)
+    const camX = Math.max(0, Math.min(WORLD_SIZE - 800, player.x - 400));
+    const camY = Math.max(0, Math.min(WORLD_SIZE - 450, player.y - 225));
+
     x.save(); x.translate(-camX, -camY);
     x.fillStyle = '#1e293b'; x.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
     x.fillStyle = '#0f172a';
     for (let gx = 200; gx < WORLD_SIZE; gx += 400) x.fillRect(gx, 0, 70, WORLD_SIZE);
     for (let gy = 200; gy < WORLD_SIZE; gy += 400) x.fillRect(0, gy, WORLD_SIZE, 70);
+
+    // Yol şeritleri
+    x.fillStyle = '#eab308';
+    for (let gx = 233; gx < WORLD_SIZE; gx += 400) {
+      for (let d = 10; d < WORLD_SIZE; d += 36) x.fillRect(gx, d, 4, 18);
+    }
+    for (let gy = 233; gy < WORLD_SIZE; gy += 400) {
+      for (let d = 10; d < WORLD_SIZE; d += 36) x.fillRect(d, gy, 18, 4);
+    }
+
     buildings.forEach(b => {
       x.fillStyle = '#090d16'; x.fillRect(b.x + 8, b.y + 8, b.w, b.h);
       x.fillStyle = '#334155'; x.fillRect(b.x, b.y, b.w, b.h);
@@ -641,7 +666,7 @@ function startGta6ThirdPerson(c, x) {
     bullets.forEach(b => { x.fillStyle = b.fromPlayer ? '#fcc419' : '#ff6b6b'; x.fillRect(b.x - 3, b.y - 3, 6, 6); });
     x.restore();
 
-    x.fillStyle = 'rgba(9,13,22,0.82)'; x.fillRect(14, 14, 210, 44);
+    x.fillStyle = 'rgba(9,13,22,0.86)'; x.fillRect(14, 14, 210, 44);
     x.fillStyle = '#51cf66'; x.fillRect(22, 22, (player.hp / 100) * 194, 10);
     x.fillStyle = '#fcc419'; x.font = 'bold 12px monospace'; x.fillText(`VICE $${viceCash}  ${'★'.repeat(stars)}`, 22, 48);
     if (!player.inCar && Math.hypot(player.x - car.x, player.y - car.y) < 55) {
@@ -704,21 +729,42 @@ function startNfsNightRace(c, x) {
   loop();
 }
 
-/* ================= 4. TEKKEN 8 — ACİL ARENA ================= */
+/* ================= 4. TEKKEN 8 — ACİL ARENA (ÇARPIŞMA + KNOCKBACK + VURUŞ EFEKTİ) ================= */
 let tkRef = null;
 function triggerTekkenPunch() {
   if (!tkRef || activeArcadeMode !== 'tekken' || tkRef.p1.cd > 0) return;
   tkRef.p1.anim = 10; tkRef.p1.cd = 14;
-  if (Math.abs(tkRef.p1.x - tkRef.p2.x) < 95) { tkRef.p2.hp = Math.max(0, tkRef.p2.hp - 12); playBlip(260, 'square', 0.06); }
+  const dist = tkRef.p2.x - tkRef.p1.x;
+  if (Math.abs(dist) < 96) {
+    const dir = dist >= 0 ? 1 : -1;
+    tkRef.p2.hp = Math.max(0, tkRef.p2.hp - 12);
+    tkRef.p2.vx = dir * 8;
+    tkRef.p2.hitFlash = 8;
+    tkRef.shake = 5;
+    playBlip(260, 'square', 0.06);
+  }
 }
 function triggerTekkenKick() {
   if (!tkRef || activeArcadeMode !== 'tekken' || tkRef.p1.cd > 0) return;
   tkRef.p1.anim = 14; tkRef.p1.cd = 20;
-  if (Math.abs(tkRef.p1.x - tkRef.p2.x) < 115) { tkRef.p2.hp = Math.max(0, tkRef.p2.hp - 18); playBlip(190, 'sawtooth', 0.08); }
+  const dist = tkRef.p2.x - tkRef.p1.x;
+  if (Math.abs(dist) < 116) {
+    const dir = dist >= 0 ? 1 : -1;
+    tkRef.p2.hp = Math.max(0, tkRef.p2.hp - 18);
+    tkRef.p2.vx = dir * 13;
+    tkRef.p2.hitFlash = 10;
+    tkRef.shake = 8;
+    playBlip(190, 'sawtooth', 0.08);
+  }
 }
 
 function startTekkenArena(c, x) {
-  const tk = { p1: { x: 240, hp: 100, anim: 0, cd: 0 }, p2: { x: 540, hp: 100, cd: 45, anim: 0 }, wins: 0, koTimer: 0 };
+  const MIN_DIST = 56;
+  const tk = {
+    p1: { x: 240, vx: 0, hp: 100, anim: 0, cd: 0, hitFlash: 0 },
+    p2: { x: 540, vx: 0, hp: 100, cd: 45, anim: 0, hitFlash: 0 },
+    wins: 0, koTimer: 0, shake: 0
+  };
   tkRef = tk;
 
   function loop() {
@@ -727,34 +773,85 @@ function startTekkenArena(c, x) {
     if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
     if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
 
-    tk.p1.x = Math.max(80, Math.min(720, tk.p1.x + ix * 4.5));
+    // Oyuncu hareketi + geri sekme fiziği
+    tk.p1.x += ix * 4.5 + tk.p1.vx;
+    tk.p2.x += tk.p2.vx;
+    tk.p1.vx *= 0.78;
+    tk.p2.vx *= 0.78;
+
     if (tk.p1.anim > 0) tk.p1.anim--;
     if (tk.p1.cd > 0) tk.p1.cd--;
+    if (tk.p1.hitFlash > 0) tk.p1.hitFlash--;
     if (tk.p2.anim > 0) tk.p2.anim--;
+    if (tk.p2.hitFlash > 0) tk.p2.hitFlash--;
+    if (tk.shake > 0) tk.shake--;
 
-    const dist = tk.p2.x - tk.p1.x;
+    let dist = tk.p2.x - tk.p1.x;
     const facing = dist >= 0 ? 1 : -1;
 
-    if (Math.abs(dist) > 80) tk.p2.x -= Math.sign(dist) * 2.2;
-    else if (--tk.p2.cd <= 0) { tk.p2.cd = 50; tk.p2.anim = 10; tk.p1.hp = Math.max(0, tk.p1.hp - 9); }
+    // Yapay zeka hareketi ve saldırısı
+    if (Math.abs(dist) > 84) tk.p2.x -= Math.sign(dist) * 2.2;
+    else if (--tk.p2.cd <= 0) {
+      tk.p2.cd = 50; tk.p2.anim = 10;
+      tk.p1.hp = Math.max(0, tk.p1.hp - 9);
+      tk.p1.vx = -facing * 8;
+      tk.p1.hitFlash = 8;
+      tk.shake = 5;
+      playBlip(150, 'square', 0.06);
+    }
+
+    // Karakterlerin iç içe geçmesini engelle (minimum mesafe çarpışması)
+    dist = tk.p2.x - tk.p1.x;
+    if (Math.abs(dist) < MIN_DIST) {
+      const overlap = (MIN_DIST - Math.abs(dist)) / 2;
+      const pushDir = dist >= 0 ? 1 : -1;
+      tk.p1.x -= pushDir * overlap;
+      tk.p2.x += pushDir * overlap;
+    }
+
+    tk.p1.x = Math.max(70, Math.min(730, tk.p1.x));
+    tk.p2.x = Math.max(70, Math.min(730, tk.p2.x));
 
     if (tk.p2.hp <= 0) {
       tk.wins++; tk.koTimer = 50; tk.p2.hp = 100; tk.p1.hp = 100;
+      tk.p1.x = 240; tk.p2.x = 540; tk.p1.vx = 0; tk.p2.vx = 0;
       state.money += 200; addTx('Tekken 8 Arena Galibiyeti', 200, 'pos'); updateHud(); saveCareer(); playSfx('coin');
-    } else if (tk.p1.hp <= 0) { tk.p1.hp = 100; tk.p2.hp = 100; }
+    } else if (tk.p1.hp <= 0) {
+      tk.p1.hp = 100; tk.p2.hp = 100;
+      tk.p1.x = 240; tk.p2.x = 540; tk.p1.vx = 0; tk.p2.vx = 0;
+    }
+
+    x.save();
+    if (tk.shake > 0) x.translate((Math.random() - 0.5) * tk.shake * 1.4, (Math.random() - 0.5) * tk.shake * 1.4);
 
     x.fillStyle = '#1e1633'; x.fillRect(0, 0, 800, 360);
     x.fillStyle = '#334155'; x.fillRect(0, 360, 800, 90);
+    x.fillStyle = '#0f172a'; x.fillRect(40, 24, 300, 20); x.fillRect(460, 24, 300, 20);
     x.fillStyle = '#51cf66'; x.fillRect(40, 24, tk.p1.hp * 3, 20);
     x.fillStyle = '#ff6b6b'; x.fillRect(760 - tk.p2.hp * 3, 24, tk.p2.hp * 3, 20);
 
-    x.fillStyle = '#3bc9db'; x.fillRect(tk.p1.x - 20, 260, 40, 100);
-    if (tk.p1.anim > 0) { x.fillStyle = '#fcc419'; x.fillRect(facing === 1 ? tk.p1.x + 20 : tk.p1.x - 65, 280, 45, 16); }
+    // P1 çizimi
+    x.fillStyle = tk.p1.hitFlash > 0 ? '#ffffff' : '#3bc9db';
+    x.fillRect(tk.p1.x - 20, 260, 40, 100);
+    if (tk.p1.anim > 0) {
+      x.fillStyle = '#fcc419';
+      x.fillRect(facing === 1 ? tk.p1.x + 20 : tk.p1.x - 65, 280, 45, 16);
+    }
 
-    x.fillStyle = '#e03131'; x.fillRect(tk.p2.x - 20, 260, 40, 100);
-    if (tk.p2.anim > 0) { x.fillStyle = '#ff8787'; x.fillRect(facing === 1 ? tk.p2.x - 55 : tk.p2.x + 20, 285, 35, 14); }
+    // P2 çizimi
+    x.fillStyle = tk.p2.hitFlash > 0 ? '#ffffff' : '#e03131';
+    x.fillRect(tk.p2.x - 20, 260, 40, 100);
+    if (tk.p2.anim > 0) {
+      x.fillStyle = '#ff8787';
+      x.fillRect(facing === 1 ? tk.p2.x - 55 : tk.p2.x + 20, 285, 35, 14);
+    }
 
-    if (tk.koTimer > 0) { tk.koTimer--; x.fillStyle = '#fcc419'; x.font = 'bold 42px monospace'; x.fillText('K.O.! +200₺', 270, 180); }
+    if (tk.koTimer > 0) {
+      tk.koTimer--;
+      x.fillStyle = '#fcc419'; x.font = 'bold 42px monospace';
+      x.fillText('K.O.! +200₺', 270, 180);
+    }
+    x.restore();
 
     document.getElementById('arcadeScore').textContent = `KAZANILAN RAUND: ${tk.wins} (+200₺/Raund) | SEN: %${tk.p1.hp} vs RAKİP: %${tk.p2.hp}`;
     arcadeAnimId = requestAnimationFrame(loop);
