@@ -921,54 +921,190 @@ function renderLocationScene() {
     if (state.assets.car !== 'Yok (Belediye Otobüsü)') drawPixelCar(90, 152);
   } else if (loc === 'icafe') {
     // 4 Masalı Neon E-Spor & PS5 Pro İnternet Kafe
-    pxRect(0, 0, 480, 124, '#130b21');
-    pxRect(0, 124, 480, 56, '#161b2e');
+    pxRect(0, 0, 480, 124, '#110a1f');
+    pxRect(0, 124, 480, 56, '#14192b');
+    // Duvar LED şeridi
+    pxRect(0, 34, 480, 1, 'rgba(59, 201, 219, 0.22)');
+
     // Üst neon duvar tabelası
-    pxRect(130, 14, 220, 16, '#090d16');
-    ctx.strokeStyle = '#f06595'; ctx.lineWidth = 1.5; ctx.strokeRect(130, 14, 220, 16);
+    pxRect(126, 10, 228, 17, '#090d16');
+    ctx.strokeStyle = '#f06595'; ctx.lineWidth = 1.5; ctx.strokeRect(126, 10, 228, 17);
     ctx.fillStyle = '#3bc9db'; ctx.font = 'bold 7.5px monospace';
-    ctx.fillText('AYDIN E-SPOR • 4K PS5 PRO ARENA', 152, 25);
+    ctx.fillText('AYDIN E-SPOR • 4K PS5 PRO ARENA', 150, 21);
 
     const setups = [
-      { label: 'M1: FC 27',  neon: '#51cf66', bg: '#1b5e20', accent: '#ffffff' },
-      { label: 'M2: GTA 6',  neon: '#f06595', bg: '#1e1b4b', accent: '#fcc419' },
-      { label: 'M3: NFS',    neon: '#3bc9db', bg: '#0f172a', accent: '#ff6b6b' },
-      { label: 'M4: TEKKEN', neon: '#fcc419', bg: '#2b1438', accent: '#ff6b6b' }
+      { label: 'M1 • EA FC 27', neon: '#51cf66', glow: 'rgba(81,207,102,0.18)' },
+      { label: 'M2 • GTA 6',    neon: '#f06595', glow: 'rgba(240,101,149,0.20)' },
+      { label: 'M3 • NFS GECE', neon: '#3bc9db', glow: 'rgba(59,201,219,0.18)' },
+      { label: 'M4 • TEKKEN 8', neon: '#fcc419', glow: 'rgba(252,196,25,0.18)' }
     ];
+
     setups.forEach((s, m) => {
       const mx = 18 + m * 114;
-      // 4K Monitör çerçevesi & mini oyun ekranı
-      pxRect(mx, 44, 82, 46, '#090d16');
-      pxRect(mx + 3, 47, 76, 36, s.bg);
-      ctx.strokeStyle = s.neon; ctx.lineWidth = 1.5; ctx.strokeRect(mx, 44, 82, 46);
-      // Mini ekran içi görsel detay
+      const sx = mx + 3, sy = 45, sw = 76, sh = 42;
+
+      // Monitör arkası ambilight duvar parıltısı
+      ctx.fillStyle = s.glow;
+      ctx.fillRect(mx - 4, 39, 90, 54);
+
+      // 4K Monitör çerçevesi
+      pxRect(mx, 42, 82, 48, '#090d16');
+      ctx.strokeStyle = s.neon; ctx.lineWidth = 1.5; ctx.strokeRect(mx, 42, 82, 48);
+
+      // Ekran içi kırpma (taşmayı önler)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+
       if (m === 0) {
-        pxRect(mx + 40, 47, 1, 36, 'rgba(255,255,255,0.6)');
-        pxRect(mx + 22, 62, 5, 5, '#fcc419'); pxRect(mx + 56, 58, 5, 5, '#ff6b6b');
+        // ===== M1: EA FC 27 CANLI MAÇ =====
+        pxRect(sx, sy, sw, sh, '#195c24');
+        for (let i = 0; i < sw; i += 12) pxRect(sx + i, sy, 6, sh, '#206e2d');
+        // Saha çizgileri & kaleler
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+        ctx.strokeRect(sx + 4, sy + 5, sw - 8, sh - 10);
+        pxRect(sx + sw / 2, sy + 5, 1, sh - 10, 'rgba(255,255,255,0.75)');
+        ctx.beginPath(); ctx.arc(sx + sw / 2, sy + sh / 2, 7, 0, Math.PI * 2); ctx.stroke();
+        pxRect(sx + 1, sy + 14, 3, 14, 'rgba(255,255,255,0.45)');
+        pxRect(sx + sw - 4, sy + 14, 3, 14, 'rgba(255,255,255,0.45)');
+        // Hareketli futbolcular
+        const pOff = Math.sin(tick * 0.08) * 6;
+        pxRect(sx + 18 + pOff, sy + 14, 4, 5, '#fdb912'); pxRect(sx + 18 + pOff, sy + 16, 4, 2, '#a90432');
+        pxRect(sx + 26 - pOff * 0.5, sy + 26, 4, 5, '#fdb912'); pxRect(sx + 26 - pOff * 0.5, sy + 28, 4, 2, '#a90432');
+        pxRect(sx + 50 - pOff, sy + 16, 4, 5, '#f8f9fa'); pxRect(sx + 50 - pOff, sy + 18, 4, 2, '#7048e8');
+        pxRect(sx + 44 + pOff * 0.5, sy + 27, 4, 5, '#f8f9fa');
+        // Paslaşan top
+        const bx = sx + 22 + ((Math.sin(tick * 0.09) + 1) / 2) * 32;
+        const by = sy + 21 + Math.cos(tick * 0.18) * 5;
+        pxRect(bx, by, 3, 3, '#ffffff');
+        // Mini skor tabelası
+        pxRect(sx + 3, sy + 2, 30, 6, 'rgba(9,13,22,0.85)');
+        pxRect(sx + 4, sy + 3, 4, 4, '#a90432');
+        pxRect(sx + 28, sy + 3, 4, 4, '#ffffff');
+        ctx.fillStyle = '#fcc419'; ctx.font = 'bold 5px monospace'; ctx.fillText('2-1', sx + 12, sy + 7);
+
       } else if (m === 1) {
-        pxRect(mx + 12, 56, 18, 16, '#334155'); pxRect(mx + 48, 54, 18, 18, '#334155');
-        pxRect(mx + 34, 68, 10, 5, '#ff6b6b');
+        // ===== M2: GTA 6 AYDIN VICE =====
+        const sky = ctx.createLinearGradient(0, sy, 0, sy + 24);
+        sky.addColorStop(0, '#1e1038'); sky.addColorStop(0.55, '#9d174d'); sky.addColorStop(1, '#f97316');
+        ctx.fillStyle = sky; ctx.fillRect(sx, sy, sw, 24);
+        // Retro Vice güneşi
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(sx + 56, sy + 17, 8, 0, Math.PI * 2); ctx.fill();
+        pxRect(sx + 46, sy + 18, 20, 1, '#9d174d'); pxRect(sx + 46, sy + 21, 20, 1, '#f97316');
+        // Neon şehir silüeti
+        const blds = [[2,12,10],[13,17,11],[26,10,9],[36,15,12],[62,14,12]];
+        blds.forEach(([bx, bh, bw], idx) => {
+          pxRect(sx + bx, sy + 24 - bh, bw, bh, '#0f172a');
+          pxRect(sx + bx + 2, sy + 26 - bh, 2, 2, idx % 2 === 0 ? '#3bc9db' : '#f06595');
+          pxRect(sx + bx + 6, sy + 30 - bh, 2, 2, '#fcc419');
+        });
+        // Asfalt bulvar + akan şerit
+        pxRect(sx, sy + 24, sw, 18, '#0b1120');
+        pxRect(sx, sy + 24, sw, 1, '#f06595');
+        const dash = (tick * 2) % 12;
+        for (let dx = -12; dx < sw + 12; dx += 12) pxRect(sx + dx - dash, sy + 33, 6, 1, '#fcc419');
+        // Spor araba + far konisi
+        const cx = sx + 38 + Math.sin(tick * 0.06) * 4;
+        pxRect(cx + 12, sy + 28, 16, 6, 'rgba(254, 240, 138, 0.35)');
+        pxRect(cx, sy + 28, 14, 6, '#e03131');
+        pxRect(cx + 3, sy + 26, 7, 3, '#38bdf8');
+        pxRect(cx + 12, sy + 29, 2, 2, '#ffffff');
+        // Arkada çakarlı polis arabası
+        const siren = Math.floor(tick / 6) % 2 === 0 ? '#ff3b3b' : '#3b82f6';
+        pxRect(sx + 10, sy + 30, 13, 6, '#1e293b');
+        pxRect(sx + 14, sy + 28, 5, 2, siren);
+        ctx.fillStyle = siren; ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(sx + 16, sy + 29, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
       } else if (m === 2) {
-        pxRect(mx + 28, 47, 26, 36, '#1e293b');
-        pxRect(mx + 40, 52 + (tick % 12), 2, 8, '#fcc419');
-        pxRect(mx + 36, 70, 10, 8, '#51cf66');
+        // ===== M3: NFS 3D GECE OTOYOLU =====
+        const nSky = ctx.createLinearGradient(0, sy, 0, sy + 16);
+        nSky.addColorStop(0, '#070b16'); nSky.addColorStop(1, '#3b0764');
+        ctx.fillStyle = nSky; ctx.fillRect(sx, sy, sw, 16);
+        pxRect(sx + 58, sy + 4, 5, 5, '#fef08a'); // Ay
+        pxRect(sx, sy + 16, sw, 26, '#090d16');
+        // 3D Perspektif yol yamuğu
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(sx + 30, sy + 16); ctx.lineTo(sx + 46, sy + 16);
+        ctx.lineTo(sx + 70, sy + 42); ctx.lineTo(sx + 6, sy + 42);
+        ctx.closePath(); ctx.fill();
+        // Kayan yol şeritleri & yan neon bordür
+        const ph = (tick * 0.14) % 1;
+        for (let k = 0; k < 5; k++) {
+          const z = Math.pow((k + ph) / 5, 1.6);
+          const ry = sy + 16 + z * 26;
+          const rw = 16 + z * 48;
+          pxRect(sx + 38 - rw / 2 - 2, ry, 2, 2 + z * 2, k % 2 === 0 ? '#ff6b6b' : '#fff');
+          pxRect(sx + 38 + rw / 2, ry, 2, 2 + z * 2, k % 2 === 0 ? '#ff6b6b' : '#fff');
+          pxRect(sx + 37, ry, 2, 2 + z * 2, '#fcc419');
+        }
+        // Oyuncu yeşil spor araba + Nitro alevi
+        const nx = sx + 32 + Math.sin(tick * 0.08) * 11;
+        pxRect(nx, sy + 32, 12, 6, '#51cf66');
+        pxRect(nx + 2, sy + 30, 8, 3, '#38bdf8');
+        pxRect(nx + 1, sy + 34, 3, 2, '#ff3b3b'); pxRect(nx + 8, sy + 34, 3, 2, '#ff3b3b');
+        // Nitro alevi
+        if (tick % 4 < 3) {
+          pxRect(nx + 3, sy + 38, 2, 3 + (tick % 2), '#3bc9db');
+          pxRect(nx + 7, sy + 38, 2, 3 + (tick % 2), '#3bc9db');
+        }
+
       } else {
-        pxRect(mx + 22, 58, 8, 18, '#3bc9db'); pxRect(mx + 50, 58, 8, 18, '#e03131');
-        pxRect(mx + 34, 62, 12, 4, '#fcc419');
+        // ===== M4: TEKKEN 8 ARENA =====
+        const tSky = ctx.createLinearGradient(0, sy, 0, sy + 30);
+        tSky.addColorStop(0, '#090d1a'); tSky.addColorStop(1, '#311a4f');
+        ctx.fillStyle = tSky; ctx.fillRect(sx, sy, sw, 30);
+        // Dolunay & spot ışığı
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(sx + 38, sy + 12, 5, 0, Math.PI * 2); ctx.fill();
+        const spot = sx + 38 + Math.sin(tick * 0.05) * 16;
+        ctx.fillStyle = 'rgba(59, 201, 219, 0.18)';
+        ctx.beginPath(); ctx.moveTo(spot - 3, sy); ctx.lineTo(spot + 3, sy); ctx.lineTo(spot + 12, sy + 32); ctx.lineTo(spot - 12, sy + 32); ctx.fill();
+        // Arena zemini
+        pxRect(sx, sy + 30, sw, 12, '#1e293b');
+        pxRect(sx, sy + 30, sw, 1, '#3bc9db');
+        // Üst Can Barları
+        pxRect(sx + 4, sy + 3, 28, 3, '#51cf66');
+        pxRect(sx + 44, sy + 3, 28, 3, '#ff6b6b');
+        pxRect(sx + 36, sy + 3, 4, 3, '#fcc419');
+        // Dövüşçüler (vuruş animasyonlu)
+        const hitPhase = tick % 36;
+        const punch = hitPhase > 14 && hitPhase < 22;
+        const f1x = sx + 22 + (punch ? 5 : Math.sin(tick * 0.15) * 2);
+        const f2x = sx + 48 + (punch ? 2 : -Math.sin(tick * 0.15) * 2);
+        // P1 (Beyaz-Cyan Doktor)
+        pxRect(f1x, sy + 16, 4, 4, '#f1c2a5'); pxRect(f1x - 1, sy + 16, 6, 1, '#3bc9db');
+        pxRect(f1x - 1, sy + 20, 6, 12, '#f8f9fa'); pxRect(f1x + 1, sy + 20, 2, 12, '#3bc9db');
+        // P2 (Koyu-Kırmızı Rakip)
+        pxRect(f2x, sy + 16, 4, 4, '#f1c2a5'); pxRect(f2x - 1, sy + 16, 6, 1, '#e03131');
+        pxRect(f2x - 1, sy + 20, 6, 12, '#1e1b2e'); pxRect(f2x + 1, sy + 20, 2, 12, '#e03131');
+        // Vuruş kolu ve kıvılcım
+        if (punch) {
+          pxRect(f1x + 5, sy + 22, 12, 2, '#f8f9fa');
+          pxRect(f2x - 3, sy + 20, 5, 5, '#fcc419');
+          pxRect(f2x - 5, sy + 18, 2, 2, '#ffffff');
+          pxRect(f2x + 1, sy + 25, 2, 2, '#ff6b6b');
+        }
       }
-      ctx.fillStyle = s.neon; ctx.font = 'bold 6.5px monospace';
-      ctx.fillText(s.label, mx + 12, 56);
-      // Monitör ayağı & Masa + RGB alt şerit
+      ctx.restore();
+
+      // Monitör altı etiket (ekranın üstüne binmez, masanın kenarında temiz durur)
       pxRect(mx + 36, 90, 10, 8, '#334155');
-      pxRect(mx - 4, 98, 102, 26, '#1e293b');
+      pxRect(mx - 4, 98, 102, 26, '#1b2438');
       pxRect(mx - 4, 98, 102, 2, s.neon);
-      // Dikey PS5 Pro Konsol
-      pxRect(mx + 85, 76, 10, 22, '#f8f9fa');
+      ctx.fillStyle = s.neon; ctx.font = 'bold 6.5px monospace';
+      ctx.fillText(s.label, mx + 6, 113);
+
+      // Dikey PS5 Pro Konsol + mavi LED şerit
+      pxRect(mx + 85, 76, 10, 22, '#f1f5f9');
       pxRect(mx + 89, 76, 2, 22, '#3bc9db');
+      pxRect(mx + 87, 77, 1, 20, '#0f172a');
+
       // Oyuncu koltuğu başlığı
       pxRect(mx + 26, 130, 30, 34, '#0f172a');
       pxRect(mx + 28, 132, 26, 8, s.neon);
-    });
+  });
   } else if (loc === 'tech') {
     pxRect(0, 0, 480, 124, '#0f292e');
     pxRect(80, 42, 120, 62, '#090d16'); ctx.strokeStyle = '#3bc9db'; ctx.strokeRect(80, 42, 120, 62);
