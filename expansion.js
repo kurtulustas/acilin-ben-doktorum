@@ -1,9 +1,9 @@
 /* =========================================================================
-   EXPANSION.JS — ÖZEL KLİNİK, E-REÇETE KAŞE, HAVA/GÜN DÖNGÜSÜ & ROZETLER
+   EXPANSION.JS — SÜRE BASKISI, EPİKRİZ KARTI, ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
    ========================================================================= */
 
 (function () {
-  /* --- 1. EK CSS STİLLERİ (ROZET BİLDİRİMİ, HAVA ETİKETİ, E-REÇETE KAŞE) --- */
+  /* --- 1. EK CSS STİLLERİ --- */
   const style = document.createElement('style');
   style.textContent = `
     .weather-tag {
@@ -52,17 +52,21 @@
       border: 1.5px solid var(--accent-cyan); border-radius: 10px; padding: 12px;
       display: flex; flex-direction: column; gap: 5px;
     }
+    #epicrisisCanvas {
+      width: 100%; border-radius: 10px; border: 1.5px solid var(--accent-cyan);
+      background: #090d16; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
   `;
   document.head.appendChild(style);
 
   /* --- 2. GENİŞLETİLMİŞ DURUM ŞEMASI --- */
   function defaultExpansionData() {
     return {
-      weather: 'clear', // 'clear' | 'rain' | 'storm' | 'fog'
+      weather: 'clear',
       clinic: {
         owned: false,
         name: 'Özel Sağlık Polikliniği',
-        level: 1, // 1: Muayenehane, 2: Tıp Merkezi, 3: Özel Hastane
+        level: 1,
         staff: { nurse: false, radTech: false, specialist: false, prof: false },
         adLevel: 0,
         totalEarned: 0
@@ -72,7 +76,9 @@
         bribesRefused: 0,
         whiteCodes: 0,
         sahinBreakdowns: 0,
-        stormShifts: 0
+        stormShifts: 0,
+        fastSaves: 0,
+        timeouts: 0
       },
       achievements: []
     };
@@ -102,7 +108,99 @@
     return ok;
   };
 
-  /* --- 3. HUD & SAHNE ARAYÜZ ENJEKSİYONU --- */
+  /* --- 3. OPSİYONEL SÜRE BASKISI MOTORU --- */
+  let caseTimerInterval = null;
+  let caseTimeTotal = 0;
+  let caseTimeLeft = 0;
+  let caseTimerPaused = false;
+  let lastBeepSec = -1;
+
+  function stopCaseTimer() {
+    if (caseTimerInterval) {
+      clearInterval(caseTimerInterval);
+      caseTimerInterval = null;
+    }
+    caseTimerPaused = false;
+    lastBeepSec = -1;
+    const wrap = document.getElementById('caseTimerWrap');
+    if (wrap) wrap.style.display = 'none';
+  }
+  window.stopCaseTimer = stopCaseTimer;
+
+  function setCaseTimerPaused(paused) {
+    caseTimerPaused = !!paused;
+  }
+  window.setCaseTimerPaused = setCaseTimerPaused;
+
+  function getCaseRemainingRatio() {
+    if (!state.timePressure || caseTimeTotal <= 0) return 0;
+    return Math.max(0, caseTimeLeft / caseTimeTotal);
+  }
+  window.getCaseRemainingRatio = getCaseRemainingRatio;
+
+  function startCaseTimer(patient) {
+    stopCaseTimer();
+    if (!state.timePressure || !patient || state.location !== 'er') return;
+
+    const isHard = state.diff === 'hard';
+    const baseDurations = {
+      red: isHard ? 24 : 30,
+      yellow: isHard ? 34 : 42,
+      green: isHard ? 45 : 55
+    };
+    caseTimeTotal = baseDurations[patient.triage] || 38;
+    caseTimeLeft = caseTimeTotal;
+    lastBeepSec = -1;
+
+    const wrap = document.getElementById('caseTimerWrap');
+    const fill = document.getElementById('caseTimerFill');
+    const label = document.getElementById('caseTimerLabel');
+    if (!wrap || !fill || !label) return;
+    wrap.style.display = 'block';
+
+    function renderTimerBar() {
+      const pct = Math.max(0, (caseTimeLeft / caseTimeTotal) * 100);
+      fill.style.width = `${pct.toFixed(1)}%`;
+      if (pct > 50) fill.style.background = 'linear-gradient(90deg, #22b8cf, #51cf66)';
+      else if (pct > 25) fill.style.background = 'linear-gradient(90deg, #f59f00, #fcc419)';
+      else fill.style.background = 'linear-gradient(90deg, #c92a2a, #ff6b6b)';
+
+      const pauseTxt = caseTimerPaused ? ' (DURAKLATILDI)' : '';
+      label.textContent = `⏱️ SÜRE BASKISI: ${Math.max(0, caseTimeLeft).toFixed(1)} sn${pauseTxt}`;
+    }
+
+    renderTimerBar();
+
+    caseTimerInterval = setInterval(() => {
+      if (!state.timePressure || state.location !== 'er' || !state.currentPatient) {
+        stopCaseTimer();
+        return;
+      }
+      if (caseTimerPaused) {
+        renderTimerBar();
+        return;
+      }
+      caseTimeLeft -= 0.1;
+      const ceilSec = Math.ceil(caseTimeLeft);
+      if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastBeepSec) {
+        lastBeepSec = ceilSec;
+        playBlip(680 + (5 - ceilSec) * 60, 'square', 0.045, 0.035);
+      }
+      renderTimerBar();
+
+      if (caseTimeLeft <= 0) {
+        const timedOutPatient = state.currentPatient;
+        stopCaseTimer();
+        closeDrawer();
+        state.stats.timeouts++;
+        playSfx('alarm');
+        completeCase(false, `SÜRE DOLDU! Kritik müdahale geciktiği için ${timedOutPatient.name} stabilize edilemedi! (Doğru Tanı: ${timedOutPatient.targetReason})`);
+      }
+    }, 100);
+  }
+  window.startCaseTimer = startCaseTimer;
+
+  /* --- 4. HUD & SAHNE ARAYÜZ ENJEKSİYONU --- */
   function injectExpansionUI() {
     const hudBtns = document.querySelector('.hud-btns');
     if (hudBtns && !document.getElementById('btnClinicHud')) {
@@ -116,7 +214,7 @@
       const btnAch = document.createElement('button');
       btnAch.id = 'btnAchHud';
       btnAch.className = 'icon-btn';
-      btnAch.title = 'Başarımlar & İstatistikler';
+      btnAch.title = 'Başarımlar, İstatistikler & Epikriz Kartı';
       btnAch.textContent = '🏆 Rozetler';
       btnAch.onclick = () => openDrawer('achievements');
 
@@ -142,7 +240,7 @@
 
   window.addEventListener('DOMContentLoaded', injectExpansionUI);
 
-  /* --- 4. HAVA DURUMU & GECE-GÜNDÜZ DÖNGÜSÜ --- */
+  /* --- 5. HAVA DURUMU & GECE-GÜNDÜZ DÖNGÜSÜ --- */
   const WEATHER_META = {
     clear: { label: 'AÇIK', iconNight: '🌙', iconDay: '☀️', traumaBoost: 0 },
     rain:  { label: 'YAĞMURLU (TRAVMA +)', iconNight: '🌧️', iconDay: '🌧️', traumaBoost: 0.45 },
@@ -177,7 +275,6 @@
     updateWeatherTag();
   }
 
-  // Pencere içi dinamik gökyüzü, yıldız/ay/güneş ve yağmur damlaları
   function drawSkyWindow(wx, wy, ww, wh) {
     const phase = getTimePhase(state.hour);
     const g = ctx.createLinearGradient(0, wy, 0, wy + wh);
@@ -186,19 +283,17 @@
     ctx.fillStyle = g;
     ctx.fillRect(wx, wy, ww, wh);
 
-    // Yıldız & Ay (Gece / Şafak)
     if (phase.id === 'night' || phase.id === 'dawn') {
       pxRect(wx + 8, wy + 7, 2, 2, '#fff');
       pxRect(wx + 24, wy + 13, 1, 1, '#fcc419');
       pxRect(wx + ww - 18, wy + 6, 7, 7, '#fef3c7');
-      pxRect(wx + ww - 15, wy + 6, 5, 5, phase.top); // Hilal efekti
+      pxRect(wx + ww - 15, wy + 6, 5, 5, phase.top);
     } else if (phase.id === 'sunrise' || phase.id === 'sunset') {
       pxRect(wx + ww / 2 - 6, wy + wh - 12, 12, 10, '#fcc419');
     } else {
       pxRect(wx + ww - 16, wy + 6, 8, 8, '#ffe066');
     }
 
-    // Uzak şehir silueti
     pxRect(wx + 2, wy + wh - 12, 10, 12, '#0f172a');
     pxRect(wx + 14, wy + wh - 18, 12, 18, '#1e293b');
     pxRect(wx + 28, wy + wh - 10, 14, 10, '#0f172a');
@@ -206,7 +301,6 @@
     pxRect(wx + 17, wy + wh - 14, 2, 2, '#fcc419');
     pxRect(wx + 21, wy + wh - 10, 2, 2, '#fcc419');
 
-    // Pencere camında yağmur & şimşek
     if (state.weather === 'rain' || state.weather === 'storm') {
       const drops = state.weather === 'storm' ? 14 : 8;
       for (let i = 0; i < drops; i++) {
@@ -221,7 +315,6 @@
       pxRect(wx, wy + wh - 16, ww, 16, 'rgba(203, 213, 225, 0.28)');
     }
 
-    // Pencere çerçevesi ve kayıtları
     ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(wx, wy, ww, wh);
     pxRect(wx + Math.floor(ww / 2), wy, 2, wh, '#475569');
     pxRect(wx, wy + Math.floor(wh / 2), ww, 1, '#334155');
@@ -230,14 +323,9 @@
   const origDrawHospital = window.drawDetailedHospitalRoom;
   window.drawDetailedHospitalRoom = function (spec) {
     origDrawHospital(spec);
-    // Tüm poliklinik odalarında üst duvara dışarıyı gösteren 16-bit pencere
-    if (spec === 'none') {
-      drawSkyWindow(88, 26, 58, 48);
-    } else if (spec === 'surg') {
-      drawSkyWindow(274, 18, 52, 42);
-    } else {
-      drawSkyWindow(202, 16, 114, 44);
-    }
+    if (spec === 'none') drawSkyWindow(88, 26, 58, 48);
+    else if (spec === 'surg') drawSkyWindow(274, 18, 52, 42);
+    else drawSkyWindow(202, 16, 114, 44);
     const phase = getTimePhase(state.hour);
     if (phase.tint) pxRect(0, 0, 480, 118, phase.tint);
     if (state.weather === 'storm' && (tick % 190) < 3) {
@@ -262,9 +350,7 @@
     } else if (outdoor && state.weather === 'fog') {
       pxRect(0, 0, 480, 180, 'rgba(203, 213, 225, 0.12)');
     }
-    if (state.location === 'home') {
-      drawSkyWindow(22, 20, 88, 56);
-    }
+    if (state.location === 'home') drawSkyWindow(22, 20, 88, 56);
   };
 
   const origUpdateHud = window.updateHud;
@@ -273,22 +359,35 @@
     updateWeatherTag();
   };
 
-  /* --- 5. YAĞMURLU GECE TRAVMA ARTIŞI (nextPatient HOOK) --- */
+  /* --- 6. YAĞMURLU GECE TRAVMA ARTIŞI (BAYRAK SIZINTISI DÜZELTİLMİŞ) --- */
   const origNextPatient = window.nextPatient;
   window.nextPatient = function () {
+    stopCaseTimer();
     origNextPatient();
     updateWeatherTag();
     const p = state.currentPatient;
-    if (!p || state.location !== 'er') return;
+    if (!p || state.location !== 'er' || state.warnings >= 3) return;
 
     const wMeta = WEATHER_META[state.weather];
     if (wMeta && wMeta.traumaBoost > 0 && Math.random() < wMeta.traumaBoost) {
       const traumaSpecs = ['ortho', 'surg', 'emerg'];
       if (!traumaSpecs.includes(p.spec) && state.specialty === 'none') {
-        const tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && c.triage !== 'green');
+        let tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && c.triage !== 'green' && !state.usedCaseIds.includes(c.id));
+        if (!tPool.length) tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && c.triage !== 'green');
         if (tPool.length) {
           const picked = tPool[Math.floor(Math.random() * tPool.length)];
+          // Önceki hastanın ID'sini geri al ve bayrakları temizle
+          if (state.usedCaseIds[state.usedCaseIds.length - 1] === p.id) {
+            state.usedCaseIds.pop();
+          }
+          if (!state.usedCaseIds.includes(picked.id)) {
+            state.usedCaseIds.push(picked.id);
+          }
           state.currentPatient = picked;
+          state.doorThreat = !!picked.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
+          state.bribePending = !!picked.bribe;
+          updateHud(); saveCareer();
+
           const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
           const [bt, bc] = badgeMap[picked.triage];
           say(
@@ -300,9 +399,11 @@
         }
       }
     }
+
+    startCaseTimer(state.currentPatient);
   };
 
-  /* --- 6. GERÇEK E-REÇETE & KAŞE SİSTEMİ --- */
+  /* --- 7. GERÇEK E-REÇETE & KAŞE SİSTEMİ (BOŞ EŞLEŞME KORUMALI) --- */
   const RX_DATABASE = [
     { key: 'Konjonktivit', drug: 'Moksifloksasin %0.5 Göz Damlası', dose: '3x1 Damla (7 Gün)' },
     { key: 'Kostokondrit', drug: 'İbuprofen 400 mg Tablet + Lokal Jel', dose: '2x1 Tok Karnına' },
@@ -381,14 +482,14 @@
             completeCase(false, `KRİTİK HATA! Yatması veya acil müdahale edilmesi gereken hastaya reçete yazıp eve gönderdin! (Doğru Tanı: ${p.targetReason})`);
             return;
           }
-          if (correctRx && selectedDrug === correctRx.drug) {
+          if (!correctRx || selectedDrug === correctRx.drug) {
             state.stats.prescriptionsWritten++;
             state.tusScore += 1;
-            state.money += 120; // Doğru reçete ekstra bonusu
-            addTx(`E-Reçete Tam İsabet Bonusu`, 120, 'pos');
-            completeCase(true, `E-REÇETE TAM İSABET! (${selectedDrug}) — Hasta güvenle taburcu edildi. (+1 TUS & +600₺)`);
+            state.money += 120;
+            addTx('E-Reçete Tam İsabet Bonusu', 120, 'pos');
+            completeCase(true, `E-REÇETE TAM İSABET! (${selectedDrug}) — Hasta güvenle taburcu edildi. (+1 TUS & +120₺ Bonus)`);
           } else {
-            completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı! Eczacı arayıp (${correctRx ? correctRx.drug : 'uygun ilaç'}) olarak düzeltti.`);
+            completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı! Eczacı arayıp (${correctRx.drug}) olarak düzeltti.`);
           }
           checkAchievements();
         }, 420);
@@ -398,7 +499,6 @@
     renderRx();
   }
 
-  // Karar sekmesindeki "Reçete Yaz & Taburcu Et" butonunu E-Reçete ekranına bağla
   const origSetTab = window.setTab;
   window.setTab = function (tab) {
     origSetTab(tab);
@@ -413,7 +513,143 @@
     }
   };
 
-  /* --- 7. KENDİ ÖZEL KLİNİĞİNİ KURMA (ENDGAME SİSTEMİ) --- */
+  /* --- 8. PAYLAŞILABİLİR EPİKRİZ / NÖBET KARTI (PNG + METİN) --- */
+  function pickFunnyDoctorTitle(mode) {
+    if (mode === 'gameover') {
+      if (state.stats.timeouts >= 2) return { title: 'KAHVE MOLASINDA HASTAYI UNUTAN HEKİM', sub: 'Süre doldu, başhekimlik dosyayı kapattı!' };
+      if (state.warnings >= 3) return { title: 'BAŞHEKİMİN KÂBUSU: 3/3 İDARİ UYARI', sub: 'Acil kapısından hızlı çıkış yapıldı.' };
+    }
+    if (state.clinic.owned && state.clinic.level >= 2) return { title: 'ÖZEL HASTANE BARONU', sub: 'Hem nöbet tutar hem pasif gelir toplar!' };
+    if (state.stats.fastSaves >= 5) return { title: 'SEDYE İLE DRİFT ATAN HIZ REKORTMENİ', sub: 'Süre baskısında soğukkanlı refleks makinesi.' };
+    if (state.stats.whiteCodes >= 1 && state.stats.bribesRefused >= 1) return { title: 'ÇELİK SİNİRLİ TİP ETİĞİ MUHAFIZI', sub: 'Ne rüşvete boyun eğer ne Beyaz Kodda geri adım atar!' };
+    if (state.stats.sahinBreakdowns >= 1) return { title: 'ŞAHİN\'LE SANAYİYE DÜŞEN NÖBETÇİ', sub: 'Gündüz Mahmut Usta, gece Kırmızı Alan!' };
+    if (state.specialty !== 'none') return { title: `${SPECIALTIES[state.specialty].title.toUpperCase()}`, sub: 'TUS bariyerini aştı, polikliniğin hâkimi!' };
+    if (state.totalSaved >= 10) return { title: 'ACİL SERVİSİN DEMİRBAŞI', sub: 'Monitör ötmeden tanıyı koyuyor.' };
+    return { title: 'UYKUSUZ GECE NÖBETÇİSİ', sub: 'Elinde çay, karşısında 340 vaka!' };
+  }
+
+  function openEpicrisisCard(mode = 'shift') {
+    const body = openSidePanel('🪪 PAYLAŞILABİLİR EPİKRİZ KARTI');
+    const titleObj = pickFunnyDoctorTitle(mode);
+    const modeLabel = state.timePressure ? '⏱️ SÜRE BASKILI MOD' : '☕ RAHAT MOD';
+    const sp = SPECIALTIES[state.specialty] || SPECIALTIES.none;
+
+    body.innerHTML = `
+      <canvas id="epicrisisCanvas" width="600" height="360"></canvas>
+      <div style="font-size:11.5px;color:var(--text-muted);text-align:center;">
+        Kartı PNG indirip hikâyene atabilir veya meydan okuma metnini kopyalayabilirsin.
+      </div>
+    `;
+
+    const c = document.getElementById('epicrisisCanvas');
+    const x = c.getContext('2d');
+
+    // Arka plan gradyanı
+    const bg = x.createLinearGradient(0, 0, 600, 360);
+    bg.addColorStop(0, '#0b132b');
+    bg.addColorStop(0.55, '#132240');
+    bg.addColorStop(1, '#090d16');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, 600, 360);
+
+    // Çerçeve
+    const borderCol = mode === 'gameover' ? '#ff6b6b' : '#3bc9db';
+    x.strokeStyle = borderCol;
+    x.lineWidth = 4;
+    x.strokeRect(10, 10, 580, 340);
+
+    // Üst şerit
+    x.fillStyle = 'rgba(255,255,255,0.06)';
+    x.fillRect(14, 14, 572, 46);
+    x.fillStyle = '#fcc419';
+    x.font = 'bold 16px monospace';
+    x.fillText('AÇILIN BEN DOKTORUM! • EPİKRİZ KARTI', 28, 43);
+
+    // Mod rozeti
+    x.fillStyle = state.timePressure ? '#e03131' : '#2b8a3e';
+    x.fillRect(422, 24, 150, 26);
+    x.fillStyle = '#ffffff';
+    x.font = 'bold 11px monospace';
+    x.fillText(modeLabel, 432, 41);
+
+    // Hekim & Unvan
+    x.fillStyle = '#3bc9db';
+    x.font = 'bold 14px monospace';
+    x.fillText(`${state.docName.toUpperCase()}  |  ${sp.title}`, 28, 86);
+
+    x.fillStyle = mode === 'gameover' ? '#ff8787' : '#fcc419';
+    x.font = 'bold 19px monospace';
+    x.fillText(`"${titleObj.title}"`, 28, 118);
+
+    x.fillStyle = '#ced4da';
+    x.font = '13px sans-serif';
+    x.fillText(titleObj.sub, 28, 142);
+
+    // İstatistik kutuları (2x3)
+    const stats = [
+      ['KURTARILAN HASTA', `${state.totalSaved} Kişi`, '#51cf66'],
+      ['NÖBET GÜNÜ', `Gün ${state.day}`, '#fcc419'],
+      ['TUS PUANI', `${state.tusScore} Puan`, '#b197fc'],
+      ['BAKİYE', `${state.money.toLocaleString('tr-TR')}₺`, '#3bc9db'],
+      ['HIZLI KURTARMA', `${state.stats.fastSaves} Vaka`, '#ff922b'],
+      ['ROZETLER', `${state.achievements.length}/${ACHIEVEMENTS.length}`, '#ffd43b']
+    ];
+    stats.forEach(([k, v, col], idx) => {
+      const colIdx = idx % 3;
+      const rowIdx = Math.floor(idx / 3);
+      const bx = 28 + colIdx * 184;
+      const by = 164 + rowIdx * 68;
+      x.fillStyle = 'rgba(9, 13, 22, 0.72)';
+      x.fillRect(bx, by, 172, 56);
+      x.strokeStyle = 'rgba(255,255,255,0.14)';
+      x.lineWidth = 1.5;
+      x.strokeRect(bx, by, 172, 56);
+      x.fillStyle = '#90a4ae';
+      x.font = 'bold 10px monospace';
+      x.fillText(k, bx + 10, by + 20);
+      x.fillStyle = col;
+      x.font = 'bold 16px monospace';
+      x.fillText(v, bx + 10, by + 44);
+    });
+
+    // Kaşe
+    x.save();
+    x.translate(500, 115);
+    x.rotate(-0.18);
+    x.strokeStyle = mode === 'gameover' ? '#ff6b6b' : '#51cf66';
+    x.lineWidth = 3;
+    x.strokeRect(-62, -20, 124, 40);
+    x.fillStyle = mode === 'gameover' ? '#ff6b6b' : '#51cf66';
+    x.font = 'bold 13px monospace';
+    x.fillText(mode === 'gameover' ? 'MESLEKTEN MEN' : 'NÖBET ONAYLI ✓', -54, 5);
+    x.restore();
+
+    // Alt bilgi
+    x.fillStyle = '#90a4ae';
+    x.font = 'bold 11px monospace';
+    x.fillText('Sen acilde kaç hastayı yaşatabilirsin? • github.com/kurtulustas', 28, 332);
+
+    addChoice(body, '📸 Epikriz Kartını PNG Olarak İndir', () => {
+      const a = document.createElement('a');
+      a.download = `acilin-ben-doktorum-gun${state.day}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      playSfx('coin');
+    }, 'success');
+
+    addChoice(body, '📋 Meydan Okuma Metnini Kopyala (WhatsApp / X)', () => {
+      const shareText = `🩺 AÇILIN BEN DOKTORUM! (${modeLabel})\n🏆 Unvanım: ${titleObj.title}\n✅ Kurtarılan Hasta: ${state.totalSaved} | TUS: ${state.tusScore} | Bakiye: ${state.money.toLocaleString('tr-TR')}₺\nSen bu nöbette hastayı yaşatabilecek misin?`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => alert('Paylaşım metni kopyalandı!'));
+      } else {
+        prompt('Metni kopyala:', shareText);
+      }
+      playSfx('msg');
+    }, 'purple');
+  }
+  window.openEpicrisisCard = openEpicrisisCard;
+
+  /* --- 9. KENDİ ÖZEL KLİNİĞİNİ KURMA --- */
   const CLINIC_TIERS = [
     null,
     { level: 1, title: 'Özel Muayenehane', baseIncome: 650, upgradeCost: 12000, nextTitle: 'Özel Tıp Merkezi' },
@@ -433,8 +669,8 @@
     if (!cl.owned) return 0;
     let total = CLINIC_TIERS[cl.level].baseIncome;
     CLINIC_STAFF.forEach(st => { if (cl.staff[st.key]) total += st.income; });
-    if (state.specialty !== 'none') total = Math.round(total * 1.35); // Uzmanlık bonusu +%35
-    total = Math.round(total * (1 + cl.adLevel * 0.2)); // Reklam bonusu
+    if (state.specialty !== 'none') total = Math.round(total * 1.35);
+    total = Math.round(total * (1 + cl.adLevel * 0.2));
     return total;
   }
 
@@ -520,11 +756,12 @@
     }
   }
 
-  /* --- 8. BAŞARIM (ROZET) & İSTATİSTİK SİSTEMİ --- */
+  /* --- 10. BAŞARIM (ROZET) & İSTATİSTİK SİSTEMİ --- */
   const ACHIEVEMENTS = [
     { id: 'first_save',    icon: '🩺', title: 'İlk Nöbet Kahramanı', desc: 'İlk hastanı başarıyla tedavi et.', reward: 150, check: () => state.totalSaved >= 1 },
     { id: 'ten_saves',     icon: '🚑', title: 'Acil Gediklisi',      desc: 'Toplam 10 hastayı başarıyla kurtar.', reward: 300, check: () => state.totalSaved >= 10 },
     { id: 'hundred_saves', icon: '👑', title: '100 Hayat Kurtaran',  desc: '100 hastayı başarıyla tedavi et.', reward: 2500, check: () => state.totalSaved >= 100 },
+    { id: 'speed_doc',     icon: '⚡', title: 'Sedye Drift Şampiyonu', desc: 'Süre Baskılı modda 3 hastayı hız bonusuyla kurtar.', reward: 450, check: () => state.stats.fastSaves >= 3 },
     { id: 'no_bribe',      icon: '🛡️', title: 'Rüşvete Geçit Yok',   desc: 'Rüşvet zarfını onurla reddet.', reward: 400, check: () => state.stats.bribesRefused >= 1 },
     { id: 'white_code',    icon: '🚨', title: '1111 Çelik Sinir',    desc: 'Beyaz Kod vererek ekibi koru.', reward: 300, check: () => state.stats.whiteCodes >= 1 },
     { id: 'rx_pro',        icon: '📝', title: 'E-Reçete Üstadı',     desc: '5 hastaya doğru ilaçla kaşeli reçete yaz.', reward: 400, check: () => state.stats.prescriptionsWritten >= 5 },
@@ -568,13 +805,16 @@
 
   function renderAchievementsDrawer() {
     const body = openSidePanel(`🏆 ROZETLER & İSTATİSTİK (${state.achievements.length}/${ACHIEVEMENTS.length})`);
+    const modeTxt = state.timePressure ? '⏱️ Süre Baskılı' : '☕ Rahat Mod';
     body.innerHTML = `
       <div class="card-box" style="padding:10px;font-size:12px;line-height:1.55;">
-        <div style="color:var(--accent-cyan);font-weight:800;margin-bottom:3px;">KARİYER İSTATİSTİKLERİ</div>
-        • Kurtarılan Hasta: <strong>${state.totalSaved}</strong> | Benzersiz Vaka: <strong>${state.usedCaseIds.length}/${ALL_CASES.length}</strong><br>
-        • Doğru E-Reçete: <strong>${state.stats.prescriptionsWritten}</strong> | Reddedilen Rüşvet: <strong>${state.stats.bribesRefused}</strong><br>
+        <div style="color:var(--accent-cyan);font-weight:800;margin-bottom:3px;">KARİYER İSTATİSTİKLERİ (${modeTxt})</div>
+        • Kurtarılan Hasta: <strong>${state.totalSaved}</strong> | Hızlı Kurtarma: <strong>${state.stats.fastSaves}</strong><br>
+        • Benzersiz Vaka: <strong>${state.usedCaseIds.length}/${ALL_CASES.length}</strong> | Doğru E-Reçete: <strong>${state.stats.prescriptionsWritten}</strong><br>
         • Beyaz Kod: <strong>${state.stats.whiteCodes}</strong> | Özel Klinik Geliri: <strong>${state.clinic.totalEarned.toLocaleString('tr-TR')}₺</strong>
       </div>`;
+
+    addChoice(body, '🪪 Paylaşılabilir Epikriz Kartını Oluştur', () => openEpicrisisCard('shift'), 'purple');
 
     ACHIEVEMENTS.forEach(ach => {
       const done = state.achievements.includes(ach.id);
@@ -591,7 +831,7 @@
     });
   }
 
-  /* --- 9. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
+  /* --- 11. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
   const origOpenDrawer = window.openDrawer;
   window.openDrawer = function (type) {
     if (type === 'clinic') { renderClinicDrawer(); return; }
@@ -609,7 +849,16 @@
 
   const origCompleteCase = window.completeCase;
   window.completeCase = function (success, msg) {
-    origCompleteCase(success, msg);
+    const ratio = getCaseRemainingRatio();
+    stopCaseTimer();
+    let finalMsg = msg;
+    if (success && state.timePressure && ratio >= 0.45) {
+      state.money += 100;
+      state.stats.fastSaves++;
+      addTx('Hızlı Müdahale Bonusu (Süre Baskısı)', 100, 'pos');
+      finalMsg += '\n⚡ HIZ BONUSU: +100₺ (Sürenin yarısı dolmadan kurtardın!)';
+    }
+    origCompleteCase(success, finalMsg);
     checkAchievements();
   };
 
@@ -621,10 +870,10 @@
 
   const origEndOfShift = window.endOfShiftSummary;
   window.endOfShiftSummary = function () {
+    stopCaseTimer();
     const wasStormy = state.weather === 'rain' || state.weather === 'storm';
     if (wasStormy) state.stats.stormShifts++;
 
-    // Özel Klinik pasif gelir tahsilatı
     const clinicIncome = calcClinicShiftIncome();
     if (clinicIncome > 0) {
       state.money += clinicIncome;
@@ -641,6 +890,7 @@
     }
     const panel = document.getElementById('subPanel');
     if (panel) {
+      addChoice(panel, '🪪 Nöbet Epikriz Kartını Paylaş (PNG / Kopyala)', () => openEpicrisisCard('shift'), 'success');
       addChoice(panel, '🏥 Özel Kliniğini Yönet & Büyüt', () => openDrawer('clinic'), 'purple');
     }
     checkAchievements();
