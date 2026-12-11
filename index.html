@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>AÇILIN BEN DOKTORUM! v9.1 — Tam Modüler Sürüm</title>
-<meta name="description" content="16-Bit Piksel Klinik RPG, 340 Vaka, 8 Uzmanlık, Opsiyonel Süre Baskısı, Epikriz Kartı, Açık Dünya, TıpBank, WhatsDoc AI & PS5 Konsol. developer=kurtulustas">
+<title>AÇILIN BEN DOKTORUM! v9.2 — Tam Modüler Sürüm</title>
+<meta name="description" content="16-Bit Piksel Klinik RPG, 340 Vaka, 8 Uzmanlık, Opsiyonel Süre Baskısı, Epikriz Kartı, Çift Para Birimi, Açık Dünya, TıpBank, WhatsDoc AI & PS5 Konsol. developer=kurtulustas">
 <meta name="google-site-verification" content="AKeruBLGf17BksbQr8yZK7gF_V6_fVkC0YeOyrRmZsY" />
 <style>
   :root {
@@ -206,7 +206,7 @@
   <div id="startScreen">
     <div class="start-container">
       <div class="title-banner">
-        <div class="title-badge">v9.1 • 340 VAKA • 8 UZMANLIK</div>
+        <div class="title-badge">v9.2 • 340 VAKA • 8 UZMANLIK</div>
         <div class="game-title">AÇILIN BEN DOKTORUM!</div>
         <div class="game-sub">Gece Acil Nöbeti • E-Reçete & Beyaz Kod • Kendi Özel Kliniğini Kur • Açık Dünya & PS5</div>
       </div>
@@ -262,7 +262,7 @@
   <div id="hud">
     <div class="hud-stats">
       <span class="stat-pill" style="color:var(--accent-gold)" id="hudDay">G1 0/5</span>
-      <span class="stat-pill" style="color:var(--accent-green)" id="hudMoney">1.800₺</span>
+      <span class="stat-pill" style="color:var(--accent-green)" id="hudMoney">750₺</span>
       <span class="stat-pill" style="color:var(--accent-cyan)">İTİBAR <span class="rep-bar"><span class="rep-fill" id="repFill"></span></span></span>
       <span class="stat-pill" style="color:#ff922b" id="hudStress">🧠10%</span>
       <span class="stat-pill" style="color:var(--accent-purple)" id="hudTus">TUS:42</span>
@@ -490,7 +490,7 @@ function createFreshState() {
     dailyCorrect: 0,
     dailyWrong: 0,
     totalSaved: 0,
-    money: 1800,
+    money: 750,
     bankDebt: 0,
     rep: 50,
     tusScore: 42,
@@ -526,7 +526,7 @@ function createFreshState() {
       'TEKNOLOJİ HABER: Aydın E-Spor İnternet Kafe PS5 Pro masalarını saatlik 150₺ ile açtı!'
     ],
     iban: 'TR42 0006 1000 1907 2026 0001 09',
-    transactions: [{ desc: 'Nöbet Avansı Açılış Bakiyesi', amt: 1800, type: 'pos' }],
+    transactions: [{ desc: 'Nöbet Avansı Açılış Bakiyesi', amt: 750, type: 'pos' }],
     loanRequests: [],
     activeLoansOut: [],
     chats: [
@@ -941,11 +941,11 @@ function renderOpenWorldCanvas() {
     pxRect(wp.x - 2, wp.y + 1, 4, 9, '#3bc9db');
   }
 }
+
 function renderLocationScene() {
   const loc = state.location;
   if (loc === 'world') { renderOpenWorldCanvas(); return; }
 
-  // Yardımcı: yumuşak spot / ortam ışığı konisi
   function drawLightCone(cx, topY, topW, botW, botY, colorStart) {
     const g = ctx.createLinearGradient(0, topY, 0, botY);
     g.addColorStop(0, colorStart);
@@ -962,45 +962,34 @@ function renderLocationScene() {
 
   /* ===================== 1. EVİM — SALON & OYUN KÖŞESİ ===================== */
   if (loc === 'home') {
-    // Duvar & sıcak gece salon atmosferi
     const wallG = ctx.createLinearGradient(0, 0, 0, 124);
     wallG.addColorStop(0, '#10182b');
     wallG.addColorStop(1, '#1b2640');
     ctx.fillStyle = wallG; ctx.fillRect(0, 0, 480, 124);
 
-    // Duvar çıtası & alt ahşap lambri
     pxRect(0, 92, 480, 32, '#162036');
     pxRect(0, 91, 480, 2, '#2c3d5e');
     for (let lx = 0; lx < 480; lx += 32) pxRect(lx, 93, 1, 31, 'rgba(0,0,0,0.22)');
 
-    // Parke zemin & desenli salon halısı
     pxRect(0, 124, 480, 56, '#2b1e16');
     for (let fy = 124; fy < 180; fy += 8) pxRect(0, fy, 480, 1, 'rgba(0,0,0,0.25)');
     for (let fx = 0; fx < 480; fx += 44) pxRect(fx, 124, 1, 56, 'rgba(0,0,0,0.16)');
-    // Halı
     pxRect(126, 134, 228, 38, '#1e3a5f');
     pxRect(130, 137, 220, 32, '#274c77');
     ctx.strokeStyle = '#fcc419'; ctx.lineWidth = 1; ctx.strokeRect(134, 140, 212, 26);
 
-    // Pencere çevresi (22,20,88,56 alanı expansion.js dinamik gökyüzüyle tam hizalı)
-    pxRect(14, 16, 104, 4, '#475569'); // Korniş
-    pxRect(15, 20, 9, 64, '#364fc7');  // Sol perde
-    pxRect(18, 20, 2, 64, '#5c7cfa');
-    pxRect(108, 20, 9, 64, '#364fc7'); // Sağ perde
-    pxRect(111, 20, 2, 64, '#5c7cfa');
-    pxRect(22, 20, 88, 56, '#090d16'); // Pencere içi taban
-    pxRect(19, 76, 94, 4, '#64748b');  // Denizlik
-    // Denizlikte küçük saksı
+    pxRect(14, 16, 104, 4, '#475569');
+    pxRect(15, 20, 9, 64, '#364fc7'); pxRect(18, 20, 2, 64, '#5c7cfa');
+    pxRect(108, 20, 9, 64, '#364fc7'); pxRect(111, 20, 2, 64, '#5c7cfa');
+    pxRect(22, 20, 88, 56, '#090d16');
+    pxRect(19, 76, 94, 4, '#64748b');
     pxRect(28, 69, 8, 7, '#d9480f'); pxRect(29, 64, 6, 5, '#51cf66');
-    // Pencereden halıya düşen yumuşak ay/gün ışığı
     drawLightCone(66, 78, 82, 118, 155, 'rgba(116, 192, 252, 0.08)');
 
-    // Duvar Tıp Diploması & Kitaplık (Sağ taraf)
     pxRect(346, 26, 36, 26, '#475569'); pxRect(348, 28, 32, 22, '#f8f9fa');
     pxRect(352, 32, 24, 2, '#1e293b'); pxRect(354, 37, 20, 2, '#64748b');
-    pxRect(360, 42, 8, 5, '#e03131'); // Diploma mührü
+    pxRect(360, 42, 8, 5, '#e03131');
 
-    // TUS Kitaplığı
     pxRect(394, 22, 68, 96, '#3d2817');
     pxRect(397, 25, 62, 90, '#24170d');
     [46, 70, 94].forEach(sy => pxRect(397, sy, 62, 3, '#5c3d24'));
@@ -1011,39 +1000,32 @@ function renderLocationScene() {
       }
     }
 
-    // Köşe Lambader (Sıcak ortam ışığı)
     pxRect(132, 36, 3, 86, '#94a3b8');
     pxRect(126, 119, 15, 4, '#64748b');
     pxRect(123, 24, 21, 14, '#fcc419');
     pxRect(125, 26, 17, 10, '#fff3bf');
     drawLightCone(133, 38, 18, 86, 134, 'rgba(252, 196, 25, 0.14)');
 
-    // Ahşap TV Ünitesi & Ambilight LED
     pxRect(160, 94, 166, 30, '#4a3222');
     pxRect(160, 94, 166, 3, '#734f36');
     pxRect(164, 100, 48, 20, '#332217'); pxRect(218, 100, 50, 20, '#332217'); pxRect(274, 100, 48, 20, '#332217');
     pxRect(184, 109, 8, 2, '#fcc419'); pxRect(239, 109, 8, 2, '#fcc419'); pxRect(294, 109, 8, 2, '#fcc419');
 
-    // 4K Monitör & PS5 Pro Durumu
     if (state.assets.hasMonitor) {
-      // Ambilight duvar parıltısı
       const glow = ctx.createRadialGradient(240, 58, 8, 240, 58, 85);
       glow.addColorStop(0, state.assets.hasPs5 ? 'rgba(59, 201, 219, 0.28)' : 'rgba(177, 151, 252, 0.16)');
       glow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = glow; ctx.fillRect(150, 12, 180, 92);
 
-      // Monitör ayağı & ince çerçeve
       pxRect(233, 86, 14, 8, '#334155'); pxRect(222, 92, 36, 3, '#475569');
       pxRect(172, 26, 136, 62, '#090d16');
       ctx.strokeStyle = state.assets.hasPs5 ? '#3bc9db' : '#64748b'; ctx.lineWidth = 1.5;
       ctx.strokeRect(172, 26, 136, 62);
 
       if (state.assets.hasPs5) {
-        // Canlı PS5 Pro Menü Animasyonu
         const scrG = ctx.createLinearGradient(174, 28, 306, 86);
         scrG.addColorStop(0, '#0f172a'); scrG.addColorStop(0.5, '#1e1b4b'); scrG.addColorStop(1, '#0c4a6e');
         ctx.fillStyle = scrG; ctx.fillRect(174, 28, 132, 58);
-        // 4 Oyun Kartı ikonu
         ['#51cf66','#f06595','#3bc9db','#fcc419'].forEach((col, i) => {
           const active = Math.floor(tick / 40) % 4 === i;
           pxRect(182 + i * 30, active ? 42 : 46, 24, active ? 22 : 18, col);
@@ -1058,7 +1040,6 @@ function renderLocationScene() {
         ctx.fillText('HDMI 1: PS5 PRO BEKLENİYOR...', 188, 66);
       }
     } else {
-      // Boş sehpa için estetik taslak çerçeve + TUS kitapları
       ctx.save();
       ctx.setLineDash([4, 3]);
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.2;
@@ -1068,7 +1049,6 @@ function renderLocationScene() {
       ctx.fillText('OYUN KÖŞESİ (KURULUM YOK)', 186, 56);
       ctx.fillStyle = '#3bc9db'; ctx.font = 'bold 6px monospace';
       ctx.fillText('4K Monitör + PS5 Pro Alınabilir', 184, 68);
-      // Sehpa üstünde kahve kupası & kitap
       pxRect(174, 88, 22, 6, '#1c7ed6'); pxRect(177, 84, 18, 4, '#e03131');
       pxRect(298, 86, 7, 8, '#f8f9fa');
     }
@@ -1078,11 +1058,9 @@ function renderLocationScene() {
       pxRect(316, 68, 3, 26, '#0f172a');
       pxRect(315, 70, 1, 22, '#3bc9db');
       pxRect(319, 70, 1, 22, '#3bc9db');
-      // DualSense kol
       pxRect(296, 89, 12, 5, '#e2e8f0'); pxRect(300, 90, 4, 2, '#3bc9db');
     }
 
-    // Araç varsa sol alt köşede küçük garaj/otopark önizleme etiketi
     if (state.assets.car !== 'Yok (Belediye Otobüsü)') {
       pxRect(14, 130, 102, 42, 'rgba(9, 13, 22, 0.78)');
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(14, 130, 102, 42);
@@ -1097,7 +1075,7 @@ function renderLocationScene() {
     ctx.lineWidth = 1;
   }
 
-  /* ===================== 2. İNTERNET KAFE (MEVCUT HD) ===================== */
+  /* ===================== 2. İNTERNET KAFE (4 CANLI MONİTÖR) ===================== */
   else if (loc === 'icafe') {
     pxRect(0, 0, 480, 124, '#110a1f');
     pxRect(0, 124, 480, 56, '#14192b');
@@ -1124,6 +1102,7 @@ function renderLocationScene() {
 
       ctx.save();
       ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+
       if (m === 0) {
         pxRect(sx, sy, sw, sh, '#195c24');
         for (let i = 0; i < sw; i += 12) pxRect(sx + i, sy, 6, sh, '#206e2d');
@@ -1131,34 +1110,103 @@ function renderLocationScene() {
         ctx.strokeRect(sx + 4, sy + 5, sw - 8, sh - 10);
         pxRect(sx + sw / 2, sy + 5, 1, sh - 10, 'rgba(255,255,255,0.75)');
         ctx.beginPath(); ctx.arc(sx + sw / 2, sy + sh / 2, 7, 0, Math.PI * 2); ctx.stroke();
+        pxRect(sx + 1, sy + 14, 3, 14, 'rgba(255,255,255,0.45)');
+        pxRect(sx + sw - 4, sy + 14, 3, 14, 'rgba(255,255,255,0.45)');
         const pOff = Math.sin(tick * 0.08) * 6;
-        pxRect(sx + 18 + pOff, sy + 14, 4, 5, '#fdb912'); pxRect(sx + 50 - pOff, sy + 16, 4, 5, '#f8f9fa');
+        pxRect(sx + 18 + pOff, sy + 14, 4, 5, '#fdb912'); pxRect(sx + 18 + pOff, sy + 16, 4, 2, '#a90432');
+        pxRect(sx + 26 - pOff * 0.5, sy + 26, 4, 5, '#fdb912'); pxRect(sx + 26 - pOff * 0.5, sy + 28, 4, 2, '#a90432');
+        pxRect(sx + 50 - pOff, sy + 16, 4, 5, '#f8f9fa'); pxRect(sx + 50 - pOff, sy + 18, 4, 2, '#7048e8');
+        pxRect(sx + 44 + pOff * 0.5, sy + 27, 4, 5, '#f8f9fa');
         const bx = sx + 22 + ((Math.sin(tick * 0.09) + 1) / 2) * 32;
         const by = sy + 21 + Math.cos(tick * 0.18) * 5;
         pxRect(bx, by, 3, 3, '#ffffff');
+        pxRect(sx + 3, sy + 2, 30, 6, 'rgba(9,13,22,0.85)');
+        pxRect(sx + 4, sy + 3, 4, 4, '#a90432');
+        pxRect(sx + 28, sy + 3, 4, 4, '#ffffff');
+        ctx.fillStyle = '#fcc419'; ctx.font = 'bold 5px monospace'; ctx.fillText('2-1', sx + 12, sy + 7);
       } else if (m === 1) {
         const sky = ctx.createLinearGradient(0, sy, 0, sy + 24);
         sky.addColorStop(0, '#1e1038'); sky.addColorStop(0.55, '#9d174d'); sky.addColorStop(1, '#f97316');
         ctx.fillStyle = sky; ctx.fillRect(sx, sy, sw, 24);
-        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(sx + 56, sy + 17, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(sx + 56, sy + 17, 8, 0, Math.PI * 2); ctx.fill();
+        pxRect(sx + 46, sy + 18, 20, 1, '#9d174d'); pxRect(sx + 46, sy + 21, 20, 1, '#f97316');
+        const blds = [[2,12,10],[13,17,11],[26,10,9],[36,15,12],[62,14,12]];
+        blds.forEach(([bx, bh, bw], idx) => {
+          pxRect(sx + bx, sy + 24 - bh, bw, bh, '#0f172a');
+          pxRect(sx + bx + 2, sy + 26 - bh, 2, 2, idx % 2 === 0 ? '#3bc9db' : '#f06595');
+          pxRect(sx + bx + 6, sy + 30 - bh, 2, 2, '#fcc419');
+        });
         pxRect(sx, sy + 24, sw, 18, '#0b1120');
+        pxRect(sx, sy + 24, sw, 1, '#f06595');
+        const dash = (tick * 2) % 12;
+        for (let dx = -12; dx < sw + 12; dx += 12) pxRect(sx + dx - dash, sy + 33, 6, 1, '#fcc419');
         const cx = sx + 38 + Math.sin(tick * 0.06) * 4;
+        pxRect(cx + 12, sy + 28, 16, 6, 'rgba(254, 240, 138, 0.35)');
         pxRect(cx, sy + 28, 14, 6, '#e03131');
+        pxRect(cx + 3, sy + 26, 7, 3, '#38bdf8');
+        pxRect(cx + 12, sy + 29, 2, 2, '#ffffff');
         const siren = Math.floor(tick / 6) % 2 === 0 ? '#ff3b3b' : '#3b82f6';
-        pxRect(sx + 10, sy + 30, 13, 6, '#1e293b'); pxRect(sx + 14, sy + 28, 5, 2, siren);
+        pxRect(sx + 10, sy + 30, 13, 6, '#1e293b');
+        pxRect(sx + 14, sy + 28, 5, 2, siren);
+        ctx.fillStyle = siren; ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(sx + 16, sy + 29, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
       } else if (m === 2) {
-        pxRect(sx, sy, sw, 16, '#1e1038'); pxRect(sx, sy + 16, sw, 26, '#090d16');
+        const nSky = ctx.createLinearGradient(0, sy, 0, sy + 16);
+        nSky.addColorStop(0, '#070b16'); nSky.addColorStop(1, '#3b0764');
+        ctx.fillStyle = nSky; ctx.fillRect(sx, sy, sw, 16);
+        pxRect(sx + 58, sy + 4, 5, 5, '#fef08a');
+        pxRect(sx, sy + 16, sw, 26, '#090d16');
         ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.moveTo(sx + 30, sy + 16); ctx.lineTo(sx + 46, sy + 16); ctx.lineTo(sx + 70, sy + 42); ctx.lineTo(sx + 6, sy + 42); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(sx + 30, sy + 16); ctx.lineTo(sx + 46, sy + 16);
+        ctx.lineTo(sx + 70, sy + 42); ctx.lineTo(sx + 6, sy + 42);
+        ctx.closePath(); ctx.fill();
+        const ph = (tick * 0.14) % 1;
+        for (let k = 0; k < 5; k++) {
+          const z = Math.pow((k + ph) / 5, 1.6);
+          const ry = sy + 16 + z * 26;
+          const rw = 16 + z * 48;
+          pxRect(sx + 38 - rw / 2 - 2, ry, 2, 2 + z * 2, k % 2 === 0 ? '#ff6b6b' : '#fff');
+          pxRect(sx + 38 + rw / 2, ry, 2, 2 + z * 2, k % 2 === 0 ? '#ff6b6b' : '#fff');
+          pxRect(sx + 37, ry, 2, 2 + z * 2, '#fcc419');
+        }
         const nx = sx + 32 + Math.sin(tick * 0.08) * 11;
         pxRect(nx, sy + 32, 12, 6, '#51cf66');
+        pxRect(nx + 2, sy + 30, 8, 3, '#38bdf8');
+        pxRect(nx + 1, sy + 34, 3, 2, '#ff3b3b'); pxRect(nx + 8, sy + 34, 3, 2, '#ff3b3b');
+        if (tick % 4 < 3) {
+          pxRect(nx + 3, sy + 38, 2, 3 + (tick % 2), '#3bc9db');
+          pxRect(nx + 7, sy + 38, 2, 3 + (tick % 2), '#3bc9db');
+        }
       } else {
-        pxRect(sx, sy, sw, 30, '#1d1438'); pxRect(sx, sy + 30, sw, 12, '#1e293b');
-        pxRect(sx + 4, sy + 3, 28, 3, '#51cf66'); pxRect(sx + 44, sy + 3, 28, 3, '#ff6b6b');
-        const punch = (tick % 36) > 14 && (tick % 36) < 22;
-        pxRect(sx + 22 + (punch ? 5 : 0), sy + 20, 6, 12, '#f8f9fa');
-        pxRect(sx + 48, sy + 20, 6, 12, '#e03131');
-        if (punch) pxRect(sx + 44, sy + 20, 5, 5, '#fcc419');
+        const tSky = ctx.createLinearGradient(0, sy, 0, sy + 30);
+        tSky.addColorStop(0, '#090d1a'); tSky.addColorStop(1, '#311a4f');
+        ctx.fillStyle = tSky; ctx.fillRect(sx, sy, sw, 30);
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(sx + 38, sy + 12, 5, 0, Math.PI * 2); ctx.fill();
+        const spot = sx + 38 + Math.sin(tick * 0.05) * 16;
+        ctx.fillStyle = 'rgba(59, 201, 219, 0.18)';
+        ctx.beginPath(); ctx.moveTo(spot - 3, sy); ctx.lineTo(spot + 3, sy); ctx.lineTo(spot + 12, sy + 32); ctx.lineTo(spot - 12, sy + 32); ctx.fill();
+        pxRect(sx, sy + 30, sw, 12, '#1e293b');
+        pxRect(sx, sy + 30, sw, 1, '#3bc9db');
+        pxRect(sx + 4, sy + 3, 28, 3, '#51cf66');
+        pxRect(sx + 44, sy + 3, 28, 3, '#ff6b6b');
+        pxRect(sx + 36, sy + 3, 4, 3, '#fcc419');
+        const hitPhase = tick % 36;
+        const punch = hitPhase > 14 && hitPhase < 22;
+        const f1x = sx + 22 + (punch ? 5 : Math.sin(tick * 0.15) * 2);
+        const f2x = sx + 48 + (punch ? 2 : -Math.sin(tick * 0.15) * 2);
+        pxRect(f1x, sy + 16, 4, 4, '#f1c2a5'); pxRect(f1x - 1, sy + 16, 6, 1, '#3bc9db');
+        pxRect(f1x - 1, sy + 20, 6, 12, '#f8f9fa'); pxRect(f1x + 1, sy + 20, 2, 12, '#3bc9db');
+        pxRect(f2x, sy + 16, 4, 4, '#f1c2a5'); pxRect(f2x - 1, sy + 16, 6, 1, '#e03131');
+        pxRect(f2x - 1, sy + 20, 6, 12, '#1e1b2e'); pxRect(f2x + 1, sy + 20, 2, 12, '#e03131');
+        if (punch) {
+          pxRect(f1x + 5, sy + 22, 12, 2, '#f8f9fa');
+          pxRect(f2x - 3, sy + 20, 5, 5, '#fcc419');
+          pxRect(f2x - 5, sy + 18, 2, 2, '#ffffff');
+          pxRect(f2x + 1, sy + 25, 2, 2, '#ff6b6b');
+        }
       }
       ctx.restore();
 
@@ -1167,8 +1215,11 @@ function renderLocationScene() {
       pxRect(mx - 4, 98, 102, 2, s.neon);
       ctx.fillStyle = s.neon; ctx.font = 'bold 6.5px monospace';
       ctx.fillText(s.label, mx + 6, 113);
-      pxRect(mx + 85, 76, 10, 22, '#f1f5f9'); pxRect(mx + 89, 76, 2, 22, '#3bc9db');
-      pxRect(mx + 26, 130, 30, 34, '#0f172a'); pxRect(mx + 28, 132, 26, 8, s.neon);
+      pxRect(mx + 85, 76, 10, 22, '#f1f5f9');
+      pxRect(mx + 89, 76, 2, 22, '#3bc9db');
+      pxRect(mx + 87, 77, 1, 20, '#0f172a');
+      pxRect(mx + 26, 130, 30, 34, '#0f172a');
+      pxRect(mx + 28, 132, 26, 8, s.neon);
     });
     ctx.lineWidth = 1;
   }
@@ -1179,26 +1230,21 @@ function renderLocationScene() {
     bg.addColorStop(0, '#07131e'); bg.addColorStop(1, '#102536');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 480, 124);
     pxRect(0, 124, 480, 56, '#0d1624');
-    // Yansımalı mağaza zemini çizgileri
     for (let gx = 0; gx < 480; gx += 40) pxRect(gx, 124, 1, 56, 'rgba(59, 201, 219, 0.12)');
     pxRect(0, 124, 480, 2, '#3bc9db');
 
-    // Üst mağaza neon tabelası
     pxRect(118, 10, 244, 17, '#090d16');
     ctx.strokeStyle = '#3bc9db'; ctx.lineWidth = 1.5; ctx.strokeRect(118, 10, 244, 17);
     ctx.fillStyle = '#e0fbfc'; ctx.font = 'bold 7.5px monospace';
     ctx.fillText('AYDIN TECH STORE • 4K & PS5 PRO', 148, 21);
 
-    // Spot ışıkları
     drawLightCone(140, 28, 20, 130, 130, 'rgba(59, 201, 219, 0.16)');
     drawLightCone(340, 28, 20, 130, 130, 'rgba(177, 151, 252, 0.18)');
 
-    // Sol Stand: 4K Gaming Monitör
     pxRect(74, 104, 132, 22, '#1e293b'); pxRect(74, 104, 132, 2, '#3bc9db');
     pxRect(133, 94, 14, 10, '#475569'); pxRect(122, 102, 36, 3, '#64748b');
     pxRect(86, 40, 108, 54, '#090d16');
     ctx.strokeStyle = '#3bc9db'; ctx.lineWidth = 1.5; ctx.strokeRect(86, 40, 108, 54);
-    // Ekran içi canlı RGB dalga demosu
     for (let b = 0; b < 9; b++) {
       const bh = 10 + Math.abs(Math.sin(tick * 0.08 + b * 0.7)) * 22;
       pxRect(94 + b * 10, 86 - bh, 7, bh, b % 2 === 0 ? '#3bc9db' : '#51cf66');
@@ -1208,18 +1254,14 @@ function renderLocationScene() {
     ctx.fillStyle = state.assets.hasMonitor ? '#51cf66' : '#fcc419';
     ctx.fillText(state.assets.hasMonitor ? '✓ SATIN ALINDI' : '2.200₺ • STOKTA', 108, 118);
 
-    // Sağ Stand: PS5 Pro Konsol & Oyun Kutuları
     pxRect(274, 104, 132, 22, '#1e293b'); pxRect(274, 104, 132, 2, '#b197fc');
-    // PS5 Pro dev vitrin çizimi
     pxRect(322, 42, 36, 60, '#f8f9fa');
     pxRect(334, 42, 12, 60, '#0f172a');
     pxRect(332, 46, 2, 52, '#3bc9db'); pxRect(346, 46, 2, 52, '#3bc9db');
-    // Yanında oyun kutuları
     ['#51cf66','#f06595','#fcc419'].forEach((c, i) => {
       pxRect(284 + i * 11, 78, 9, 24, c);
       pxRect(284 + i * 11, 78, 9, 4, '#1c7ed6');
     });
-    // DualSense kol vitrini
     pxRect(368, 88, 22, 12, '#f1f5f9'); pxRect(374, 91, 10, 4, '#0f172a');
     ctx.fillStyle = state.assets.hasPs5 ? '#51cf66' : '#fcc419'; ctx.font = 'bold 6.5px monospace';
     ctx.fillText(state.assets.hasPs5 ? '✓ SATIN ALINDI' : '4.500₺ • PS5 PRO', 306, 118);
@@ -1228,14 +1270,12 @@ function renderLocationScene() {
 
   /* ===================== 4. HASTANE KANTİNİ — PERSONEL MOLA ===================== */
   else if (loc === 'canteen') {
-    // Sıcak hastane kafeterya duvarı & fayanslar
     const wallG = ctx.createLinearGradient(0, 0, 0, 124);
     wallG.addColorStop(0, '#162032'); wallG.addColorStop(1, '#23324a');
     ctx.fillStyle = wallG; ctx.fillRect(0, 0, 480, 124);
     for (let tx = 0; tx < 480; tx += 20) pxRect(tx, 58, 1, 66, 'rgba(255,255,255,0.05)');
     for (let ty = 58; ty < 124; ty += 12) pxRect(0, ty, 480, 1, 'rgba(255,255,255,0.05)');
 
-    // Zemin (Dama fayans)
     pxRect(0, 124, 480, 56, '#141c2b');
     for (let fy = 124; fy < 180; fy += 14) {
       for (let fx = 0; fx < 480; fx += 24) {
@@ -1243,7 +1283,6 @@ function renderLocationScene() {
       }
     }
 
-    // Üst menü tabelası
     pxRect(128, 10, 224, 22, '#090d16');
     ctx.strokeStyle = '#fcc419'; ctx.lineWidth = 1.2; ctx.strokeRect(128, 10, 224, 22);
     ctx.fillStyle = '#fcc419'; ctx.font = 'bold 7px monospace';
@@ -1251,15 +1290,13 @@ function renderLocationScene() {
     ctx.fillStyle = '#ced4da'; ctx.font = 'bold 5.8px monospace';
     ctx.fillText('ÇAY 15₺ • FİLTRE KAHVE 45₺ • KAŞARLI TOST', 152, 28);
 
-    // Sol köşe: Çay kazanı + Espresso makinesi + buhar
     pxRect(12, 62, 54, 62, '#334155'); pxRect(14, 64, 50, 20, '#1e293b');
-    pxRect(18, 42, 18, 22, '#cbd5e1'); pxRect(21, 44, 12, 5, '#e03131'); // Çay kazanı
-    pxRect(40, 46, 20, 18, '#475569'); pxRect(44, 50, 12, 6, '#090d16'); // Espresso
+    pxRect(18, 42, 18, 22, '#cbd5e1'); pxRect(21, 44, 12, 5, '#e03131');
+    pxRect(40, 46, 20, 18, '#475569'); pxRect(44, 50, 12, 6, '#090d16');
     const stY = Math.floor(tick / 6) % 10;
     pxRect(26, 36 - stY, 2, 4, 'rgba(255,255,255,0.55)');
     pxRect(50, 40 - ((stY + 4) % 10), 2, 4, 'rgba(255,255,255,0.45)');
 
-    // Sağ köşe: İçecek & Atıştırmalık Otomatı
     pxRect(422, 34, 44, 90, '#1e293b'); pxRect(425, 37, 30, 56, '#0b192c');
     ctx.strokeStyle = '#3bc9db'; ctx.strokeRect(425, 37, 30, 56);
     for (let r = 0; r < 4; r++) {
@@ -1269,7 +1306,6 @@ function renderLocationScene() {
     }
     pxRect(428, 102, 24, 14, '#090d16');
 
-    // Tavan sarkıt lambaları & ışık konileri
     [109, 195, 281, 367].forEach((lx, i) => {
       pxRect(lx, 0, 2, 34, '#64748b');
       pxRect(lx - 8, 34, 18, 6, '#d9480f');
@@ -1278,28 +1314,23 @@ function renderLocationScene() {
       drawLightCone(lx + 1, 42, 16, 78, 140, isSel ? 'rgba(252, 196, 25, 0.24)' : 'rgba(252, 196, 25, 0.10)');
     });
 
-    // 4 Personel + Kafeterya Masaları + Kahve Kupaları + Dostluk Barı
     state.staff.forEach((st, i) => {
       const sx = 95 + i * 86;
       const isSel = state.activeStaffIdx === i;
 
-      // Karakter
       drawPixelCharacter(sx, 68, {
         isDoctor: true, coatColor: st.coat, hair: st.hair, shirt: '#3bc9db',
         blink: ((tick + i * 31) % 140) < 4,
         bob: Math.sin(tick * 0.08 + i) * 0.9
       });
 
-      // Önündeki Ahşap Masa & Kahve Kupası
       pxRect(sx - 12, 112, 52, 6, '#8d5b3c');
       pxRect(sx - 12, 112, 52, 2, '#b07a56');
       pxRect(sx - 6, 118, 4, 24, '#5c3a24');
       pxRect(sx + 30, 118, 4, 24, '#5c3a24');
-      // Kahve kupası & buharı
       pxRect(sx + 20, 106, 6, 6, '#f8f9fa');
       pxRect(sx + 22, 100 - ((Math.floor(tick / 7) + i * 3) % 6), 2, 3, 'rgba(255,255,255,0.6)');
 
-      // İsim & Dostluk Barı
       pxRect(sx - 14, 144, 56, 22, isSel ? 'rgba(252,196,25,0.22)' : 'rgba(9,13,22,0.82)');
       ctx.strokeStyle = isSel ? '#fcc419' : '#334155'; ctx.lineWidth = 1;
       ctx.strokeRect(sx - 14, 144, 56, 22);
@@ -1314,26 +1345,21 @@ function renderLocationScene() {
 
   /* ===================== 5. MAHALLE ESNAF LOKANTASI ===================== */
   else if (loc === 'diner') {
-    // Sıcak krem/ahşap lokanta duvarı & mutfak fayansları
     const wallG = ctx.createLinearGradient(0, 0, 0, 124);
     wallG.addColorStop(0, '#2b1810'); wallG.addColorStop(1, '#3d2216');
     ctx.fillStyle = wallG; ctx.fillRect(0, 0, 480, 124);
-    // Beyaz-krem mutfak fayans kuşağı
     pxRect(0, 50, 480, 74, '#362319');
     for (let tx = 0; tx < 480; tx += 16) pxRect(tx, 50, 1, 74, 'rgba(255,220,180,0.06)');
     for (let ty = 50; ty < 124; ty += 12) pxRect(0, ty, 480, 1, 'rgba(255,220,180,0.06)');
 
-    // Zemin
     pxRect(0, 124, 480, 56, '#1f140e');
     for (let fx = 0; fx < 480; fx += 28) pxRect(fx, 124, 14, 56, 'rgba(255,255,255,0.025)');
 
-    // Üst Lokanta Tabelası
     pxRect(118, 8, 244, 20, '#1a0e08');
     ctx.strokeStyle = '#fcc419'; ctx.lineWidth = 1.4; ctx.strokeRect(118, 8, 244, 20);
     ctx.fillStyle = '#fcc419'; ctx.font = 'bold 7.5px monospace';
     ctx.fillText('MEŞHUR AYDIN ESNAF LOKANTASI', 152, 20);
 
-    // Sol Duvar: Günün Menüsü Kara Tahta
     pxRect(18, 34, 84, 52, '#0f172a');
     ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.strokeRect(18, 34, 84, 52);
     ctx.fillStyle = '#fcc419'; ctx.font = 'bold 6px monospace'; ctx.fillText('GÜNÜN MENÜSÜ', 28, 44);
@@ -1343,13 +1369,11 @@ function renderLocationScene() {
     ctx.fillText('• Pilav     35₺', 23, 73);
     ctx.fillText('• Yayık Ayran', 23, 82);
 
-    // Sağ Duvar: Nazar Boncuğu & Duvar Saati
     ctx.fillStyle = '#1864ab'; ctx.beginPath(); ctx.arc(426, 46, 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f8f9fa'; ctx.beginPath(); ctx.arc(426, 46, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#3bc9db'; ctx.beginPath(); ctx.arc(426, 46, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(426, 46, 2, 0, Math.PI * 2); ctx.fill();
 
-    // Tavan sarkıt bakır lambalar
     [155, 240, 325].forEach(lx => {
       pxRect(lx, 0, 2, 28, '#78716c');
       pxRect(lx - 9, 28, 20, 7, '#d97706');
@@ -1357,98 +1381,80 @@ function renderLocationScene() {
       drawLightCone(lx + 1, 37, 16, 100, 128, 'rgba(251, 191, 36, 0.16)');
     });
 
-    // Tezgâh arkasında Usta Aşçı (Beyaz önlük + aşçı şapkası)
     const chefBob = Math.sin(tick * 0.08) * 1;
     drawPixelCharacter(226, 46, { skin: '#e8b496', hair: '#495057', isDoctor: true, coatColor: '#f8f9fa', shirt: '#e03131', bob: chefBob });
-    // Aşçı şapkası (Toque)
     pxRect(231, 34 + chefBob, 18, 12, '#ffffff');
     pxRect(229, 31 + chefBob, 22, 6, '#ffffff');
     pxRect(231, 44 + chefBob, 18, 2, '#dee2e6');
 
-    // Benmari (Sulu Yemek Tezgâhı) & Cam Siperlik
     pxRect(108, 86, 264, 42, '#7c4a2d');
     pxRect(108, 86, 264, 4, '#b0724c');
     pxRect(114, 94, 252, 28, '#5c341d');
-    // 4 Çelik Yemek Küveti (Mercimek, Kavurma, Pilav, Kuru Fasulye)
     const dishes = [
-      { x: 122, col: '#f59f00', name: 'ÇORBA' },
-      { x: 184, col: '#7f3317', name: 'KAVURMA' },
-      { x: 246, col: '#f8f9fa', name: 'PİLAV' },
-      { x: 308, col: '#c92a2a', name: 'FASULYE' }
+      { x: 122, col: '#f59f00' },
+      { x: 184, col: '#7f3317' },
+      { x: 246, col: '#f8f9fa' },
+      { x: 308, col: '#c92a2a' }
     ];
     dishes.forEach((d, idx) => {
       pxRect(d.x, 76, 52, 11, '#cbd5e1');
       pxRect(d.x + 3, 78, 46, 6, d.col);
-      // Yükselen çoklu buhar animasyonu
       for (let s = 0; s < 3; s++) {
         const phase = (Math.floor(tick / 4) + idx * 5 + s * 4) % 14;
         const sx = d.x + 14 + s * 12 + Math.sin(tick * 0.1 + s) * 2;
         pxRect(sx, 73 - phase, 2, 4, `rgba(255,255,255,${(0.75 - phase / 18).toFixed(2)})`);
       }
     });
-    // Cam yemek vitrini yansıması
     pxRect(112, 62, 256, 24, 'rgba(186, 230, 253, 0.12)');
     ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)'; ctx.lineWidth = 1;
     ctx.strokeRect(112, 62, 256, 24);
 
-    // Ön planda 2 Esnaf Masası + İnce Belli Çay & Tuzluk
     [48, 376].forEach(mx => {
       pxRect(mx, 134, 62, 8, '#a16207');
-      pxRect(mx + 2, 136, 58, 4, '#dc2626'); // Kırmızı masa örtüsü şeridi
+      pxRect(mx + 2, 136, 58, 4, '#dc2626');
       pxRect(mx + 8, 142, 5, 26, '#5c341d'); pxRect(mx + 49, 142, 5, 26, '#5c341d');
-      pxRect(mx + 14, 128, 5, 6, '#b91c1c'); // Çay
-      pxRect(mx + 24, 130, 4, 4, '#f8f9fa'); // Tuzluk
-      pxRect(mx + 40, 129, 8, 5, '#fde047'); // Ekmek sepeti
+      pxRect(mx + 14, 128, 5, 6, '#b91c1c');
+      pxRect(mx + 24, 130, 4, 4, '#f8f9fa');
+      pxRect(mx + 40, 129, 8, 5, '#fde047');
     });
     ctx.lineWidth = 1;
   }
 
   /* ===================== 6. OTO GALERİ, AKARYAKIT & SANAYİ ===================== */
   else if (loc === 'dealer') {
-    // Gece gökyüzü & sanayi ufku
     const skyG = ctx.createLinearGradient(0, 0, 0, 124);
     skyG.addColorStop(0, '#070e18'); skyG.addColorStop(1, '#122236');
     ctx.fillStyle = skyG; ctx.fillRect(0, 0, 480, 124);
 
-    // Showroom / Sanayi üst sundurma
     pxRect(0, 16, 480, 18, '#1e293b');
     pxRect(0, 32, 480, 3, '#fcc419');
-    // Üst ışıklı tabela
     pxRect(116, 17, 248, 14, '#090d16');
     ctx.strokeStyle = '#3bc9db'; ctx.lineWidth = 1.2; ctx.strokeRect(116, 17, 248, 14);
     ctx.fillStyle = '#fcc419'; ctx.font = 'bold 7.2px monospace';
     ctx.fillText('AYDIN OTO GALERİ & MAHMUT USTA', 142, 27);
 
-    // Showroom kolonları & spot ışıkları
     [16, 336, 460].forEach(kx => pxRect(kx, 35, 10, 89, '#334155'));
     drawLightCone(108, 35, 18, 120, 132, 'rgba(255, 255, 240, 0.14)');
     drawLightCone(246, 35, 18, 120, 132, 'rgba(59, 201, 219, 0.14)');
     drawLightCone(400, 35, 18, 100, 132, 'rgba(252, 196, 25, 0.12)');
 
-    // Zemin: Asfalt & sarı-siyah sanayi uyarı şeridi
     pxRect(0, 124, 480, 56, '#141b26');
     for (let sx = 0; sx < 480; sx += 16) {
       pxRect(sx, 124, 8, 4, '#fcc419');
       pxRect(sx + 8, 124, 8, 4, '#0f172a');
     }
 
-    // Sağ Bölge: Mahmut Usta Sanayi & Yakıt İstasyonu
     pxRect(348, 42, 110, 82, '#0f172a');
-    // Kırmızı takım dolabı
     pxRect(354, 72, 26, 52, '#c92a2a');
     for (let dy = 78; dy < 120; dy += 10) pxRect(357, dy, 20, 2, '#f8f9fa');
-    // Yakıt Pompası (TıpPetrol)
     pxRect(430, 68, 22, 56, '#2b8a3e');
     pxRect(433, 72, 16, 14, '#090d16');
     ctx.fillStyle = '#51cf66'; ctx.font = 'bold 5.5px monospace'; ctx.fillText('95', 437, 81);
-    pxRect(426, 86, 4, 24, '#111827'); // Hortum
-    // Mahmut Usta karakteri (Mavi tulumlu)
+    pxRect(426, 86, 4, 24, '#111827');
     drawPixelCharacter(390, 79, { skin: '#d8a484', hair: '#ced4da', shirt: '#1c7ed6', blink: (tick % 160) < 4, bob: Math.sin(tick * 0.07) * 0.7 });
 
-    // Sol/Orta Showroom Platformu
     const hasCar = state.assets.car !== 'Yok (Belediye Otobüsü)';
     if (hasCar) {
-      // Oyuncunun kendi aracı döner platformda spot altında
       pxRect(96, 116, 164, 8, '#334155');
       pxRect(102, 114, 152, 3, '#3bc9db');
       drawPixelCar(178, 102);
@@ -1457,7 +1463,6 @@ function renderLocationScene() {
       ctx.fillStyle = '#ced4da'; ctx.font = 'bold 6px monospace';
       ctx.fillText(`YAKIT: %${state.assets.fuel}  •  KONDİSYON: %${state.assets.carHealth}`, 108, 63);
     } else {
-      // İki satılık araç vitrini: Kırmızı Şahin (sol) + Yeşil Alman Sedan (sağ)
       const savedCol = state.assets.carColor;
       state.assets.carColor = '#ff6b6b';
       drawPixelCar(100, 106);
@@ -1473,24 +1478,20 @@ function renderLocationScene() {
 
   /* ===================== 7. AYDIN HALI SAHA TESİSLERİ ===================== */
   else if (loc === 'pitch') {
-    // Gece gökyüzü & 4 projektör direği
     pxRect(0, 0, 480, 44, '#080e1c');
     [48, 170, 310, 432].forEach(lx => {
       pxRect(lx, 8, 3, 36, '#64748b');
       pxRect(lx - 6, 6, 15, 5, '#fef08a');
       drawLightCone(lx + 1, 11, 14, 130, 140, 'rgba(254, 249, 195, 0.13)');
     });
-    // Skor tabelası
     pxRect(194, 8, 92, 22, '#090d16');
     ctx.strokeStyle = '#51cf66'; ctx.strokeRect(194, 8, 92, 22);
     ctx.fillStyle = '#fcc419'; ctx.font = 'bold 7px monospace'; ctx.fillText('AYDIN HALI SAHA', 206, 17);
     ctx.fillStyle = '#51cf66'; ctx.font = 'bold 6.5px monospace'; ctx.fillText('DR. TEAM 3 - 2 KAAN', 202, 26);
 
-    // Çim saha (çizgili)
     pxRect(0, 44, 480, 136, '#195c24');
     for (let sx = 0; sx < 480; sx += 48) pxRect(sx, 44, 24, 136, '#206e2d');
 
-    // Saha çizgileri & kaleler
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5;
     ctx.strokeRect(24, 52, 432, 116);
     pxRect(240, 52, 1, 116, 'rgba(255,255,255,0.85)');
@@ -1499,7 +1500,6 @@ function renderLocationScene() {
     pxRect(10, 90, 14, 40, 'rgba(255,255,255,0.22)');
     pxRect(456, 90, 14, 40, 'rgba(255,255,255,0.22)');
 
-    // Animasyonlu oyuncular & hareketli top
     const run = Math.sin(tick * 0.09) * 18;
     drawPixelCharacter(145 + run, 76, { shirt: '#e03131', bob: Math.sin(tick * 0.2) * 1.5 });
     drawPixelCharacter(305 - run, 82, { shirt: '#1c7ed6', bob: Math.cos(tick * 0.2) * 1.5 });
@@ -1627,7 +1627,7 @@ function initAppBoot() {
 <script src="phone_life.js"></script>
 <script src="console_online.js"></script>
 <script src="expansion.js"></script>
-<script src="graphics_hd.js"></script> 
+<script src="graphics_hd.js"></script>
 <script>window.addEventListener('DOMContentLoaded', initAppBoot);</script>
 <script>
 document.addEventListener('pointermove', e => {
