@@ -103,9 +103,9 @@ function enterOpenWorld() {
   document.getElementById('zoomHint').style.display = 'none';
   document.getElementById('worldJoyWrap').style.display = 'block';
   document.getElementById('sceneTag').textContent = 'AYDIN AÇIK DÜNYA — JOYSTICK / WASD İLE GEZ';
-  say('AÇIK DÜNYA ŞEHİR HARİTASI', 'Joystick veya WASD ile Aydın sokaklarında yürü ya da arabanı sür!\n• 🕹️ İnternet Kafe: 150₺ ile 4 Konsol Oyunu + Online P2P\n• 🖥️ PS5 & Monitör Mağazası: Evin için satın al\n• 🏠 Evim: Kendi sisteminle sınırsız oyna', 'KEŞİF', 't-green', 340);
+  say('AÇIK DÜNYA ŞEHİR HARİTASI', 'Joystick veya WASD ile Aydın sokaklarında yürü ya da arabanı sür!\n• 🕹️ İnternet Kafe: 150₺ (veya 🪙 Kafe Bileti/VIP) ile 4 Konsol Oyunu + Online P2P\n• 🖥️ PS5 & Monitör Mağazası: Evin için satın al\n• 🏠 Evim: Kendi sisteminle sınırsız 🪙 Jeton kas', 'KEŞİF', 't-green', 340);
   const p = document.getElementById('subPanel'); p.innerHTML = '';
-  addChoice(p, '🕹️ İnternet Kafeye Gir (150₺ Saatlik PS5 & Online)', () => goLocation('icafe'));
+  addChoice(p, '🕹️ İnternet Kafeye Gir (PS5 & Online P2P)', () => goLocation('icafe'));
   addChoice(p, '🖥️ Teknoloji Mağazasına Git (PS5 & Monitör Al)', () => goLocation('tech'), 'purple');
   addChoice(p, '🏠 Evime Git', () => goLocation('home'));
   addChoice(p, '🏥 Hastane Polikliniğine Dön', () => nextPatient(), 'success');
