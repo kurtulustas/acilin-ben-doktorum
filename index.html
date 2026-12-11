@@ -1429,7 +1429,7 @@ function renderLocationScene() {
     state.staff.forEach((st, i) => {
       const sx = 95 + i * 86;
       const isSel = state.activeStaffIdx === i;
-
+      
       drawPixelCharacter(sx, 68, {
         isDoctor: true, coatColor: st.coat, hair: st.hair, shirt: '#3bc9db',
         blink: ((tick + i * 31) % 140) < 4,
