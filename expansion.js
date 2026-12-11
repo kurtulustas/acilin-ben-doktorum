@@ -1235,4 +1235,4 @@
     origUpdateHudTimeMode();
     updateTimeModeBtn();
   };
-})();
+  });
