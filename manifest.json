@@ -1,0 +1,20 @@
+{
+  "name": "Açılın Ben Doktorum!",
+  "short_name": "Ben Doktorum",
+  "description": "16-Bit Piksel Acil Servis RPG, 340 Vaka, 8 Uzmanlık, Açık Dünya & PS5 Konsol",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06090f",
+  "theme_color": "#0d1320",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
