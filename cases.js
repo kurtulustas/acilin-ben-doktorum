@@ -461,6 +461,7 @@ function nextPatient() {
   const chosen = unseenPool[Math.floor(Math.random() * unseenPool.length)];
   state.usedCaseIds.push(chosen.id);
   state.currentPatient = chosen;
+  state.hintUsed = false;
   state.examDone = { vitals: false, lung: false, pupil: false, rad: false, labs: false, enabiz: false };
   state.ppeOn = false;
   state.doorThreat = !!chosen.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
@@ -486,7 +487,28 @@ function setTab(tab) {
   if (!p || state.location !== 'er' || state.warnings >= 3) return;
 
   if (tab === 'talk') {
-    addChoice(panel, 'Şikayeti Detaylandır & Klinik İpucu Al', () => say(p.name, `"${p.complaint}"\n\n💡 Klinik İpucu: ${p.hint}`, 'ANAMNEZ', 't-yellow', p.pitch));
+    addChoice(panel, '💬 Şikâyeti Tekrar Dinle (Anamnez)', () => {
+      say(p.name, `"${p.complaint}"`, 'ANAMNEZ', 't-cyan', p.pitch);
+    });
+
+    const hintLabel = state.hintUsed
+      ? '💡 Kıdemli Uzman İpucunu Tekrar Gör (Açık ✓)'
+      : '💡 Kıdemli Uzmana Danış / İpucu İste (-50₺)';
+    addChoice(panel, hintLabel, () => {
+      if (!state.hintUsed) {
+        if (state.money >= 50) {
+          state.money -= 50;
+          addTx('Kıdemli Uzman Konsültasyon İpucu', -50, 'neg');
+        } else {
+          state.rep = Math.max(0, state.rep - 2);
+        }
+        state.hintUsed = true;
+        updateHud(); saveCareer();
+      }
+      say('KIDEMLİ UZMAN İPUCU', `💡 ${p.hint}`, 'KONSÜLTASYON', 't-yellow', 340);
+      setTab('talk');
+    }, state.hintUsed ? 'purple' : '');
+
     const intern = INTERNS[state.internIdx % INTERNS.length];
     addChoice(panel, `👨‍⚕️ ${intern.name}'e Danış / Süpervizyon`, () => runInternSupervision());
 
@@ -620,6 +642,8 @@ function openAdmissionReason(selectedService) {
 
 /* 4 İNTERAKTİF TIBBİ MÜDAHALE MİNİ-OYUNU */
 function startMedicalMiniGame(type, label) {
+  if (typeof window.setCaseTimerPaused === 'function') window.setCaseTimerPaused(true);
+
   const titles = {
     cardioversion: '⚡ SENKRONİZE KARDİYOVERSİYON',
     iv: '💉 IV DAMAR YOLU & İLAÇ BOLUSU',
@@ -641,6 +665,11 @@ function startMedicalMiniGame(type, label) {
 
   function renderMg() {
     if (finished) return;
+    if (!document.getElementById('mgCanvas') || !document.getElementById('app').classList.contains('split-open')) {
+      finished = true;
+      if (typeof window.setCaseTimerPaused === 'function') window.setCaseTimerPaused(false);
+      return;
+    }
     cursor += dir * speed;
     if (cursor >= 335) { cursor = 335; dir = -1; }
     if (cursor <= 25) { cursor = 25; dir = 1; }
@@ -669,6 +698,7 @@ function startMedicalMiniGame(type, label) {
   document.getElementById('mgActionBtn').onclick = () => {
     if (finished) return;
     finished = true;
+    if (typeof window.setCaseTimerPaused === 'function') window.setCaseTimerPaused(false);
     const hit = cursor >= targetStart && cursor <= (targetStart + targetW);
     closeDrawer();
     if (hit) {
