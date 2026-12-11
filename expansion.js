@@ -1,5 +1,6 @@
 /* =========================================================================
-   EXPANSION.JS — SÜRE BASKISI, EPİKRİZ KARTI, ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
+   EXPANSION.JS — SÜRE BASKISI, EPİKRİZ KARTI, KARİYER HEDEFLERİ & FİNAL,
+   ÇİFT PARA BİRİMİ (🪙 JETON), ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
    ========================================================================= */
 
 (function () {
@@ -8,10 +9,18 @@
   style.textContent = `
     .weather-tag {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.9); border: 1.5px solid #3bc9db; border-radius: 4px;
-      padding: 3px 9px; font-family: var(--font-pixel); font-size: 10px;
+      background: rgba(9, 13, 22, 0.9); border: 1.5px solid #3bc9db; border-radius: 999px;
+      padding: 3px 10px; font-family: var(--font-pixel); font-size: 10px;
       color: #e0fbfc; font-weight: 800; white-space: nowrap; pointer-events: none;
     }
+    #careerGoalBar {
+      background: linear-gradient(90deg, rgba(16, 26, 46, 0.92), rgba(24, 34, 56, 0.92));
+      border-bottom: 1px solid rgba(59, 201, 219, 0.28);
+      padding: 4px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-family: var(--font-pixel); font-size: 10.5px; cursor: pointer;
+      min-height: 28px;
+    }
+    #careerGoalBar:hover { background: rgba(28, 42, 70, 0.95); }
     #achToast {
       position: fixed; top: 56px; right: 14px; z-index: 200;
       background: linear-gradient(135deg, #1b263b 0%, #0f172a 100%);
@@ -63,6 +72,11 @@
   function defaultExpansionData() {
     return {
       weather: 'clear',
+      gameCoins: 0,
+      freeCafeTickets: 0,
+      gameGear: { proChair: false, proHeadset: false, cafeVip: false },
+      careerGoalStep: 0,
+      finalReached: false,
       clinic: {
         owned: false,
         name: 'Özel Sağlık Polikliniği',
@@ -87,6 +101,11 @@
   function ensureExpansionState(target) {
     const def = defaultExpansionData();
     if (!target.weather) target.weather = def.weather;
+    if (typeof target.gameCoins !== 'number') target.gameCoins = 0;
+    if (typeof target.freeCafeTickets !== 'number') target.freeCafeTickets = 0;
+    if (typeof target.careerGoalStep !== 'number') target.careerGoalStep = 0;
+    if (typeof target.finalReached !== 'boolean') target.finalReached = false;
+    target.gameGear = { ...def.gameGear, ...(target.gameGear || {}) };
     target.clinic = { ...def.clinic, ...(target.clinic || {}) };
     target.clinic.staff = { ...def.clinic.staff, ...((target.clinic && target.clinic.staff) || {}) };
     target.stats = { ...def.stats, ...(target.stats || {}) };
@@ -108,7 +127,117 @@
     return ok;
   };
 
-  /* --- 3. OPSİYONEL SÜRE BASKISI MOTORU --- */
+  /* --- 3. 5 AŞAMALI KARİYER HEDEFİ & BÜYÜK FİNAL SİSTEMİ --- */
+  const CAREER_GOALS = [
+    {
+      title: 'AŞAMA 1/5: İLK NÖBETİ ATLAT',
+      desc: 'Toplam 5 hastayı başarıyla kurtar.',
+      reward: 300,
+      check: () => state.totalSaved >= 5
+    },
+    {
+      title: 'AŞAMA 2/5: UZMANLIĞA GEÇ',
+      desc: 'TUS puanını yükseltip 8 branştan birine yerleş.',
+      reward: 600,
+      check: () => state.specialty !== 'none'
+    },
+    {
+      title: 'AŞAMA 3/5: HAYATINI KUR',
+      desc: 'Kendi arabanı al VEYA evine 4K Monitör + PS5 Pro kur.',
+      reward: 800,
+      check: () => state.assets.car !== 'Yok (Belediye Otobüsü)' || (state.assets.hasPs5 && state.assets.hasMonitor)
+    },
+    {
+      title: 'AŞAMA 4/5: ÖZEL KLİNİĞİNİ AÇ',
+      desc: '6.000₺ sermaye ile kendi Özel Muayenehaneni aç.',
+      reward: 1200,
+      check: () => state.clinic.owned
+    },
+    {
+      title: 'AŞAMA 5/5: EFSANE BAŞHEKİM ZİRVESİ',
+      desc: 'Kliniğini Seviye 3 (Özel Hastane) yap ve 85+ İtibara ulaş.',
+      reward: 3500,
+      check: () => state.clinic.owned && state.clinic.level >= 3 && state.rep >= 85
+    }
+  ];
+
+  function getCrisisNightInfo(dayNum) {
+    if (dayNum === 3) return { id: 'inspector', label: '🕵️ KRİZ GECESİ: BAKANLIK MÜFETTİŞİ (0 Hata = +600₺)', forceTrauma: false };
+    if (dayNum === 5) return { id: 'disaster',  label: '🚑 AFET NÖBETİ: OTOYOLDA ZİNCİRLEME KAZA (+900₺)', forceTrauma: true };
+    if (dayNum === 7) return { id: 'chaos',     label: '🚨 KAOS GECESİ: YÜKSEK BEYAZ KOD & RÜŞVET (+800₺)', forceTrauma: false };
+    return null;
+  }
+
+  function updateCareerGoalBar() {
+    const bar = document.getElementById('careerGoalBar');
+    if (!bar) return;
+    const crisis = getCrisisNightInfo(state.day);
+    if (state.careerGoalStep >= CAREER_GOALS.length) {
+      bar.innerHTML = `
+        <span style="color:var(--accent-gold);font-weight:900;">👑 KARİYER ZİRVESİ TAMAMLANDI (SONSUZ MOD)</span>
+        <span style="color:var(--accent-cyan);">Hedefler & Epikriz ▸</span>`;
+      return;
+    }
+    const g = CAREER_GOALS[state.careerGoalStep];
+    const rightTxt = crisis
+      ? `<span style="color:#ff8787;font-weight:800;">${crisis.label}</span>`
+      : `<span style="color:var(--accent-green);">Ödül: +${g.reward}₺ ▸</span>`;
+    bar.innerHTML = `
+      <span style="color:var(--accent-cyan);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 ${g.title} — <span style="color:#f1f3f5;font-weight:600;">${g.desc}</span></span>
+      ${rightTxt}`;
+  }
+
+  function checkCareerGoals() {
+    ensureExpansionState(state);
+    let progressed = false;
+    while (state.careerGoalStep < CAREER_GOALS.length && CAREER_GOALS[state.careerGoalStep].check()) {
+      const doneGoal = CAREER_GOALS[state.careerGoalStep];
+      state.careerGoalStep++;
+      state.money += doneGoal.reward;
+      addTx(`Kariyer Hedefi Tamamlandı: ${doneGoal.title}`, doneGoal.reward, 'pos');
+      showAchToast({ icon: '🎯', title: doneGoal.title, reward: doneGoal.reward });
+      progressed = true;
+
+      if (state.careerGoalStep >= CAREER_GOALS.length && !state.finalReached) {
+        state.finalReached = true;
+        saveCareer();
+        setTimeout(() => openEpicrisisCard('victory'), 900);
+      }
+    }
+    if (progressed) { updateHud(); saveCareer(); }
+    updateCareerGoalBar();
+  }
+
+  function renderCareerGoalsDrawer() {
+    const body = openSidePanel('🎯 KARİYER YOL HARİTASI & FİNAL');
+    body.innerHTML = `
+      <div class="clinic-banner">
+        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">PRATİSYENLİKTEN ÖZEL HASTANE PATRONLUĞUNA</div>
+        <div style="font-size:11.5px;color:#dee2e6;line-height:1.45;">
+          5 aşamayı tamamlayarak <strong>Efsane Başhekim Finaline</strong> ulaş! Ayrıca <strong>Gün 3, Gün 5 ve Gün 7</strong> özel Kriz Geceleri ekstra prim kazandırır.
+        </div>
+      </div>`;
+
+    CAREER_GOALS.forEach((g, idx) => {
+      const done = idx < state.careerGoalStep;
+      const isCurrent = idx === state.careerGoalStep;
+      const card = document.createElement('div');
+      card.className = 'badge-card' + (done ? ' unlocked' : '');
+      if (isCurrent) card.style.borderColor = 'var(--accent-cyan)';
+      card.innerHTML = `
+        <div class="badge-ico">${done ? '✅' : (isCurrent ? '🎯' : '🔒')}</div>
+        <div style="flex:1;">
+          <div style="font-size:12px;font-weight:800;color:${done ? 'var(--accent-gold)' : (isCurrent ? 'var(--accent-cyan)' : '#94a3b8')};">${g.title}</div>
+          <div style="font-size:11px;color:#ced4da;">${g.desc}</div>
+        </div>
+        <div style="font-family:var(--font-pixel);font-size:10.5px;color:var(--accent-green);font-weight:800;">+${g.reward}₺</div>`;
+      body.appendChild(card);
+    });
+
+    addChoice(body, '🪪 Epikriz Kartını Görüntüle / Paylaş', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
+  }
+
+  /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU --- */
   let caseTimerInterval = null;
   let caseTimeTotal = 0;
   let caseTimeLeft = 0;
@@ -200,8 +329,65 @@
   }
   window.startCaseTimer = startCaseTimer;
 
-  /* --- 4. HUD & SAHNE ARAYÜZ ENJEKSİYONU --- */
+  /* --- 5. ÇİFT PARA BİRİMİ (🪙 OYUN JETONU) --- */
+  window.addGameCoins = function (baseAmount) {
+    ensureExpansionState(state);
+    const mult = state.gameGear.proHeadset ? 1.25 : 1;
+    const gained = Math.round(baseAmount * mult);
+    state.gameCoins += gained;
+    updateHud();
+    saveCareer();
+    return gained;
+  };
+
+  function renderArcadeShopDrawer() {
+    ensureExpansionState(state);
+    const body = openSidePanel('🪙 OYUN JETONU MAĞAZASI');
+    body.innerHTML = `
+      <div class="clinic-banner" style="border-color:var(--accent-gold);">
+        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">BAKİYE: 🪙 ${state.gameCoins.toLocaleString('tr-TR')} JETON</div>
+        <div style="font-size:11.5px;color:#dee2e6;line-height:1.45;">
+          EA FC 27, GTA 6, NFS ve Tekken 8'den kazandığın jetonlar <strong>sadece oyun ve eğlence</strong> harcamalarında geçer (TL'ye çevrilemez).<br>
+          • Kafe Biletin: <strong>${state.freeCafeTickets} Adet</strong> | Kafe VIP: <strong>${state.gameGear.cafeVip ? 'AKTİF ✓' : 'YOK'}</strong>
+        </div>
+      </div>`;
+
+    addChoice(body, '🎟️ 1 Adet Ücretsiz İnternet Kafe Masa Bileti (150 🪙)', () => {
+      if (state.gameCoins < 150) { alert('Yetersiz Oyun Jetonu!'); return; }
+      state.gameCoins -= 150;
+      state.freeCafeTickets++;
+      playSfx('coin'); updateHud(); saveCareer(); renderArcadeShopDrawer();
+    }, 'success');
+
+    const gearItems = [
+      { key: 'proChair',   name: '🪑 Pro Oyuncu Koltuğu (Nöbet sonu -10 ekstra stres)', cost: 450 },
+      { key: 'proHeadset', name: '🎧 E-Spor Kulaklık & DualSense Pro (+%25 Jeton Kazancı)', cost: 750 },
+      { key: 'cafeVip',    name: '👑 İnternet Kafe Sınırsız VIP Kartı (Ücretsiz Masa)', cost: 1200 }
+    ];
+
+    gearItems.forEach(item => {
+      const owned = state.gameGear[item.key];
+      addChoice(body, owned ? `✓ ${item.name} [ALINDI]` : `${item.name} (${item.cost} 🪙)`, () => {
+        if (owned) return;
+        if (state.gameCoins < item.cost) { alert(`Bu ürün için ${item.cost} 🪙 gerekiyor!`); return; }
+        state.gameCoins -= item.cost;
+        state.gameGear[item.key] = true;
+        playSfx('coin'); updateHud(); saveCareer(); renderArcadeShopDrawer();
+      }, owned ? 'success' : 'purple');
+    });
+  }
+
+  /* --- 6. HUD, KARİYER BARI & SAHNE ARAYÜZ ENJEKSİYONU --- */
   function injectExpansionUI() {
+    const statsBar = document.querySelector('.hud-stats');
+    if (statsBar && !document.getElementById('hudCoins')) {
+      const pill = document.createElement('span');
+      pill.id = 'hudCoins';
+      pill.className = 'stat-pill';
+      pill.style.color = '#ffd43b';
+      statsBar.insertBefore(pill, statsBar.children[2] || null);
+    }
+
     const hudBtns = document.querySelector('.hud-btns');
     if (hudBtns && !document.getElementById('btnClinicHud')) {
       const btnClinic = document.createElement('button');
@@ -211,6 +397,13 @@
       btnClinic.textContent = '🏥 Kliniğim';
       btnClinic.onclick = () => openDrawer('clinic');
 
+      const btnCoins = document.createElement('button');
+      btnCoins.id = 'btnArcadeShopHud';
+      btnCoins.className = 'icon-btn';
+      btnCoins.title = 'Oyun Jetonu Mağazası';
+      btnCoins.textContent = '🪙 Jeton';
+      btnCoins.onclick = () => openDrawer('arcadeShop');
+
       const btnAch = document.createElement('button');
       btnAch.id = 'btnAchHud';
       btnAch.className = 'icon-btn';
@@ -219,7 +412,16 @@
       btnAch.onclick = () => openDrawer('achievements');
 
       hudBtns.insertBefore(btnAch, hudBtns.children[2] || null);
-      hudBtns.insertBefore(btnClinic, btnAch);
+      hudBtns.insertBefore(btnCoins, btnAch);
+      hudBtns.insertBefore(btnClinic, btnCoins);
+    }
+
+    const hudEl = document.getElementById('hud');
+    if (hudEl && !document.getElementById('careerGoalBar')) {
+      const goalBar = document.createElement('div');
+      goalBar.id = 'careerGoalBar';
+      goalBar.onclick = () => openDrawer('careerGoals');
+      hudEl.insertAdjacentElement('afterend', goalBar);
     }
 
     const sceneWrap = document.getElementById('sceneWrap');
@@ -236,11 +438,18 @@
       document.body.appendChild(toast);
     }
     updateWeatherTag();
+    updateCoinsDisplay();
+    updateCareerGoalBar();
+  }
+
+  function updateCoinsDisplay() {
+    const pill = document.getElementById('hudCoins');
+    if (pill) pill.textContent = `🪙${(state.gameCoins || 0).toLocaleString('tr-TR')}`;
   }
 
   window.addEventListener('DOMContentLoaded', injectExpansionUI);
 
-  /* --- 5. HAVA DURUMU & GECE-GÜNDÜZ DÖNGÜSÜ --- */
+  /* --- 7. HAVA DURUMU & GECE-GÜNDÜZ DÖNGÜSÜ --- */
   const WEATHER_META = {
     clear: { label: 'AÇIK', iconNight: '🌙', iconDay: '☀️', traumaBoost: 0 },
     rain:  { label: 'YAĞMURLU (TRAVMA +)', iconNight: '🌧️', iconDay: '🌧️', traumaBoost: 0.45 },
@@ -357,32 +566,34 @@
   window.updateHud = function () {
     origUpdateHud();
     updateWeatherTag();
+    updateCoinsDisplay();
+    updateCareerGoalBar();
   };
 
-  /* --- 6. YAĞMURLU GECE TRAVMA ARTIŞI (BAYRAK SIZINTISI DÜZELTİLMİŞ) --- */
+  /* --- 8. YAĞMURLU GECE TRAVMA & KRİZ GECESİ (BAYRAK SIZINTISI DÜZELTİLMİŞ) --- */
   const origNextPatient = window.nextPatient;
   window.nextPatient = function () {
     stopCaseTimer();
     origNextPatient();
     updateWeatherTag();
+    updateCareerGoalBar();
     const p = state.currentPatient;
     if (!p || state.location !== 'er' || state.warnings >= 3) return;
 
+    const crisis = getCrisisNightInfo(state.day);
     const wMeta = WEATHER_META[state.weather];
-    if (wMeta && wMeta.traumaBoost > 0 && Math.random() < wMeta.traumaBoost) {
+    const shouldSwapTrauma = (crisis && crisis.forceTrauma) ||
+      (wMeta && wMeta.traumaBoost > 0 && Math.random() < wMeta.traumaBoost && state.specialty === 'none');
+
+    if (shouldSwapTrauma) {
       const traumaSpecs = ['ortho', 'surg', 'emerg'];
-      if (!traumaSpecs.includes(p.spec) && state.specialty === 'none') {
-        let tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && c.triage !== 'green' && !state.usedCaseIds.includes(c.id));
+      if (!traumaSpecs.includes(p.spec) || (crisis && crisis.forceTrauma && p.triage !== 'red')) {
+        let tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && (crisis && crisis.forceTrauma ? c.triage === 'red' : c.triage !== 'green') && !state.usedCaseIds.includes(c.id));
         if (!tPool.length) tPool = ALL_CASES.filter(c => traumaSpecs.includes(c.spec) && c.triage !== 'green');
         if (tPool.length) {
           const picked = tPool[Math.floor(Math.random() * tPool.length)];
-          // Önceki hastanın ID'sini geri al ve bayrakları temizle
-          if (state.usedCaseIds[state.usedCaseIds.length - 1] === p.id) {
-            state.usedCaseIds.pop();
-          }
-          if (!state.usedCaseIds.includes(picked.id)) {
-            state.usedCaseIds.push(picked.id);
-          }
+          if (state.usedCaseIds[state.usedCaseIds.length - 1] === p.id) state.usedCaseIds.pop();
+          if (!state.usedCaseIds.includes(picked.id)) state.usedCaseIds.push(picked.id);
           state.currentPatient = picked;
           state.doorThreat = !!picked.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
           state.bribePending = !!picked.bribe;
@@ -390,20 +601,25 @@
 
           const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
           const [bt, bc] = badgeMap[picked.triage];
-          say(
-            `${picked.name} [🌧️ HAVA TRAVMASI]`,
-            `"${picked.complaint}"\n(⛈️ Yağışlı hava nedeniyle acile travma başvurusu arttı!)`,
-            bt, bc, picked.pitch
-          );
+          const tag = crisis && crisis.forceTrauma ? '[🚑 AFET KAZASI]' : '[🌧️ HAVA TRAVMASI]';
+          const note = crisis && crisis.forceTrauma
+            ? '(🚑 Otoyoldaki zincirleme kazadan Kırmızı Alan hastası sevk edildi!)'
+            : '(⛈️ Yağışlı hava nedeniyle acile travma başvurusu arttı!)';
+          say(`${picked.name} ${tag}`, `"${picked.complaint}"\n${note}`, bt, bc, picked.pitch);
           setTab('talk');
         }
       }
     }
 
+    if (crisis && crisis.id === 'chaos' && Math.random() < 0.45) {
+      state.doorThreat = true;
+      setTab('talk');
+    }
+
     startCaseTimer(state.currentPatient);
   };
 
-  /* --- 7. GERÇEK E-REÇETE & KAŞE SİSTEMİ (BOŞ EŞLEŞME KORUMALI) --- */
+  /* --- 9. GERÇEK E-REÇETE & KAŞE SİSTEMİ (BOŞ EŞLEŞME KORUMALI) --- */
   const RX_DATABASE = [
     { key: 'Konjonktivit', drug: 'Moksifloksasin %0.5 Göz Damlası', dose: '3x1 Damla (7 Gün)' },
     { key: 'Kostokondrit', drug: 'İbuprofen 400 mg Tablet + Lokal Jel', dose: '2x1 Tok Karnına' },
@@ -485,9 +701,9 @@
           if (!correctRx || selectedDrug === correctRx.drug) {
             state.stats.prescriptionsWritten++;
             state.tusScore += 1;
-            state.money += 120;
-            addTx('E-Reçete Tam İsabet Bonusu', 120, 'pos');
-            completeCase(true, `E-REÇETE TAM İSABET! (${selectedDrug}) — Hasta güvenle taburcu edildi. (+1 TUS & +120₺ Bonus)`);
+            state.money += 80;
+            addTx('E-Reçete Tam İsabet Bonusu', 80, 'pos');
+            completeCase(true, `E-REÇETE TAM İSABET! (${selectedDrug}) — Hasta güvenle taburcu edildi. (+1 TUS & +80₺ Bonus)`);
           } else {
             completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı! Eczacı arayıp (${correctRx.drug}) olarak düzeltti.`);
           }
@@ -513,15 +729,16 @@
     }
   };
 
-  /* --- 8. PAYLAŞILABİLİR EPİKRİZ / NÖBET KARTI (PNG + METİN) --- */
+  /* --- 10. PAYLAŞILABİLİR EPİKRİZ / FİNAL KARTI (PNG + METİN) --- */
   function pickFunnyDoctorTitle(mode) {
+    if (mode === 'victory') return { title: 'EFSANE BAŞHEKİM & ÖZEL HASTANE PATRONU', sub: 'Pratisyenlikten zirveye! Tüm kariyer hedeflerini tamamladı.' };
     if (mode === 'gameover') {
       if (state.stats.timeouts >= 2) return { title: 'KAHVE MOLASINDA HASTAYI UNUTAN HEKİM', sub: 'Süre doldu, başhekimlik dosyayı kapattı!' };
       if (state.warnings >= 3) return { title: 'BAŞHEKİMİN KÂBUSU: 3/3 İDARİ UYARI', sub: 'Acil kapısından hızlı çıkış yapıldı.' };
     }
     if (state.clinic.owned && state.clinic.level >= 2) return { title: 'ÖZEL HASTANE BARONU', sub: 'Hem nöbet tutar hem pasif gelir toplar!' };
     if (state.stats.fastSaves >= 5) return { title: 'SEDYE İLE DRİFT ATAN HIZ REKORTMENİ', sub: 'Süre baskısında soğukkanlı refleks makinesi.' };
-    if (state.stats.whiteCodes >= 1 && state.stats.bribesRefused >= 1) return { title: 'ÇELİK SİNİRLİ TİP ETİĞİ MUHAFIZI', sub: 'Ne rüşvete boyun eğer ne Beyaz Kodda geri adım atar!' };
+    if (state.stats.whiteCodes >= 1 && state.stats.bribesRefused >= 1) return { title: 'ÇELİK SİNİRLİ TIP ETİĞİ MUHAFIZI', sub: 'Ne rüşvete boyun eğer ne Beyaz Kodda geri adım atar!' };
     if (state.stats.sahinBreakdowns >= 1) return { title: 'ŞAHİN\'LE SANAYİYE DÜŞEN NÖBETÇİ', sub: 'Gündüz Mahmut Usta, gece Kırmızı Alan!' };
     if (state.specialty !== 'none') return { title: `${SPECIALTIES[state.specialty].title.toUpperCase()}`, sub: 'TUS bariyerini aştı, polikliniğin hâkimi!' };
     if (state.totalSaved >= 10) return { title: 'ACİL SERVİSİN DEMİRBAŞI', sub: 'Monitör ötmeden tanıyı koyuyor.' };
@@ -529,7 +746,7 @@
   }
 
   function openEpicrisisCard(mode = 'shift') {
-    const body = openSidePanel('🪪 PAYLAŞILABİLİR EPİKRİZ KARTI');
+    const body = openSidePanel(mode === 'victory' ? '👑 BÜYÜK FİNAL — EFSANE EPİKRİZ' : '🪪 PAYLAŞILABİLİR EPİKRİZ KARTI');
     const titleObj = pickFunnyDoctorTitle(mode);
     const modeLabel = state.timePressure ? '⏱️ SÜRE BASKILI MOD' : '☕ RAHAT MOD';
     const sp = SPECIALTIES[state.specialty] || SPECIALTIES.none;
@@ -537,55 +754,49 @@
     body.innerHTML = `
       <canvas id="epicrisisCanvas" width="600" height="360"></canvas>
       <div style="font-size:11.5px;color:var(--text-muted);text-align:center;">
-        Kartı PNG indirip hikâyene atabilir veya meydan okuma metnini kopyalayabilirsin.
+        ${mode === 'victory' ? '🎉 TEBRİKLER! Kariyer Zirvesine ulaştın! Kartını indirip paylaşabilir veya Sonsuz Modda devam edebilirsin.' : 'Kartı PNG indirip hikâyene atabilir veya meydan okuma metnini kopyalayabilirsin.'}
       </div>
     `;
 
     const c = document.getElementById('epicrisisCanvas');
     const x = c.getContext('2d');
 
-    // Arka plan gradyanı
     const bg = x.createLinearGradient(0, 0, 600, 360);
-    bg.addColorStop(0, '#0b132b');
-    bg.addColorStop(0.55, '#132240');
+    bg.addColorStop(0, mode === 'victory' ? '#1f1606' : '#0b132b');
+    bg.addColorStop(0.55, mode === 'victory' ? '#2c2008' : '#132240');
     bg.addColorStop(1, '#090d16');
     x.fillStyle = bg;
     x.fillRect(0, 0, 600, 360);
 
-    // Çerçeve
-    const borderCol = mode === 'gameover' ? '#ff6b6b' : '#3bc9db';
+    const borderCol = mode === 'victory' ? '#fcc419' : (mode === 'gameover' ? '#ff6b6b' : '#3bc9db');
     x.strokeStyle = borderCol;
     x.lineWidth = 4;
     x.strokeRect(10, 10, 580, 340);
 
-    // Üst şerit
     x.fillStyle = 'rgba(255,255,255,0.06)';
     x.fillRect(14, 14, 572, 46);
     x.fillStyle = '#fcc419';
     x.font = 'bold 16px monospace';
-    x.fillText('AÇILIN BEN DOKTORUM! • EPİKRİZ KARTI', 28, 43);
+    x.fillText(mode === 'victory' ? '👑 AÇILIN BEN DOKTORUM! • ZİRVE FİNALİ' : 'AÇILIN BEN DOKTORUM! • EPİKRİZ KARTI', 28, 43);
 
-    // Mod rozeti
     x.fillStyle = state.timePressure ? '#e03131' : '#2b8a3e';
     x.fillRect(422, 24, 150, 26);
     x.fillStyle = '#ffffff';
     x.font = 'bold 11px monospace';
     x.fillText(modeLabel, 432, 41);
 
-    // Hekim & Unvan
     x.fillStyle = '#3bc9db';
     x.font = 'bold 14px monospace';
     x.fillText(`${state.docName.toUpperCase()}  |  ${sp.title}`, 28, 86);
 
     x.fillStyle = mode === 'gameover' ? '#ff8787' : '#fcc419';
-    x.font = 'bold 19px monospace';
+    x.font = 'bold 18px monospace';
     x.fillText(`"${titleObj.title}"`, 28, 118);
 
     x.fillStyle = '#ced4da';
     x.font = '13px sans-serif';
     x.fillText(titleObj.sub, 28, 142);
 
-    // İstatistik kutuları (2x3)
     const stats = [
       ['KURTARILAN HASTA', `${state.totalSaved} Kişi`, '#51cf66'],
       ['NÖBET GÜNÜ', `Gün ${state.day}`, '#fcc419'],
@@ -612,19 +823,17 @@
       x.fillText(v, bx + 10, by + 44);
     });
 
-    // Kaşe
     x.save();
     x.translate(500, 115);
     x.rotate(-0.18);
-    x.strokeStyle = mode === 'gameover' ? '#ff6b6b' : '#51cf66';
+    x.strokeStyle = mode === 'gameover' ? '#ff6b6b' : (mode === 'victory' ? '#fcc419' : '#51cf66');
     x.lineWidth = 3;
     x.strokeRect(-62, -20, 124, 40);
-    x.fillStyle = mode === 'gameover' ? '#ff6b6b' : '#51cf66';
+    x.fillStyle = mode === 'gameover' ? '#ff6b6b' : (mode === 'victory' ? '#fcc419' : '#51cf66');
     x.font = 'bold 13px monospace';
-    x.fillText(mode === 'gameover' ? 'MESLEKTEN MEN' : 'NÖBET ONAYLI ✓', -54, 5);
+    x.fillText(mode === 'gameover' ? 'MESLEKTEN MEN' : (mode === 'victory' ? 'EFSANE HEKİM 👑' : 'NÖBET ONAYLI ✓'), -54, 5);
     x.restore();
 
-    // Alt bilgi
     x.fillStyle = '#90a4ae';
     x.font = 'bold 11px monospace';
     x.fillText('Sen acilde kaç hastayı yaşatabilirsin? • github.com/kurtulustas', 28, 332);
@@ -649,7 +858,7 @@
   }
   window.openEpicrisisCard = openEpicrisisCard;
 
-  /* --- 9. KENDİ ÖZEL KLİNİĞİNİ KURMA --- */
+  /* --- 11. KENDİ ÖZEL KLİNİĞİNİ KURMA --- */
   const CLINIC_TIERS = [
     null,
     { level: 1, title: 'Özel Muayenehane', baseIncome: 650, upgradeCost: 12000, nextTitle: 'Özel Tıp Merkezi' },
@@ -685,10 +894,11 @@
         <div class="clinic-banner">
           <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">KENDİ ÖZEL KLİNİĞİNİ KUR!</div>
           <div style="font-size:12px;line-height:1.5;color:#dee2e6;">
-            Hastane nöbetlerinin yanında kendi özel muayenehaneni açarak her nöbet sonunda <strong>otomatik pasif gelir</strong> kazan, personel istihdam et ve Özel Hastaneye kadar büyü!
+            Hastane nöbetlerinin yanında kendi özel muayenehaneni açarak her nöbet sonunda <strong>net pasif gelir</strong> kazan, personel istihdam et ve Özel Hastaneye kadar büyü!
           </div>
           <div style="font-size:11.5px;color:var(--accent-cyan);margin-top:4px;">
             • Açılış Maliyeti: <strong>${openCost.toLocaleString('tr-TR')}₺</strong><br>
+            • İşletme Gideri: Gelirin %30'u nöbet sonu otomatik kesilir<br>
             • Uzmanlık Durumu: ${isSpec ? '<strong style="color:#51cf66">UZMAN (+%35 Gelir Bonusu ✓)</strong>' : 'Pratisyen (Uzman olunca +%35 artar)'}
           </div>
         </div>`;
@@ -700,7 +910,7 @@
         cl.name = `${state.docName.replace(/^Dr\.\s*/i, '').split(' ')[0]} Özel Polikliniği`;
         addTx('Özel Muayenehane Kuruluş Sermayesi', -openCost, 'neg');
         state.news.unshift(`İŞ DÜNYASI: ${state.docName}, Aydın'da kendi özel polikliniğini hizmete açtı!`);
-        playSfx('coin'); updateHud(); saveCareer(); checkAchievements();
+        playSfx('coin'); updateHud(); saveCareer(); checkAchievements(); checkCareerGoals();
         renderClinicDrawer();
       }, 'success');
       return;
@@ -708,13 +918,14 @@
 
     const tier = CLINIC_TIERS[cl.level];
     const perShift = calcClinicShiftIncome();
+    const netShift = Math.round(perShift * 0.70);
 
     body.innerHTML = `
       <div class="clinic-banner">
         <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">${cl.name.toUpperCase()}</div>
         <div style="font-size:12px;color:var(--accent-cyan);font-weight:700;">Seviye ${cl.level}: ${tier.title}</div>
         <div style="font-size:12px;margin-top:4px;">
-          • Nöbet Başı Pasif Gelir: <strong style="color:#51cf66">+${perShift.toLocaleString('tr-TR')}₺</strong><br>
+          • Nöbet Başı Brüt / Net Gelir: <strong style="color:#51cf66">+${perShift.toLocaleString('tr-TR')}₺ / +${netShift.toLocaleString('tr-TR')}₺</strong><br>
           • Toplam Kazandırılan: <strong>${cl.totalEarned.toLocaleString('tr-TR')}₺</strong><br>
           • Reklam Seviyesi: <strong>Lv.${cl.adLevel}/5 (+%${cl.adLevel * 20})</strong>
         </div>
@@ -751,12 +962,12 @@
         state.money -= tier.upgradeCost; cl.level++;
         addTx(`Klinik Büyütme: ${tier.nextTitle}`, -tier.upgradeCost, 'neg');
         state.news.unshift(`SAĞLIK SEKTÖRÜ: ${cl.name} artık ${tier.nextTitle} statüsünde hizmet veriyor!`);
-        playSfx('coin'); updateHud(); saveCareer(); checkAchievements(); renderClinicDrawer();
+        playSfx('coin'); updateHud(); saveCareer(); checkAchievements(); checkCareerGoals(); renderClinicDrawer();
       }, 'success');
     }
   }
 
-  /* --- 10. BAŞARIM (ROZET) & İSTATİSTİK SİSTEMİ --- */
+  /* --- 12. BAŞARIM (ROZET) & İSTATİSTİK SİSTEMİ --- */
   const ACHIEVEMENTS = [
     { id: 'first_save',    icon: '🩺', title: 'İlk Nöbet Kahramanı', desc: 'İlk hastanı başarıyla tedavi et.', reward: 150, check: () => state.totalSaved >= 1 },
     { id: 'ten_saves',     icon: '🚑', title: 'Acil Gediklisi',      desc: 'Toplam 10 hastayı başarıyla kurtar.', reward: 300, check: () => state.totalSaved >= 10 },
@@ -778,7 +989,7 @@
     const el = document.getElementById('achToast');
     if (!el) return;
     el.innerHTML = `
-      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--accent-gold);font-weight:900;">🏆 YENİ ROZET KAZANILDI!</div>
+      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--accent-gold);font-weight:900;">🏆 YENİ ÖDÜL KAZANILDI!</div>
       <div style="font-size:13px;font-weight:800;color:#fff;">${ach.icon} ${ach.title}</div>
       <div style="font-size:11px;color:var(--accent-green);">Ödül: +${ach.reward}₺ TıpBank hesabına eklendi!</div>`;
     el.style.display = 'flex';
@@ -811,10 +1022,11 @@
         <div style="color:var(--accent-cyan);font-weight:800;margin-bottom:3px;">KARİYER İSTATİSTİKLERİ (${modeTxt})</div>
         • Kurtarılan Hasta: <strong>${state.totalSaved}</strong> | Hızlı Kurtarma: <strong>${state.stats.fastSaves}</strong><br>
         • Benzersiz Vaka: <strong>${state.usedCaseIds.length}/${ALL_CASES.length}</strong> | Doğru E-Reçete: <strong>${state.stats.prescriptionsWritten}</strong><br>
-        • Beyaz Kod: <strong>${state.stats.whiteCodes}</strong> | Özel Klinik Geliri: <strong>${state.clinic.totalEarned.toLocaleString('tr-TR')}₺</strong>
+        • Oyun Jetonu: <strong>🪙 ${(state.gameCoins || 0).toLocaleString('tr-TR')}</strong> | Klinik Geliri: <strong>${state.clinic.totalEarned.toLocaleString('tr-TR')}₺</strong>
       </div>`;
 
-    addChoice(body, '🪪 Paylaşılabilir Epikriz Kartını Oluştur', () => openEpicrisisCard('shift'), 'purple');
+    addChoice(body, '🪪 Paylaşılabilir Epikriz Kartını Oluştur', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
+    addChoice(body, '🎯 5 Aşamalı Kariyer Hedeflerini Gör', () => renderCareerGoalsDrawer(), 'success');
 
     ACHIEVEMENTS.forEach(ach => {
       const done = state.achievements.includes(ach.id);
@@ -831,11 +1043,13 @@
     });
   }
 
-  /* --- 11. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
+  /* --- 13. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
   const origOpenDrawer = window.openDrawer;
   window.openDrawer = function (type) {
     if (type === 'clinic') { renderClinicDrawer(); return; }
     if (type === 'achievements') { renderAchievementsDrawer(); return; }
+    if (type === 'arcadeShop') { renderArcadeShopDrawer(); return; }
+    if (type === 'careerGoals') { renderCareerGoalsDrawer(); return; }
     origOpenDrawer(type);
   };
 
@@ -853,27 +1067,71 @@
     stopCaseTimer();
     let finalMsg = msg;
     if (success && state.timePressure && ratio >= 0.45) {
-      state.money += 100;
+      state.money += 80;
       state.stats.fastSaves++;
-      addTx('Hızlı Müdahale Bonusu (Süre Baskısı)', 100, 'pos');
-      finalMsg += '\n⚡ HIZ BONUSU: +100₺ (Sürenin yarısı dolmadan kurtardın!)';
+      addTx('Hızlı Müdahale Bonusu (Süre Baskısı)', 80, 'pos');
+      finalMsg += '\n⚡ HIZ BONUSU: +80₺ (Sürenin yarısı dolmadan kurtardın!)';
     }
     origCompleteCase(success, finalMsg);
     checkAchievements();
+    checkCareerGoals();
   };
 
   const origBuyHomeGear = window.buyHomeGear;
   window.buyHomeGear = function (prop, label, cost, returnLoc) {
     origBuyHomeGear(prop, label, cost, returnLoc);
     checkAchievements();
+    checkCareerGoals();
+  };
+
+  const origBuyCar = window.buyCar;
+  window.buyCar = function (name, cost, color) {
+    origBuyCar(name, cost, color);
+    checkAchievements();
+    checkCareerGoals();
+  };
+
+  const origPayCafe = window.payCafeAndOpen;
+  window.payCafeAndOpen = function (gameMode) {
+    ensureExpansionState(state);
+    if (state.gameGear.cafeVip) {
+      playSfx('coin');
+      openConsole(gameMode, true);
+      return;
+    }
+    if (state.freeCafeTickets > 0) {
+      state.freeCafeTickets--;
+      playSfx('coin'); updateHud(); saveCareer();
+      openConsole(gameMode, true);
+      return;
+    }
+    origPayCafe(gameMode);
   };
 
   const origEndOfShift = window.endOfShiftSummary;
   window.endOfShiftSummary = function () {
     stopCaseTimer();
+    ensureExpansionState(state);
+    const finishedDay = state.day;
+    const wrongBeforeReset = state.dailyWrong;
     const wasStormy = state.weather === 'rain' || state.weather === 'storm';
     if (wasStormy) state.stats.stormShifts++;
 
+    // Kriz Gecesi Primi Kontrolü
+    const crisis = getCrisisNightInfo(finishedDay);
+    let crisisBonus = 0;
+    if (crisis) {
+      if (crisis.id === 'inspector' && wrongBeforeReset === 0) crisisBonus = 600;
+      else if (crisis.id === 'disaster' && wrongBeforeReset <= 1) crisisBonus = 900;
+      else if (crisis.id === 'chaos' && wrongBeforeReset <= 1) crisisBonus = 800;
+      if (crisisBonus > 0) {
+        state.money += crisisBonus;
+        state.rep = Math.min(100, state.rep + 6);
+        addTx(`Kriz Gecesi Primi (${crisis.id.toUpperCase()})`, crisisBonus, 'pos');
+      }
+    }
+
+    // Özel Klinik pasif geliri
     const clinicIncome = calcClinicShiftIncome();
     if (clinicIncome > 0) {
       state.money += clinicIncome;
@@ -881,18 +1139,41 @@
       addTx(`Özel Klinik Pasif Geliri (${state.clinic.name})`, clinicIncome, 'pos');
     }
 
+    // Günlük Kira/Fatura ve Klinik İşletme Gideri
+    const livingCost = 350;
+    state.money = Math.max(0, state.money - livingCost);
+    addTx('Günlük Kira, Elektrik & Yaşam Gideri', -livingCost, 'neg');
+
+    let clinicUpkeep = 0;
+    if (clinicIncome > 0) {
+      clinicUpkeep = Math.round(clinicIncome * 0.30);
+      state.money = Math.max(0, state.money - clinicUpkeep);
+      addTx('Özel Klinik İşletme & Personel Gideri', -clinicUpkeep, 'neg');
+    }
+
+    if (state.gameGear.proChair) {
+      state.stress = Math.max(0, state.stress - 10);
+    }
+
     rollNewWeather();
     origEndOfShift();
 
-    if (clinicIncome > 0) {
-      const dlg = document.getElementById('dialogueText');
-      if (dlg) setTimeout(() => { dlg.textContent += `\n• 🏥 ${state.clinic.name} Pasif Geliri: +${clinicIncome.toLocaleString('tr-TR')}₺`; }, 600);
+    const extraLines = [];
+    if (crisisBonus > 0) extraLines.push(`• 🚨 Kriz Gecesi Başarı Primi: +${crisisBonus}₺ & +6 İtibar`);
+    if (clinicIncome > 0) extraLines.push(`• 🏥 ${state.clinic.name}: +${clinicIncome.toLocaleString('tr-TR')}₺ (Gider: -${clinicUpkeep.toLocaleString('tr-TR')}₺)`);
+    extraLines.push(`• 🏠 Günlük Kira & Yaşam Gideri: -${livingCost}₺`);
+
+    const dlg = document.getElementById('dialogueText');
+    if (dlg) {
+      setTimeout(() => { dlg.textContent += '\n' + extraLines.join('\n'); }, 650);
     }
+
     const panel = document.getElementById('subPanel');
     if (panel) {
       addChoice(panel, '🪪 Nöbet Epikriz Kartını Paylaş (PNG / Kopyala)', () => openEpicrisisCard('shift'), 'success');
       addChoice(panel, '🏥 Özel Kliniğini Yönet & Büyüt', () => openDrawer('clinic'), 'purple');
     }
     checkAchievements();
+    checkCareerGoals();
   };
 })();
