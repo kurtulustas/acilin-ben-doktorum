@@ -43,7 +43,7 @@ async function generateAIReply(characterName, persona, userMessage) {
     if (m.includes('gta') || m.includes('ps5') || m.includes('monitör') || m.includes('kafe')) {
       return state.assets.hasPs5 && state.assets.hasMonitor
         ? `Eve PS5 Pro ve 4K monitörü dizmişsin kanka! GTA 6 Aydın Vice'da polislerden kaçarken arabaya binmeyi unutma.`
-        : `Kanka eve PS5 + Monitör çekene kadar İnternet Kafede 150₺ verip masaya oturalım, hem GTA 6 hem Tekken 8 akıyor!`;
+        : `Kanka eve PS5 + Monitör çekene kadar İnternet Kafede 150₺ verip masaya oturalım, hem GTA 6 hem Tekken 8'den bol bol Jeton kasarız!`;
     }
     if (m.includes('araba') || m.includes('şahin') || m.includes('sedan')) {
       return state.assets.car.includes('Yok')
@@ -700,7 +700,7 @@ function endOfShiftSummary() {
   state.internIdx = (state.internIdx + 1) % INTERNS.length;
 
   const spBonus = SPECIALTIES[state.specialty]?.bonusPay || 0;
-  let payroll = 1150 + (state.rep * 5) + spBonus;
+  let payroll = 550 + (state.rep * 3) + Math.round(spBonus * 0.7);
   if (state.bankDebt > 0) {
     const cut = Math.min(state.bankDebt, 600);
     state.bankDebt -= cut; payroll -= cut;
@@ -715,13 +715,13 @@ function endOfShiftSummary() {
   const hasCar = state.assets.car !== 'Yok (Belediye Otobüsü)';
   say(
     `GÜN ${state.day - 1} NÖBET EPİKRİZ KARNESİ`,
-    `• Doğru Müdahale: ${cToday} | Hata: ${wToday} | Toplam Kurtarılan: ${state.totalSaved}\n• Hesaba Yatan: +${payroll}₺ | Yarın Ekip: ${nextInt.name}`,
+    `• Doğru Müdahale: ${cToday} | Hata: ${wToday} | Toplam Kurtarılan: ${state.totalSaved}\n• Hesaba Yatan Bordro: +${payroll}₺ | Yarın Ekip: ${nextInt.name}`,
     'NÖBET BİTTİ', 't-green', 390
   );
 
   const panel = document.getElementById('subPanel'); panel.innerHTML = '';
   addChoice(panel, '🌆 Açık Dünyada Gez (İnternet Kafe / PS5 Mağaza / Ev)', () => enterOpenWorld(), 'success');
-  addChoice(panel, '🕹️ İnternet Kafeye Git (150₺ Saatlik 4 PS5 Oyunu)', () => goLocation('icafe'), 'purple');
+  addChoice(panel, '🕹️ İnternet Kafeye Git (150₺ veya 🪙 Kafe Bileti/VIP)', () => goLocation('icafe'), 'purple');
   if (hasCar) {
     addChoice(panel, `🚗 ${state.assets.car} İle Eve Sür (Yakıt: %${state.assets.fuel} | Kondisyon: %${state.assets.carHealth})`, () => driveHomeWithCar());
   } else {
@@ -770,11 +770,11 @@ function startBusEmergency() {
     compressions++; playSfx('heart');
     btn.textContent = `💓 GÖĞÜS BASISI UYGULA (${compressions} / 10) — DEVAM!`;
     if (compressions >= 10) {
-      state.money += 600; state.rep = Math.min(100, state.rep + 8);
-      addTx('Bakanlık / Belediye Kahramanlık Ödülü', 600, 'pos');
+      state.money += 400; state.rep = Math.min(100, state.rep + 8);
+      addTx('Bakanlık / Belediye Kahramanlık Ödülü', 400, 'pos');
       state.news.unshift(`MANŞET: ${state.docName}, belediye otobüsünde kalbi duran vatandaşı hayata döndürdü!`);
       updateHud(); saveCareer();
-      say('YEREL HABERLER MANŞETİ!', `"${state.docName}, otobüste kalbi duran vatandaşı hayata döndürdü!" (+600₺ & +8 İtibar)`, 'KAHRAMAN', 't-green', 440);
+      say('YEREL HABERLER MANŞETİ!', `"${state.docName}, otobüste kalbi duran vatandaşı hayata döndürdü!" (+400₺ & +8 İtibar)`, 'KAHRAMAN', 't-green', 440);
       panel.innerHTML = '';
       addChoice(panel, '🏠 Evine Geç', () => goLocation('home'), 'success');
       addChoice(panel, '🏥 Yeni Nöbete Başla', () => nextPatient());
@@ -799,16 +799,16 @@ function goLocation(loc) {
       const missing = [];
       if (!state.assets.hasMonitor) missing.push('4K Gaming Monitör (2.200₺)');
       if (!state.assets.hasPs5) missing.push('PS5 Pro Konsol (4.500₺)');
-      say('EVİM — KONSOL KURULUMU EKSİK', `Evde ücretsiz oynayabilmek için kurulumu tamamlamalısın!\nEksik: ${missing.join(' + ')}\nParan yetmiyorsa İnternet Kafede 150₺ ile oynayabilirsin.`, 'KURULUM YOK', 't-red', 240);
+      say('EVİM — KONSOL KURULUMU EKSİK', `Evde ücretsiz oynayabilmek için kurulumu tamamlamalısın!\nEksik: ${missing.join(' + ')}\nParan yetmiyorsa İnternet Kafede 150₺ (veya 🪙 Kafe Bileti) ile oynayabilirsin.`, 'KURULUM YOK', 't-red', 240);
       if (!state.assets.hasMonitor) {
         addChoice(panel, '🖥️ 4K Gaming Monitör Satın Al (2.200₺)', () => buyHomeGear('hasMonitor', '4K Gaming Monitör', 2200, 'home'), 'purple');
       }
       if (!state.assets.hasPs5) {
         addChoice(panel, '🎮 PS5 Pro Konsol Satın Al (4.500₺)', () => buyHomeGear('hasPs5', 'PS5 Pro Konsol', 4500, 'home'), 'purple');
       }
-      addChoice(panel, '🕹️ İnternet Kafeye Git (150₺ Saatlik PS5)', () => goLocation('icafe'));
+      addChoice(panel, '🕹️ İnternet Kafeye Git (150₺ / 🪙 Bilet)', () => goLocation('icafe'));
     } else {
-      say('EVİM — PS5 PRO & 4K MONİTÖR AKTİF!', 'Kendi sistemin kurulu! Sınırsız ve ücretsiz olarak 4 PS5 oyununu veya Online P2P arkadaş davetini açabilirsin.', 'SİSTEM HAZIR', 't-green', 340);
+      say('EVİM — PS5 PRO & 4K MONİTÖR AKTİF!', 'Kendi sistemin kurulu! Sınırsız olarak 4 PS5 oyununu açıp 🪙 Oyun Jetonu kasabilir veya Online P2P arkadaş daveti atabilirsin.', 'SİSTEM HAZIR', 't-green', 340);
       addChoice(panel, '⚽ EA FC 27 — Takım Seç, Pas At & Online Arkadaş Davet', () => openConsole('fifa', false), 'success');
       addChoice(panel, '🔫 GTA 6 — Aydın Vice (3. Şahıs TPS & Silah)', () => openConsole('gta6', false), 'purple');
       addChoice(panel, '🏎️ Need for Speed: Aydın Gece Yarışı (Nitro Drift)', () => openConsole('nfs', false));
@@ -825,11 +825,15 @@ function goLocation(loc) {
   }
   else if (loc === 'icafe') {
     document.getElementById('sceneTag').textContent = 'AYDIN E-SPOR & İNTERNET KAFE';
-    say('İNTERNET KAFE İŞLETMECİSİ', '"Hoş geldin doktor! Masalarımızda 4K monitör + PS5 Pro + Online P2P hazır. Saatlik 150₺!"', 'KAFE AÇIK', 't-yellow', 280);
-    addChoice(panel, '⚽ Masa 1 Aç: EA FC 27 (Takım Seç + Pas + Online) (-150₺)', () => payCafeAndOpen('fifa'), 'success');
-    addChoice(panel, '🔫 Masa 2 Aç: GTA 6 (3. Şahıs & Silah) (-150₺)', () => payCafeAndOpen('gta6'), 'purple');
-    addChoice(panel, '🏎️ Masa 3 Aç: NFS Aydın Gece Yarışı (-150₺)', () => payCafeAndOpen('nfs'));
-    addChoice(panel, '🥊 Masa 4 Aç: Tekken 8 Arena (-150₺)', () => payCafeAndOpen('tekken'));
+    const cafePriceTxt = state.gameGear?.cafeVip
+      ? 'VIP ÜCRETSİZ'
+      : (state.freeCafeTickets > 0 ? `1 🎟️ BİLET (${state.freeCafeTickets} Mevcut)` : '-150₺');
+    say('İNTERNET KAFE İŞLETMECİSİ', '"Hoş geldin doktor! Masalarımızda 4K monitör + PS5 Pro + Online P2P hazır. Oyunlardan kazandığın 🪙 Jetonları Jeton Mağazasında harcayabilirsin!"', 'KAFE AÇIK', 't-yellow', 280);
+    addChoice(panel, `⚽ Masa 1 Aç: EA FC 27 (Takım Seç + Pas + Online) (${cafePriceTxt})`, () => payCafeAndOpen('fifa'), 'success');
+    addChoice(panel, `🔫 Masa 2 Aç: GTA 6 (3. Şahıs & Silah) (${cafePriceTxt})`, () => payCafeAndOpen('gta6'), 'purple');
+    addChoice(panel, `🏎️ Masa 3 Aç: NFS Aydın Gece Yarışı (${cafePriceTxt})`, () => payCafeAndOpen('nfs'));
+    addChoice(panel, `🥊 Masa 4 Aç: Tekken 8 Arena (${cafePriceTxt})`, () => payCafeAndOpen('tekken'));
+    addChoice(panel, '🪙 Oyun Jetonu Mağazasını Aç', () => openDrawer('arcadeShop'));
     addChoice(panel, '🌆 Açık Dünyaya Dön', () => enterOpenWorld());
   }
   else if (loc === 'tech') {
