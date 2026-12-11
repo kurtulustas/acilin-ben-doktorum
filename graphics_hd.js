@@ -1,7 +1,7 @@
 /* =========================================================================
    GRAPHICS_HD.JS — SIFIR ASSET HD-2D IŞIKLANDIRMA, ANİMASYON & EFEKT MOTORU
    Mevcut index.html, cases.js, phone_life.js, console_online.js ve
-   expansion.js ile %100 uyumlu eklenti modülü.
+   expansion.js ile %100 uyumlu eklenti modülü (🪙 Oyun Jetonu Uyumlu).
    ========================================================================= */
 
 (function () {
@@ -261,7 +261,6 @@
     x.save();
     x.translate(f.x, f.y);
 
-    // Zemin temas gölgesi (Zıplayınca küçülür)
     const groundY = 372 - f.y;
     const shadowScale = Math.max(0.45, 1 - Math.abs(groundY) / 140);
     x.fillStyle = 'rgba(0,0,0,0.45)';
@@ -269,7 +268,6 @@
     x.ellipse(0, groundY + 4, 34 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
     x.fill();
 
-    // Darbe yiyince geriye eğilme + beyaz parlama
     const hurtTilt = f.hurtFrame > 0 ? -facing * 0.22 : 0;
     const bob = Math.sin(t * 0.14 + (isPlayer ? 0 : 2)) * 3;
     x.rotate(hurtTilt);
@@ -291,7 +289,6 @@
     if (f.attackType === 'kick' && f.attackFrame > 4) {
       x.moveTo(6, -44 + bob); x.lineTo(36, -54 + bob); x.lineTo(68, -64 + bob);
       x.stroke();
-      // Döner tekme enerji yayı
       x.strokeStyle = isPlayer ? 'rgba(252,196,25,0.85)' : 'rgba(255,107,107,0.85)';
       x.lineWidth = 5;
       x.beginPath(); x.arc(16, -52 + bob, 52, -0.7, 0.45); x.stroke();
@@ -300,16 +297,15 @@
       x.stroke();
     }
 
-    // Gövde (Doktor önlüğü / Dövüşçü gi'si)
+    // Gövde
     x.fillStyle = primary;
     x.beginPath();
     x.roundRect(-16, -86 + bob, 32, 46, 7);
     x.fill();
-    // İç kuşak / Scrub detayı
     x.fillStyle = accent;
     x.fillRect(-5, -86 + bob, 11, 46);
     x.fillStyle = '#0f172a';
-    x.fillRect(-16, -48 + bob, 32, 6); // Kemer
+    x.fillRect(-16, -48 + bob, 32, 6);
 
     // Arka Kol (Gard)
     x.strokeStyle = primary; x.lineWidth = 9;
@@ -320,7 +316,6 @@
     x.beginPath(); x.arc(2, -100 + bob, 13, 0, Math.PI * 2); x.fill();
     x.fillStyle = isPlayer ? '#2b1d14' : '#111827';
     x.beginPath(); x.arc(0, -104 + bob, 13, Math.PI, Math.PI * 2); x.fill();
-    // Bandana şeridi & rüzgârda uçuşan kuyruk
     x.fillStyle = accent;
     x.fillRect(-11, -107 + bob, 25, 4);
     x.strokeStyle = accent; x.lineWidth = 3;
@@ -328,7 +323,6 @@
     x.moveTo(-11, -105 + bob);
     x.quadraticCurveTo(-24, -103 + Math.sin(t * 0.2) * 5, -34, -97 + Math.cos(t * 0.2) * 6);
     x.stroke();
-    // Göz
     x.fillStyle = isPlayer ? '#111' : '#ff4d4d';
     x.fillRect(7, -102 + bob, 4, 3);
 
@@ -338,7 +332,6 @@
     if (f.attackType === 'punch' && f.attackFrame > 2) {
       x.moveTo(10, -78 + bob); x.lineTo(36, -76 + bob); x.lineTo(62, -76 + bob);
       x.stroke();
-      // Eldiven / Yumruk + darbe halkası
       x.fillStyle = accent;
       x.beginPath(); x.arc(64, -76 + bob, 8, 0, Math.PI * 2); x.fill();
       x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 2;
@@ -380,7 +373,6 @@
         if (tk.comboResetTimer === 0) tk.comboCount = 0;
       }
 
-      // Oyuncu Kontrolleri (Yürüme + Zıplama + Geri Sekme)
       let ix = arcadeJoyVec.x, iy = arcadeJoyVec.y;
       if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
       if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
@@ -394,7 +386,7 @@
           playBlip(360, 'triangle', 0.05, 0.03);
         }
       }
-      // Yerçekimi & Geri sekme sönümlemesi
+
       [tk.p1, tk.p2].forEach(f => {
         f.y += f.vy;
         if (f.y < 372) f.vy += 0.68;
@@ -407,7 +399,6 @@
         f.dispHp += (f.hp - f.dispHp) * 0.08;
       });
 
-      // Rakip AI
       let dist = tk.p2.x - tk.p1.x;
       const facing1 = dist >= 0 ? 1 : -1;
       if (tk.koTimer === 0) {
@@ -437,7 +428,6 @@
         }
       }
 
-      // Karakterlerin yerdeyken iç içe geçmesini engelle (Zıplayarak üstünden atlanabilir)
       dist = tk.p2.x - tk.p1.x;
       if (Math.abs(dist) < MIN_DIST && Math.abs(tk.p1.y - tk.p2.y) < 70) {
         const overlap = (MIN_DIST - Math.abs(dist)) / 2;
@@ -451,8 +441,8 @@
 
       if (tk.p2.hp <= 0 && tk.koTimer === 0) {
         tk.wins++; tk.koTimer = 75;
-        state.money += 200; addTx('Tekken 8 Arena Galibiyeti', 200, 'pos');
-        updateHud(); saveCareer(); playSfx('coin');
+        window.addGameCoins?.(120, 'Tekken 8 Galibiyeti');
+        playSfx('coin');
       } else if (tk.p1.hp <= 0 && tk.koTimer === 0) {
         tk.koTimer = 65;
       }
@@ -466,23 +456,19 @@
         }
       }
 
-      // Kare başı ekran temizliği (shake kenar izlerini önler)
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = '#090d1a';
       x.fillRect(0, 0, c.width, c.height);
 
-      // ÇİZİM (Kamera Titremesi dahil)
       x.save();
       if (tk.shake > 0.5) x.translate((Math.random() - 0.5) * tk.shake, (Math.random() - 0.5) * tk.shake);
 
-      // Gece Neon Arena Gökyüzü
       const sky = x.createLinearGradient(0, 0, 0, 340);
       sky.addColorStop(0, '#090d1a');
       sky.addColorStop(0.55, '#1d1438');
       sky.addColorStop(1, '#311a4f');
       x.fillStyle = sky; x.fillRect(0, 0, 800, 340);
 
-      // Ay ve Şehir Silueti
       x.fillStyle = '#fef3c7';
       x.beginPath(); x.arc(400, 92, 34, 0, Math.PI * 2); x.fill();
       for (let i = 0; i < 16; i++) {
@@ -497,7 +483,6 @@
         }
       }
 
-      // Hareketli Arena Spot Işıkları
       const sp1 = 220 + Math.sin(tk.t * 0.025) * 120;
       const g1 = x.createLinearGradient(sp1, 0, sp1 - 50, 360);
       g1.addColorStop(0, 'rgba(59, 201, 219, 0.22)');
@@ -505,7 +490,6 @@
       x.fillStyle = g1;
       x.beginPath(); x.moveTo(sp1 - 15, 0); x.lineTo(sp1 + 15, 0); x.lineTo(sp1 + 90, 360); x.lineTo(sp1 - 140, 360); x.fill();
 
-      // Yansımalı Arena Zemini
       const floor = x.createLinearGradient(0, 340, 0, 450);
       floor.addColorStop(0, '#1e293b'); floor.addColorStop(1, '#090d16');
       x.fillStyle = floor; x.fillRect(0, 340, 800, 110);
@@ -516,11 +500,9 @@
         x.beginPath(); x.moveTo(400 + (lx - 400) * 0.45, 340); x.lineTo(lx, 450); x.stroke();
       }
 
-      // Eklemli Dövüşçüler
       drawArticulatedFighter(x, tk.p1, facing1, true, tk.t);
       drawArticulatedFighter(x, tk.p2, -facing1, false, tk.t);
 
-      // Kıvılcım Partikülleri
       for (let i = tk.particles.length - 1; i >= 0; i--) {
         const pt = tk.particles[i];
         pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.25; pt.life--;
@@ -531,7 +513,6 @@
       }
       x.globalAlpha = 1;
 
-      // Hasar Yazıları
       for (let i = tk.popups.length - 1; i >= 0; i--) {
         const pp = tk.popups[i];
         pp.y -= 1.2; pp.life--;
@@ -542,18 +523,14 @@
       }
       x.globalAlpha = 1;
 
-      // Tekken Tarzı Gecikmeli Can Barları
       x.fillStyle = 'rgba(9,13,22,0.85)';
       x.fillRect(34, 18, 326, 26); x.fillRect(440, 18, 326, 26);
-      // Sol Oyuncu
       x.fillStyle = '#e03131'; x.fillRect(38, 22, tk.p1.dispHp * 3.18, 18);
       const hp1g = x.createLinearGradient(38, 0, 356, 0);
       hp1g.addColorStop(0, '#22b8cf'); hp1g.addColorStop(1, '#51cf66');
       x.fillStyle = hp1g; x.fillRect(38, 22, tk.p1.hp * 3.18, 18);
-      // Sağ Boss
       x.fillStyle = '#fcc419'; x.fillRect(762 - tk.p2.dispHp * 3.18, 22, tk.p2.dispHp * 3.18, 18);
       x.fillStyle = '#ff6b6b'; x.fillRect(762 - tk.p2.hp * 3.18, 22, tk.p2.hp * 3.18, 18);
-      // VS Rozeti
       x.fillStyle = '#fcc419'; x.font = 'bold 20px monospace'; x.fillText('VS', 387, 37);
       x.fillStyle = '#fff'; x.font = 'bold 11px monospace';
       x.fillText(state.docName.toUpperCase().slice(0, 22), 40, 58);
@@ -566,12 +543,12 @@
       if (tk.koTimer > 0) {
         x.fillStyle = 'rgba(9,13,22,0.75)'; x.fillRect(210, 165, 380, 74);
         x.strokeStyle = '#fcc419'; x.lineWidth = 3; x.strokeRect(210, 165, 380, 74);
-        x.fillStyle = '#fcc419'; x.font = 'bold 38px monospace';
-        x.fillText(tk.p2.hp <= 0 ? 'K.O.! +200₺' : 'YERE SERİLDİN!', 245, 215);
+        x.fillStyle = '#fcc419'; x.font = 'bold 36px monospace';
+        x.fillText(tk.p2.hp <= 0 ? 'K.O.! +120 🪙' : 'YERE SERİLDİN!', 245, 215);
       }
 
       x.restore();
-      document.getElementById('arcadeScore').textContent = `RAUND: ${tk.wins} (+200₺) | SEN: %${tk.p1.hp} vs RAKİP: %${tk.p2.hp} | W: Zıpla • SPACE: Kombo • E: Tekme`;
+      document.getElementById('arcadeScore').textContent = `RAUND: ${tk.wins} (+120🪙) | SEN: %${tk.p1.hp} vs RAKİP: %${tk.p2.hp} | W: Zıpla • SPACE: Kombo • E: Tekme`;
       arcadeAnimId = requestAnimationFrame(loop);
     }
     loop();
@@ -619,25 +596,21 @@
   };
 
   function drawHdFootballer(x, px, py, primary, secondary, num, isActive, t) {
-    // Yer gölgesi
     x.fillStyle = 'rgba(0,0,0,0.38)';
     x.beginPath(); x.ellipse(px, py + 13, 12, 5, 0, 0, Math.PI * 2); x.fill();
 
     if (isActive) {
       x.strokeStyle = '#fcc419'; x.lineWidth = 2.5;
       x.beginPath(); x.ellipse(px, py + 13, 16, 7, 0, 0, Math.PI * 2); x.stroke();
-      // Üst yön oku
       x.fillStyle = '#fcc419';
       x.beginPath(); x.moveTo(px, py - 24); x.lineTo(px - 5, py - 32); x.lineTo(px + 5, py - 32); x.fill();
     }
 
-    // Koşu bacakları
     const step = Math.sin(t * 0.25 + px * 0.06) * 4;
     x.fillStyle = '#111827';
     x.fillRect(px - 6, py + 6, 4, 8 + step * 0.5);
     x.fillRect(px + 2, py + 6, 4, 8 - step * 0.5);
 
-    // Forma (Yuvarlatılmış + orta şerit + numara)
     x.fillStyle = primary;
     x.beginPath(); x.roundRect(px - 10, py - 11, 20, 20, 4); x.fill();
     x.fillStyle = secondary;
@@ -646,7 +619,6 @@
     x.font = 'bold 9px monospace';
     x.fillText(String(num), px - 3, py + 2);
 
-    // Kafa
     x.fillStyle = '#f1c2a5';
     x.beginPath(); x.arc(px, py - 15, 6.5, 0, Math.PI * 2); x.fill();
     x.fillStyle = '#2b1d14';
@@ -677,7 +649,7 @@
       fs.mates[2].x = 180; fs.mates[2].y = 335;
       fs.activeIdx = 2; fs.ball.x = fs.mates[2].x + 14; fs.ball.y = fs.mates[2].y;
       if (who === 'me') {
-        fs.bannerText = `GOOOOOL! ${selectedMyTeam.name} +150₺`;
+        fs.bannerText = `GOOOOOL! ${selectedMyTeam.name} +60 🪙`;
         fs.bannerTimer = 80; fs.netRipple = 28;
         for (let i = 0; i < 45; i++) {
           fs.confetti.push({
@@ -698,9 +670,9 @@
       if (fs.matchFrames > 0) fs.matchFrames--;
       else {
         fs.matchFrames = 90 * 40;
-        const winBonus = fs.myGoals > fs.oppGoals ? 300 : 0;
-        if (winBonus > 0) { state.money += winBonus; addTx('EA FC 27 Galibiyet Primi', winBonus, 'pos'); updateHud(); saveCareer(); }
-        fs.bannerText = `MAÇ BİTTİ (${fs.myGoals}-${fs.oppGoals}) ${winBonus ? '+300₺!' : ''}`;
+        const winBonus = fs.myGoals > fs.oppGoals ? 180 : 0;
+        if (winBonus > 0) { window.addGameCoins?.(winBonus, 'EA FC 27 Galibiyet Primi'); }
+        fs.bannerText = `MAÇ BİTTİ (${fs.myGoals}-${fs.oppGoals}) ${winBonus ? '+180 🪙!' : ''}`;
         fs.bannerTimer = 95; fs.myGoals = 0; fs.oppGoals = 0;
       }
 
@@ -746,8 +718,8 @@
             playBlip(160, 'square', 0.08); kickoff('block');
           } else if (fs.ball.x >= 748) {
             if (fs.ball.y >= 165 && fs.ball.y <= 285) {
-              fs.myGoals++; state.money += 150; state.stress = Math.max(0, state.stress - 5);
-              addTx('EA FC 27 Gol Primi', 150, 'pos'); updateHud(); saveCareer(); playSfx('coin');
+              fs.myGoals++; state.stress = Math.max(0, state.stress - 5);
+              window.addGameCoins?.(60, 'EA FC 27 Gol'); playSfx('coin');
               kickoff('me');
             } else kickoff(null);
           } else if (fs.ball.y < 20 || fs.ball.y > 430) kickoff(null);
@@ -772,10 +744,8 @@
         try { dataChannel.send(JSON.stringify({ type: 'state', data: { mates: fs.mates, defs: fs.defs, keeper: fs.keeper, ball: fs.ball, myGoals: fs.myGoals, oppGoals: fs.oppGoals } })); } catch (e) {}
       }
 
-      // STADYUM & ÇİM ÇİZİMİ
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = '#0f172a'; x.fillRect(0, 0, 800, 450);
-      // Tribün taraftar flaşları
       for (let f = 0; f < 14; f++) {
         if ((fs.t + f * 17) % 35 < 3) {
           x.fillStyle = 'rgba(255,255,255,0.75)';
@@ -787,7 +757,6 @@
       x.fillStyle = '#206e2d';
       for (let sx = 24; sx < 776; sx += 76) x.fillRect(sx, 20, 38, 410);
 
-      // Saha çizgileri
       x.strokeStyle = 'rgba(255,255,255,0.88)'; x.lineWidth = 2.5;
       x.strokeRect(32, 26, 718, 398);
       x.beginPath(); x.moveTo(391, 26); x.lineTo(391, 424); x.stroke();
@@ -795,7 +764,6 @@
       x.strokeRect(610, 115, 140, 220);
       x.strokeRect(700, 165, 50, 120);
 
-      // Dalgalanan Kale Ağı
       if (fs.netRipple > 0) fs.netRipple--;
       const rip = fs.netRipple > 0 ? Math.sin(fs.t * 0.8) * 6 : 0;
       x.fillStyle = 'rgba(255,255,255,0.16)';
@@ -803,18 +771,15 @@
       x.moveTo(750, 165); x.lineTo(778 + rip, 169); x.lineTo(778 + rip, 281); x.lineTo(750, 285);
       x.closePath(); x.fill(); x.stroke();
 
-      // Oyuncular & Kaleci
       fs.mates.forEach((m, idx) => drawHdFootballer(x, m.x, m.y, selectedMyTeam.primary, selectedMyTeam.secondary, m.num, idx === fs.activeIdx, fs.t));
       fs.defs.forEach(d => drawHdFootballer(x, d.x, d.y, oppPrimary, selectedOppTeam.secondary, d.num, false, fs.t));
       drawHdFootballer(x, fs.keeper.x, fs.keeper.y, '#fcc419', '#111827', 1, false, fs.t);
 
-      // Plase Şut Hız İzi
       fs.ballTrail.forEach((tr, i) => {
         x.fillStyle = `rgba(252, 196, 25, ${(i / 18).toFixed(2)})`;
         x.beginPath(); x.arc(tr.x, tr.y, 3 + i * 0.2, 0, Math.PI * 2); x.fill();
       });
 
-      // 3D Top Gölgesi & Top
       x.fillStyle = 'rgba(0,0,0,0.42)';
       x.beginPath(); x.ellipse(fs.ball.x, fs.ball.y + 4, 7, 3.5, 0, 0, Math.PI * 2); x.fill();
       const ballScale = 6.5 + fs.ball.z * 0.14;
@@ -822,7 +787,6 @@
       x.beginPath(); x.arc(fs.ball.x, fs.ball.y - fs.ball.z, ballScale, 0, Math.PI * 2); x.fill();
       x.strokeStyle = '#111'; x.lineWidth = 1.4; x.stroke();
 
-      // 4 Köşe Projektör Işıkları
       [[24, 20], [776, 20], [24, 430], [776, 430]].forEach(([lx, ly]) => {
         const beam = x.createRadialGradient(lx, ly, 10, lx, ly, 230);
         beam.addColorStop(0, 'rgba(255, 255, 240, 0.14)');
@@ -831,7 +795,6 @@
         x.fillRect(0, 0, 800, 450);
       });
 
-      // Gol Konfetileri
       for (let i = fs.confetti.length - 1; i >= 0; i--) {
         const cf = fs.confetti[i];
         cf.x += cf.vx; cf.y += cf.vy; cf.vx *= 0.96; cf.life--;
@@ -839,7 +802,6 @@
         if (cf.life <= 0) fs.confetti.splice(i, 1);
       }
 
-      // Yayın Skor Tabelası (TV Broadcast HUD)
       const matchMin = Math.min(90, 90 - Math.floor(fs.matchFrames / 40));
       x.fillStyle = 'rgba(11, 16, 27, 0.92)'; x.fillRect(24, 6, 430, 26);
       x.fillStyle = selectedMyTeam.primary; x.fillRect(24, 6, 8, 26);
@@ -855,7 +817,7 @@
         x.fillText(fs.bannerText, 212, 224);
       }
 
-      document.getElementById('arcadeScore').textContent = `${matchMin}' | ${selectedMyTeam.name} ${fs.myGoals} - ${fs.oppGoals} ${selectedOppTeam.name} | ŞUT: ${fs.shots}`;
+      document.getElementById('arcadeScore').textContent = `${matchMin}' | ${selectedMyTeam.name} ${fs.myGoals} - ${fs.oppGoals} ${selectedOppTeam.name} | ŞUT: ${fs.shots} (+60🪙/Gol)`;
       arcadeAnimId = requestAnimationFrame(loop);
     }
     loop();
@@ -912,7 +874,6 @@
         x: ox + Math.cos(ang) * 20, y: oy + Math.sin(ang) * 20,
         vx: Math.cos(ang) * 13, vy: Math.sin(ang) * 13, fromPlayer: true, life: 50
       });
-      // Boş kovan partikülü
       sparks.push({
         x: ox, y: oy, vx: Math.cos(ang + 1.5) * 2.5, vy: Math.sin(ang + 1.5) * 2.5,
         life: 24, maxLife: 24, size: 3, color: '#fcc419'
@@ -925,7 +886,6 @@
       if (shake > 0.3) shake *= 0.84;
       if (player.muzzleFlash > 0) player.muzzleFlash--;
 
-      // Her karede tüm canvas'ı sıfırla (eski sahne ve iz kalmasını kesin engeller)
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = '#0c111d';
       x.fillRect(0, 0, c.width, c.height);
@@ -991,7 +951,7 @@
                 spawnSparks(sparks, en.x, en.y, '#ff922b', 22);
                 enemies.splice(j, 1); kills++; viceCash += 300; shake = 8;
                 stars = Math.min(5, Math.floor(kills / 2) + 1);
-                state.money += 120; addTx('GTA 6 Vice Ödülü', 120, 'pos'); updateHud(); saveCareer();
+                window.addGameCoins?.(45, 'GTA 6 Vice Ödülü');
                 enemies.push({ x: 235 + (kills % 4) * 400, y: 235 + ((kills + 1) % 4) * 400, hp: 60, shootCd: 75 });
               }
               break;
@@ -1018,12 +978,11 @@
 
       for (let i = lootBags.length - 1; i >= 0; i--) {
         if (Math.hypot(player.x - lootBags[i].x, player.y - lootBags[i].y) < 26) {
-          viceCash += 250; state.money += 100; addTx('GTA 6 Çanta Ganimeti', 100, 'pos'); updateHud(); saveCareer(); playSfx('coin');
+          viceCash += 250; window.addGameCoins?.(35, 'GTA 6 Ganimet'); playSfx('coin');
           lootBags[i] = { x: 235 + Math.floor(Math.random() * 4) * 400, y: 235 + Math.floor(Math.random() * 4) * 400 };
         }
       }
 
-      // DÜNYA ÇİZİMİ — Kamerayı dünya sınırlarına kilitle (harita dışına taşmaz)
       const baseCamX = Math.max(0, Math.min(WORLD_SIZE - 800, player.x - 400));
       const baseCamY = Math.max(0, Math.min(WORLD_SIZE - 450, player.y - 225));
       const camX = baseCamX + (Math.random() - 0.5) * shake;
@@ -1032,7 +991,6 @@
       x.save(); x.translate(-camX, -camY);
 
       x.fillStyle = '#18212f'; x.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-      // Asfalt Bulvarlar + Sarı Kesikli Şeritler
       x.fillStyle = '#0c111d';
       for (let gx = 200; gx < WORLD_SIZE; gx += 400) {
         x.fillRect(gx, 0, 74, WORLD_SIZE);
@@ -1047,14 +1005,12 @@
         x.fillStyle = '#0c111d';
       }
 
-      // Drift Lastik İzleri
       skids.forEach(sk => {
         sk.life--;
         x.fillStyle = `rgba(0,0,0,${Math.max(0, sk.life / 140)})`;
         x.fillRect(sk.x - 4, sk.y - 4, 8, 8);
       });
 
-      // Neon Binalar & Çatı Detayları
       buildings.forEach(b => {
         x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(b.x + 12, b.y + 12, b.w, b.h);
         x.fillStyle = '#253147'; x.fillRect(b.x, b.y, b.w, b.h);
@@ -1062,7 +1018,6 @@
         x.strokeStyle = b.neon; x.lineWidth = 2.5; x.strokeRect(b.x + 14, b.y + 14, b.w - 28, b.h - 28);
       });
 
-      // Parlayan Para Çantaları
       lootBags.forEach(lb => {
         const g = x.createRadialGradient(lb.x, lb.y, 2, lb.x, lb.y, 26);
         g.addColorStop(0, 'rgba(252, 196, 25, 0.5)'); g.addColorStop(1, 'rgba(252, 196, 25, 0)');
@@ -1071,7 +1026,6 @@
         x.fillStyle = '#000'; x.font = 'bold 13px monospace'; x.fillText('$', lb.x - 4, lb.y + 5);
       });
 
-      // Spor Araba + İkili Gece Far Konileri
       x.save(); x.translate(car.x, car.y); x.rotate(car.angle);
       const beam = x.createLinearGradient(22, 0, 185, 0);
       beam.addColorStop(0, 'rgba(255, 250, 205, 0.45)');
@@ -1084,7 +1038,6 @@
       x.fillStyle = '#fff'; x.fillRect(21, -11, 3, 5); x.fillRect(21, 6, 3, 5);
       x.restore();
 
-      // Polisler + Kırmızı/Mavi Çakar Parıltısı
       enemies.forEach((en, idx) => {
         const sirenCol = ((Math.floor(gt / 8) + idx) % 2 === 0) ? 'rgba(255,59,59,0.38)' : 'rgba(59,130,246,0.38)';
         const sg = x.createRadialGradient(en.x, en.y, 2, en.x, en.y, 38);
@@ -1095,7 +1048,6 @@
         x.fillStyle = '#ef4444'; x.fillRect(en.x - 14, en.y - 20, (en.hp / 60) * 28, 3);
       });
 
-      // Yaya Oyuncu + Silah + Namlu Alevi
       if (!player.inCar) {
         x.save(); x.translate(player.x, player.y); x.rotate(player.angle);
         x.fillStyle = 'rgba(0,0,0,0.4)'; x.beginPath(); x.arc(2, 2, 13, 0, Math.PI * 2); x.fill();
@@ -1109,7 +1061,6 @@
         x.restore();
       }
 
-      // İzli Mermiler & Kıvılcımlar
       bullets.forEach(b => {
         x.strokeStyle = b.fromPlayer ? '#fcc419' : '#ff6b6b'; x.lineWidth = 3;
         x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.x - b.vx * 1.4, b.y - b.vy * 1.4); x.stroke();
@@ -1121,7 +1072,6 @@
       }
       x.restore();
 
-      // Üst Sol HUD
       x.fillStyle = 'rgba(9,13,22,0.85)'; x.fillRect(14, 14, 214, 48);
       x.fillStyle = '#51cf66'; x.fillRect(22, 22, (player.hp / 100) * 198, 11);
       x.fillStyle = '#fcc419'; x.font = 'bold 12px monospace';
@@ -1132,7 +1082,6 @@
         x.fillText('[E veya SARI TUŞ: ARABAYA BİN]', 255, 34);
       }
 
-      // Sağ Üst Canlı GTA Radar Haritası
       const rx = 730, ry = 70, rr = 52;
       x.save();
       x.beginPath(); x.arc(rx, ry, rr, 0, Math.PI * 2); x.fillStyle = 'rgba(9, 13, 22, 0.85)'; x.fill();
@@ -1149,7 +1098,7 @@
       x.fillStyle = '#51cf66'; x.beginPath(); x.arc(rx, ry, 4, 0, Math.PI * 2); x.fill();
       x.restore();
 
-      document.getElementById('arcadeScore').textContent = `CAN: %${player.hp} | LEŞ: ${kills} | VICE $${viceCash} (+120₺/Leş) | ${'★'.repeat(stars)}`;
+      document.getElementById('arcadeScore').textContent = `CAN: %${player.hp} | LEŞ: ${kills} | VICE $${viceCash} (+45🪙/Leş) | ${'★'.repeat(stars)}`;
       arcadeAnimId = requestAnimationFrame(loop);
     }
     loop();
@@ -1160,7 +1109,7 @@
      ======================================================================= */
   window.startNfsNightRace = function (c, x) {
     x.imageSmoothingEnabled = true;
-    let laneX = 0; // -1 (sol) ... +1 (sağ)
+    let laneX = 0;
     let speed = 0.022, score = 0, nextReward = 500, nitro = 100, roadPhase = 0, crashFlash = 0, shake = 0, makasTimer = 0;
     const horizonY = 175;
 
@@ -1168,7 +1117,7 @@
     for (let i = 0; i < 6; i++) {
       traffic.push({
         lane: [-0.72, -0.24, 0.24, 0.72][i % 4],
-        z: 0.15 + i * 0.18, // 0.02 ufuk -> 1.0 oyuncu
+        z: 0.15 + i * 0.18,
         color: ['#ff6b6b', '#fcc419', '#3bc9db', '#b197fc'][i % 4],
         passed: false
       });
@@ -1191,11 +1140,11 @@
       score += Math.round(speed * 180);
 
       if (score >= nextReward) {
-        nextReward += 500; state.money += 100;
-        addTx('NFS Gece Yarışı Primi', 100, 'pos'); updateHud(); saveCareer(); playSfx('coin');
+        nextReward += 500;
+        window.addGameCoins?.(50, 'NFS Gece Yarışı');
+        playSfx('coin');
       }
 
-      // Kare başı ekran temizliği (shake kenar izlerini önler)
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = '#070b16';
       x.fillRect(0, 0, c.width, c.height);
@@ -1203,25 +1152,21 @@
       x.save();
       if (shake > 0.5) x.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
-      // Synthwave Gece Gökyüzü & Ufuk Parıltısı
       const sky = x.createLinearGradient(0, 0, 0, horizonY);
       sky.addColorStop(0, '#070b16'); sky.addColorStop(0.65, '#191438'); sky.addColorStop(1, '#4c1d95');
       x.fillStyle = sky; x.fillRect(0, 0, 800, horizonY);
       x.fillStyle = '#fcc419'; x.beginPath(); x.arc(400, 128, 34, 0, Math.PI * 2); x.fill();
 
-      // Şehir Silueti
       x.fillStyle = '#0f172a';
       for (let i = 0; i < 20; i++) {
         const bh = 22 + ((i * 29) % 48);
         x.fillRect(i * 42, horizonY - bh, 36, bh);
       }
 
-      // Zemin (Karanlık Gece Ovası)
       x.fillStyle = crashFlash > 0 ? '#3b0d14' : '#0b101d';
       if (crashFlash > 0) crashFlash--;
       x.fillRect(0, horizonY, 800, 450 - horizonY);
 
-      // 3D Perspektif Otoyol Yamuğu
       const topW = 86, botW = 680;
       x.fillStyle = '#182234';
       x.beginPath();
@@ -1231,21 +1176,17 @@
       x.lineTo(400 - botW / 2, 450);
       x.closePath(); x.fill();
 
-      // Perspektif Yol Şeritleri & Yan Neon Bordürler
       for (let s = 0; s < 14; s++) {
         const z1 = Math.pow((s + roadPhase) / 14, 1.85);
         const z2 = Math.pow((s + roadPhase + 0.5) / 14, 1.85);
         const y1 = horizonY + z1 * (450 - horizonY);
         const y2 = horizonY + z2 * (450 - horizonY);
         const w1 = topW + z1 * (botW - topW);
-        const w2 = topW + z2 * (botW - topW);
 
-        // Yan bordür (Kırmızı / Beyaz)
         x.fillStyle = s % 2 === 0 ? '#e03131' : '#f8f9fa';
         x.fillRect(400 - w1 / 2 - 6 * z1, y1, 6 * z1 + 2, Math.max(2, y2 - y1));
         x.fillRect(400 + w1 / 2, y1, 6 * z1 + 2, Math.max(2, y2 - y1));
 
-        // 3 İç Şerit Çizgisi
         x.fillStyle = 'rgba(255,255,255,0.75)';
         [-0.5, 0, 0.5].forEach(frac => {
           const lx = 400 + frac * (w1 / 2);
@@ -1253,7 +1194,6 @@
         });
       }
 
-      // 3D Yaklaşan Trafik Arabaları (Ufuktan büyüyerek gelir)
       traffic.sort((a, b) => a.z - b.z);
       traffic.forEach(t => {
         t.z += speed * 0.82;
@@ -1272,25 +1212,23 @@
         x.fillStyle = 'rgba(0,0,0,0.45)'; x.fillRect(tx - cw / 2 + 2, ty - 2, cw, 6);
         x.fillStyle = t.color; x.beginPath(); x.roundRect(tx - cw / 2, ty - ch, cw, ch, 4); x.fill();
         x.fillStyle = '#0f172a'; x.fillRect(tx - cw * 0.36, ty - ch * 0.82, cw * 0.72, ch * 0.32);
-        // Parlayan arka stop lambaları
         x.fillStyle = '#ff3b3b';
         x.fillRect(tx - cw * 0.44, ty - ch * 0.34, cw * 0.18, ch * 0.18);
         x.fillRect(tx + cw * 0.26, ty - ch * 0.34, cw * 0.18, ch * 0.18);
 
-        // Çarpışma & Makas Bonusu
         if (t.z > 0.84 && t.z < 0.98) {
           const dLane = Math.abs(t.lane - laneX);
           if (dLane < 0.24) {
             score = Math.max(0, score - 150); crashFlash = 14; shake = 12;
             t.z = 0.04; playBlip(140, 'sawtooth', 0.12);
           } else if (dLane < 0.46 && !t.passed) {
-            t.passed = true; makasTimer = 40; score += 85; state.money += 25;
-            updateHud(); playBlip(820, 'triangle', 0.06);
+            t.passed = true; makasTimer = 40; score += 85;
+            window.addGameCoins?.(15, 'NFS Makas');
+            playBlip(820, 'triangle', 0.06);
           }
         }
       });
 
-      // Nitro Hız Çizgileri
       if (boosting) {
         x.strokeStyle = 'rgba(59, 201, 219, 0.55)'; x.lineWidth = 2;
         for (let i = 0; i < 12; i++) {
@@ -1302,7 +1240,6 @@
         }
       }
 
-      // Oyuncu Süper Spor Arabası (Arka 3D Perspektif + Viraj Yatışı)
       const px = 400 + laneX * 265;
       const py = 404;
       x.save();
@@ -1312,7 +1249,6 @@
       x.fillStyle = '#51cf66'; x.beginPath(); x.roundRect(-40, -28, 80, 36, 8); x.fill();
       x.fillStyle = '#0f172a'; x.beginPath(); x.roundRect(-28, -42, 56, 20, 6); x.fill();
       x.fillStyle = '#38bdf8'; x.fillRect(-24, -38, 48, 12);
-      // Arka difüzör, spoiler ve LED stoplar
       x.fillStyle = '#111827'; x.fillRect(-44, -34, 88, 5);
       x.fillStyle = '#ff3b3b'; x.fillRect(-36, -16, 20, 7); x.fillRect(16, -16, 20, 7);
       if (boosting) {
@@ -1325,12 +1261,12 @@
       if (makasTimer > 0) {
         makasTimer--;
         x.fillStyle = '#fcc419'; x.font = 'bold 26px monospace';
-        x.fillText('⚡ MAKAS! +25₺', 295, 92);
+        x.fillText('⚡ MAKAS! +15 🪙', 295, 92);
       }
 
       x.restore();
       const kmh = Math.round(speed * 7200);
-      document.getElementById('arcadeScore').textContent = `HIZ: ${kmh} KM/S | SKOR: ${score} (Ödül: ${nextReward}) | NİTRO: %${Math.round(nitro)}`;
+      document.getElementById('arcadeScore').textContent = `HIZ: ${kmh} KM/S | SKOR: ${score} (+50🪙 @ ${nextReward}) | NİTRO: %${Math.round(nitro)}`;
       arcadeAnimId = requestAnimationFrame(loop);
     }
     loop();
