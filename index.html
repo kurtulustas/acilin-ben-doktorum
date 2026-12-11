@@ -199,6 +199,18 @@
   .arcade-footer { padding: 6px 12px; background: #0d1320; border-top: 1px solid var(--border-subtle); font-family: var(--font-pixel); font-size: 10.5px; color: var(--accent-green); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
 </style>
   <link rel="stylesheet" href="liquid_glass.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta name="theme-color" content="#0d1320">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ben Doktorum">
+  <style>
+    /* iPhone çentik & alt çubuk güvenli alan uyumu */
+    #hud { padding-top: env(safe-area-inset-top); height: calc(46px + env(safe-area-inset-top)); }
+    #bottomZone { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  </style>
 </head>
 <body>
 <div id="app">
@@ -1636,6 +1648,37 @@ document.addEventListener('pointermove', e => {
   const r = btn.getBoundingClientRect();
   btn.style.setProperty('--gx', `${e.clientX - r.left}px`);
   btn.style.setProperty('--gy', `${e.clientY - r.top}px`);
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const startContainer = document.querySelector('.start-container');
+  if (startContainer && !document.getElementById('btnInstallPwa')) {
+    const btn = document.createElement('button');
+    btn.id = 'btnInstallPwa';
+    btn.className = 'continue-btn';
+    btn.style.display = 'block';
+    btn.style.borderColor = 'var(--accent-cyan)';
+    btn.style.color = 'var(--accent-cyan)';
+    btn.textContent = '📲 TELEFONA UYGULAMA OLARAK KUR';
+    btn.onclick = async () => {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      btn.style.display = 'none';
+    };
+    startContainer.insertBefore(btn, document.querySelector('.dev-footer'));
+  }
 });
 </script>
 </body>
