@@ -206,10 +206,110 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ben Doktorum">
-  <style>
-    /* iPhone çentik & alt çubuk güvenli alan uyumu */
-    #hud { padding-top: env(safe-area-inset-top); height: calc(46px + env(safe-area-inset-top)); }
-    #bottomZone { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    <style>
+    /* iOS PWA tam ekran & alt siyah boşluk düzeltmesi */
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #06090f;
+    }
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+    }
+
+    /* MOBİL ÖZEL DÜZEN (Telefonlar için) */
+    @media (max-width: 959px) {
+      /* 1. Üst barı 2 satıra böl: üstte para/gün/itibar, altta kaydırılabilir butonlar */
+      #hud {
+        height: auto !important;
+        min-height: 0 !important;
+        padding: calc(6px + env(safe-area-inset-top)) 8px 6px 8px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      .hud-stats {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 10.5px;
+        gap: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        scrollbar-width: none;
+      }
+      .hud-stats::-webkit-scrollbar,
+      .hud-btns::-webkit-scrollbar { display: none; }
+      .hud-btns {
+        width: 100%;
+        overflow-x: auto;
+        justify-content: flex-start;
+        gap: 5px;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .icon-btn {
+        flex-shrink: 0;
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+
+      /* 2. Piksel sahneyi sündürmeden orantılı göster */
+      #sceneWrap {
+        height: auto !important;
+        min-height: 0 !important;
+        aspect-ratio: 16 / 7;
+        max-height: 30vh;
+        flex-shrink: 0;
+      }
+      .scene-tag, .clock-tag, .rank-tag {
+        font-size: 9px !important;
+        padding: 2px 6px !important;
+      }
+
+      /* 3. Alt klinik alanı & sekme butonlarını mobil oyun barı yap */
+      #bottomZone {
+        flex: 1;
+        min-height: 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) 8px !important;
+        gap: 8px !important;
+      }
+      #dialogueBox {
+        padding: 10px 12px !important;
+      }
+      #dialogueText {
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+      }
+      .choice-btn {
+        padding: 10px 11px !important;
+        font-size: 12.5px !important;
+      }
+      #mainActions {
+        height: 54px !important;
+        min-height: 54px !important;
+        gap: 6px !important;
+      }
+      .act-btn {
+        flex-direction: column !important;
+        gap: 2px !important;
+        font-size: 11px !important;
+        padding: 4px 2px !important;
+      }
+
+      /* Çekmece (Telefon, Harita, Klinik) üst barın altından başlasın */
+      #app.split-open #sideDrawer {
+        top: calc(82px + env(safe-area-inset-top)) !important;
+        bottom: 0 !important;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
   </style>
 </head>
 <body>
