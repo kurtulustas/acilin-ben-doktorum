@@ -1175,5 +1175,64 @@
     }
     checkAchievements();
     checkCareerGoals();
+       /* --- 14. OYUN İÇİ SÜRE BASKISI / RAHAT MOD GEÇİŞ BUTONU --- */
+  function updateTimeModeBtn() {
+    const btn = document.getElementById('btnTimeModeHud');
+    if (!btn) return;
+    if (state.timePressure) {
+      btn.textContent = '⏱️ Süreli';
+      btn.title = 'Süre Baskılı Mod Aktif — Rahat Moda geçmek için tıkla';
+      btn.style.borderColor = 'rgba(255, 107, 107, 0.65)';
+      btn.style.color = '#ffa8a8';
+    } else {
+      btn.textContent = '☕ Rahat';
+      btn.title = 'Rahat Mod (Süresiz) Aktif — Süre Baskısına geçmek için tıkla';
+      btn.style.borderColor = 'rgba(81, 207, 102, 0.65)';
+      btn.style.color = '#b2f2bb';
+    }
+  }
+
+  function toggleTimePressureInGame() {
+    state.timePressure = !state.timePressure;
+    saveCareer();
+    updateTimeModeBtn();
+    playSfx('msg');
+
+    if (!state.timePressure) {
+      stopCaseTimer();
+    } else if (state.location === 'er' && state.currentPatient && state.warnings < 3) {
+      startCaseTimer(state.currentPatient);
+    }
+
+    const el = document.getElementById('achToast');
+    if (el) {
+      el.innerHTML = `
+        <div style="font-family:var(--font-pixel);font-size:10px;color:var(--accent-cyan);font-weight:900;">⚙️ OYUN MODU DEĞİŞTİRİLDİ</div>
+        <div style="font-size:13px;font-weight:800;color:#fff;">${state.timePressure ? '⏱️ Süre Baskılı Mod (Acil Kaos)' : '☕ Rahat Mod (Süresiz)'}</div>
+        <div style="font-size:11px;color:#ced4da;">${state.timePressure ? 'Geri sayım aktif! Hızlı kurtarmada +80₺ bonus kazanırsın.' : 'Geri sayım kapatıldı, vakaları acele etmeden inceleyebilirsin.'}</div>`;
+      el.style.display = 'flex';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+  }
+
+  function injectTimeModeToggle() {
+    const hudBtns = document.querySelector('.hud-btns');
+    if (hudBtns && !document.getElementById('btnTimeModeHud')) {
+      const btn = document.createElement('button');
+      btn.id = 'btnTimeModeHud';
+      btn.className = 'icon-btn';
+      btn.onclick = toggleTimePressureInGame;
+      const musicBtn = document.getElementById('btnMusic');
+      hudBtns.insertBefore(btn, musicBtn || null);
+    }
+    updateTimeModeBtn();
+  }
+
+  window.addEventListener('DOMContentLoaded', injectTimeModeToggle);
+  const origUpdateHudTimeMode = window.updateHud;
+  window.updateHud = function () {
+    origUpdateHudTimeMode();
+    updateTimeModeBtn();
   };
 })();
