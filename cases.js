@@ -517,7 +517,7 @@ function setTab(tab) {
         playSfx('alarm');
         state.doorThreat = false; state.rep = Math.min(100, state.rep + 4); updateHud();
         say('GÜVENLİK EKİBİ', '1111 Beyaz Kod! Güvenlik ekibi saldırganı etkisiz hale getirdi.', 'GÜVENLİ', 't-green', 220);
-        if (p.correctAction === 'whitecode') completeCase(true, 'Beyaz Kod zamanında verildi, ekip korundu! +500₺');
+        if (p.correctAction === 'whitecode') completeCase(true, 'Beyaz Kod zamanında verildi, ekip korundu!');
         else setTab('talk');
       }, 'danger');
     }
@@ -578,7 +578,7 @@ function setTab(tab) {
       }
       if (p.correctAction === 'treat') {
         if (p.miniGame) startMedicalMiniGame(p.miniGame, p.treatLabel);
-        else completeCase(true, `Tanı: ${p.targetReason}\n${p.treatLabel} başarıyla uygulandı! +500₺`);
+        else completeCase(true, `Tanı: ${p.targetReason}\n${p.treatLabel} başarıyla uygulandı!`);
       } else {
         completeCase(false, `Yanlış Karar! Doğru Tanı: ${p.targetReason} (Bu vaka yatış/karantina/adli işlem gerektiriyordu).`);
       }
@@ -586,16 +586,16 @@ function setTab(tab) {
     addChoice(panel, '☣️ Karantina / İzolasyon Odasına Al', () => {
       if (p.correctAction === 'quarantine') {
         if (!state.ppeOn) completeCase(false, 'Doğru tanı ama N95 maske takmadan temas ettin! +1 Uyarı.');
-        else completeCase(true, 'Salgın vakası tam KKE korumasıyla izolasyona alındı! +600₺');
+        else completeCase(true, 'Salgın vakası tam KKE korumasıyla izolasyona alındı!');
       } else completeCase(false, `Bulaşıcı olmayan hastayı karantinaya kapattın! Doğru Tanı: ${p.targetReason}`);
     });
     addChoice(panel, '👮 Hastane Polisi / Adli Bildirim', () => {
       const ok = p.correctAction === 'police' || p.correctAction === 'whitecode';
-      completeCase(ok, ok ? 'Adli vaka / sahte reçete polise teslim edildi! +500₺' : `Masum hastaya polis çağırdın! Doğru Tanı: ${p.targetReason}`);
+      completeCase(ok, ok ? 'Adli vaka / sahte reçete polise teslim edildi!' : `Masum hastaya polis çağırdın! Doğru Tanı: ${p.targetReason}`);
     });
     addChoice(panel, '🏠 Reçete Yaz & Taburcu Et', () => {
       const ok = p.correctAction === 'discharge';
-      completeCase(ok, ok ? `Tanı: ${p.targetReason}\nHasta güvenle taburcu edildi. +400₺` : `KRİTİK HATA! Yatması gereken hastayı eve gönderdin! Doğru Tanı: ${p.targetReason}`);
+      completeCase(ok, ok ? `Tanı: ${p.targetReason}\nHasta güvenle taburcu edildi.` : `KRİTİK HATA! Yatması gereken hastayı eve gönderdin! Doğru Tanı: ${p.targetReason}`);
     }, 'danger');
   }
 }
@@ -630,9 +630,9 @@ function openAdmissionReason(selectedService) {
       }
       if (selectedService === p.targetService && reason === p.targetReason) {
         state.tusScore += 1;
-        completeCase(true, `${selectedService} kabul etti! Tanı eksiksiz. (+1 TUS Puanı & +550₺)`);
+        completeCase(true, `${selectedService} kabul etti! Tanı eksiksiz. (+1 TUS Puanı)`);
       } else if (selectedService === p.targetService) {
-        completeCase(true, `${selectedService} hastayı aldı ama uzman ön tanıyı düzeltti. +350₺`);
+        completeCase(true, `${selectedService} hastayı aldı ama uzman ön tanıyı düzeltti.`);
       } else {
         completeCase(false, `YANLIŞ SERVİS! ${selectedService} yerine ${p.targetService} olmalıydı! (${p.targetReason})`);
       }
@@ -703,9 +703,9 @@ function startMedicalMiniGame(type, label) {
     closeDrawer();
     if (hit) {
       state.tusScore += 1;
-      completeCase(true, `MÜKEMMEL ZAMANLAMA! ${label} başarıyla uygulandı! (+1 TUS & +550₺)`);
+      completeCase(true, `MÜKEMMEL ZAMANLAMA! ${label} başarıyla uygulandı! (+1 TUS)`);
     } else {
-      completeCase(true, `Müdahale tamamlandı; hasta stabilize edildi. (+350₺)`);
+      completeCase(true, `Müdahale tamamlandı; hasta stabilize edildi.`);
     }
   };
 }
@@ -750,13 +750,15 @@ function completeCase(success, msg) {
   state.seenToday++; state.hour += 2;
   const spBonus = SPECIALTIES[state.specialty]?.bonusPay || 0;
 
+  let finalMsg = msg;
   if (success) {
     state.dailyCorrect++; state.totalSaved++;
-    const earned = 480 + spBonus;
+    const earned = 220 + Math.round(spBonus * 0.65);
     state.money += earned;
     state.rep = Math.min(100, state.rep + 4);
     state.stress = Math.max(0, state.stress - 3);
     addTx(`Vaka Primi (${state.currentPatient.name})`, earned, 'pos');
+    finalMsg += `\n💰 Vaka Primi: +${earned}₺`;
   } else {
     state.dailyWrong++;
     state.rep = Math.max(0, state.rep - 8);
@@ -767,7 +769,7 @@ function completeCase(success, msg) {
 
   if (state.warnings >= 3) { triggerGameOver(); return; }
 
-  say(success ? 'VAKA BAŞARILI ✓' : 'KLİNİK HATA ✕', msg, success ? '+KAZANÇ' : 'UYARI', success ? 't-green' : 't-red', success ? 420 : 160);
+  say(success ? 'VAKA BAŞARILI ✓' : 'KLİNİK HATA ✕', finalMsg, success ? '+KAZANÇ' : 'UYARI', success ? 't-green' : 't-red', success ? 420 : 160);
   const panel = document.getElementById('subPanel'); panel.innerHTML = '';
   addChoice(panel, 'Sıradaki Hastayı Çağır', () => nextPatient(), 'success');
 }
@@ -801,7 +803,7 @@ function openDrawer(type) {
     Object.values(SPECIALTIES).filter(s => s.id !== 'none').forEach(sp => {
       const active = state.specialty === sp.id;
       const ok = state.tusScore >= sp.reqTus && state.rep >= sp.reqRep;
-      const lbl = active ? `${sp.icon} ${sp.title} [AKTİF • 40 VAKA ✓]` : `${sp.icon} ${sp.title} (${sp.reqTus} TUS & ${sp.reqRep} İtibar | +${sp.bonusPay}₺)`;
+      const lbl = active ? `${sp.icon} ${sp.title} [AKTİF • 40 VAKA ✓]` : `${sp.icon} ${sp.title} (${sp.reqTus} TUS & ${sp.reqRep} İtibar | +${Math.round(sp.bonusPay * 0.65)}₺)`;
       addChoice(body, lbl, () => {
         if (active) return;
         if (!ok) { alert(`En az ${sp.reqTus} TUS Puanı ve ${sp.reqRep} İtibar gerekli!`); return; }
