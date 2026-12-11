@@ -1,7 +1,7 @@
 /* =========================================================================
    EXPANSION.JS — SÜRE BASKISI, EPİKRİZ KARTI, KARİYER HEDEFLERİ & FİNAL,
    ÇİFT PARA BİRİMİ (🪙 JETON), ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
-   ========================================================================= */
+   ========================================================================= */[span_2](start_span)[span_2](end_span)
 
 (function () {
   /* --- 1. EK CSS STİLLERİ --- */
@@ -1175,7 +1175,9 @@
     }
     checkAchievements();
     checkCareerGoals();
-       /* --- 14. OYUN İÇİ SÜRE BASKISI / RAHAT MOD GEÇİŞ BUTONU --- */
+  };
+
+  /* --- 14. OYUN İÇİ SÜRE BASKISI / RAHAT MOD GEÇİŞ BUTONU --- */
   function updateTimeModeBtn() {
     const btn = document.getElementById('btnTimeModeHud');
     if (!btn) return;
@@ -1235,4 +1237,4 @@
     origUpdateHudTimeMode();
     updateTimeModeBtn();
   };
-  });
+})();
