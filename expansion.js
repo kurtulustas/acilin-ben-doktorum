@@ -7,27 +7,21 @@
   /* --- ÖZEL İKON & PİKSEL GÖRSEL ÜRETECİ --- */
   const ICON_PATHS = {
     pulse:   '<path d="M2 12h4l2-5 4 10 2-5h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    steth:   '<path d="M6 4v5a5 5 0 0 0 10 0V4M11 14v3a4 4 0 0 0 8 0v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="19" cy="13" r="2" fill="currentColor"/>',
     shield:  '<path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke="currentColor" stroke-width="2" fill="none"/>',
     crown:   '<path d="M3 18h18l-2-9-4.5 4L12 6l-2.5 7L5 9l-2 9z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
     bolt:    '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
-    rx:      '<rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     clinic:  '<rect x="3" y="5" width="18" height="15" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     coin:    '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-    wrench:  '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
-    storm:   '<path d="M6 15a4 4 0 0 1 .8-7.9A5.5 5.5 0 0 1 17.5 8a3.5 3.5 0 0 1 .5 7M13 13l-2 4h3l-2 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    lock:    '<rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" fill="none"/>',
     check:   '<path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     target:  '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
   };
 
-  function customIcon(name, size = 16, color = 'currentColor') {
+  function customIcon(name, size = 15, color = 'currentColor') {
     const body = ICON_PATHS[name] || ICON_PATHS.pulse;
-    return `<span class="custom-svg-ico" style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;color:${color};flex-shrink:0;vertical-align:middle;"><svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg></span>`;
+    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;color:${color};flex-shrink:0;vertical-align:middle;"><svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg></span>`;
   }
 
   function renderBadgeArt(iconKey, unlocked) {
-    const color = unlocked ? '#fcc419' : '#64748b';
     return `<canvas class="mini-art-canvas" data-art="${iconKey}" data-active="${unlocked ? '1' : '0'}" width="36" height="36"></canvas>`;
   }
 
@@ -39,18 +33,18 @@
       const active = cv.dataset.active === '1';
       ctx2.clearRect(0, 0, 36, 36);
 
-      ctx2.fillStyle = active ? 'rgba(252, 196, 25, 0.14)' : 'rgba(15, 23, 42, 0.75)';
+      ctx2.fillStyle = active ? 'rgba(252, 196, 25, 0.12)' : 'rgba(15, 23, 42, 0.75)';
       ctx2.fillRect(2, 2, 32, 32);
-      ctx2.strokeStyle = active ? '#fcc419' : '#334155';
+      ctx2.strokeStyle = active ? '#e6b800' : '#334155';
       ctx2.lineWidth = 1.5;
       ctx2.strokeRect(2, 2, 32, 32);
 
-      ctx2.strokeStyle = active ? '#3bc9db' : '#64748b';
-      ctx2.fillStyle = active ? '#51cf66' : '#64748b';
+      ctx2.strokeStyle = active ? '#74c0fc' : '#64748b';
+      ctx2.fillStyle = active ? '#69db7c' : '#64748b';
       ctx2.lineWidth = 2;
 
       if (art === 'crown') {
-        ctx2.strokeStyle = active ? '#fcc419' : '#64748b';
+        ctx2.strokeStyle = active ? '#ffd43b' : '#64748b';
         ctx2.beginPath();
         ctx2.moveTo(8, 24); ctx2.lineTo(28, 24); ctx2.lineTo(26, 13);
         ctx2.lineTo(21, 18); ctx2.lineTo(18, 11); ctx2.lineTo(15, 18);
@@ -58,7 +52,7 @@
         ctx2.stroke();
       } else if (art === 'clinic') {
         ctx2.strokeRect(9, 10, 18, 15);
-        ctx2.fillStyle = active ? '#ff6b6b' : '#64748b';
+        ctx2.fillStyle = active ? '#ff8787' : '#64748b';
         ctx2.fillRect(16.5, 13, 3, 9);
         ctx2.fillRect(13.5, 16, 9, 3);
       } else if (art === 'coin') {
@@ -72,7 +66,7 @@
         ctx2.lineTo(18, 26); ctx2.lineTo(12, 21); ctx2.lineTo(11, 12);
         ctx2.closePath(); ctx2.stroke();
       } else if (art === 'bolt') {
-        ctx2.strokeStyle = active ? '#fcc419' : '#64748b';
+        ctx2.strokeStyle = active ? '#ffd43b' : '#64748b';
         ctx2.beginPath();
         ctx2.moveTo(20, 9); ctx2.lineTo(12, 19); ctx2.lineTo(18, 19);
         ctx2.lineTo(16, 27); ctx2.lineTo(24, 17); ctx2.lineTo(18, 17);
@@ -86,38 +80,33 @@
     });
   }
 
-  /* --- 1. EK CSS STİLLERİ (EL EMEĞİ KLİNİK/TERMİNAL DİLİ) --- */
+  /* --- 1. EK CSS STİLLERİ (SADE, DOĞAL VE GÖZ YORMAYAN ÜST KATMAN) --- */
   const style = document.createElement('style');
   style.textContent = `
     .weather-tag {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(8, 12, 20, 0.92); border: 1px solid rgba(59, 201, 219, 0.55);
-      border-radius: 4px; padding: 3px 9px; font-family: var(--font-pixel); font-size: 9.5px;
-      color: #e2e8f0; font-weight: 800; white-space: nowrap; pointer-events: none;
-      letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .field-note-banner {
-      margin: 6px 0 2px; padding: 6px 10px;
-      background: rgba(15, 23, 42, 0.85); border-left: 3px solid #3bc9db;
-      border-radius: 0 4px 4px 0; font-size: 11px; color: #cbd5e1; line-height: 1.4;
+      background: rgba(9, 13, 22, 0.86); border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 3px; padding: 2px 8px; font-family: var(--font-pixel); font-size: 9px;
+      color: #cbd5e1; font-weight: 700; white-space: nowrap; pointer-events: none;
+      letter-spacing: 0.3px; display: inline-flex; align-items: center; gap: 5px;
     }
     #careerGoalBar {
-      background: rgba(11, 17, 29, 0.96);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 4px 12px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-family: var(--font-pixel); font-size: 10px; cursor: pointer;
-      min-height: 26px;
+      background: rgba(8, 12, 20, 0.94);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 3px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-family: var(--font-pixel); font-size: 9.5px; cursor: pointer;
+      min-height: 23px; color: #94a3b8;
     }
-    #careerGoalBar:hover { background: rgba(20, 30, 48, 0.98); }
+    #careerGoalBar:hover { background: rgba(16, 24, 38, 0.96); color: #e2e8f0; }
     #achToast {
-      position: fixed; top: 54px; right: 14px; z-index: 200;
+      position: fixed; top: 52px; right: 14px; z-index: 200;
       background: #0b111d;
-      border: 1.5px solid var(--accent-gold); border-radius: 4px;
-      padding: 9px 12px; max-width: 300px; box-shadow: 0 6px 18px rgba(0,0,0,0.6);
-      display: none; flex-direction: column; gap: 3px; animation: toastPop 0.2s ease-out;
+      border: 1px solid rgba(252, 196, 25, 0.75); border-radius: 4px;
+      padding: 8px 12px; max-width: 290px; box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+      display: none; flex-direction: column; gap: 3px; animation: toastPop 0.18s ease-out;
     }
     @keyframes toastPop {
-      from { opacity: 0; transform: translateY(-6px); }
+      from { opacity: 0; transform: translateY(-5px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .rx-paper {
@@ -219,35 +208,35 @@
   const CAREER_GOALS = [
     {
       title: 'AŞAMA 1/5: İLK NÖBETİ ATLAT',
-      desc: 'Toplam 5 hastayı başarıyla kurtar.',
+      desc: 'Toplam 5 hastayı kurtar',
       reward: 300,
       art: 'pulse',
       check: () => state.totalSaved >= 5
     },
     {
       title: 'AŞAMA 2/5: UZMANLIĞA GEÇ',
-      desc: 'TUS puanını yükseltip 8 branştan birine yerleş.',
+      desc: 'TUS ile 8 branştan birine yerleş',
       reward: 600,
       art: 'shield',
       check: () => state.specialty !== 'none'
     },
     {
       title: 'AŞAMA 3/5: HAYATINI KUR',
-      desc: 'Kendi arabanı al VEYA evine 4K Monitör + PS5 Pro kur.',
+      desc: 'Araç al veya 4K Monitör + PS5 Pro kur',
       reward: 800,
       art: 'bolt',
       check: () => state.assets.car !== 'Yok (Belediye Otobüsü)' || (state.assets.hasPs5 && state.assets.hasMonitor)
     },
     {
       title: 'AŞAMA 4/5: ÖZEL KLİNİĞİNİ AÇ',
-      desc: '6.000₺ sermaye ile kendi Özel Muayenehaneni aç.',
+      desc: '6.000₺ sermaye ile özel klinik aç',
       reward: 1200,
       art: 'clinic',
       check: () => state.clinic.owned
     },
     {
       title: 'AŞAMA 5/5: EFSANE BAŞHEKİM ZİRVESİ',
-      desc: 'Kliniğini Seviye 3 (Özel Hastane) yap ve 85+ İtibara ulaş.',
+      desc: 'Kliniği Seviye 3 yap ve 85+ İtibara ulaş',
       reward: 3500,
       art: 'crown',
       check: () => state.clinic.owned && state.clinic.level >= 3 && state.rep >= 85
@@ -255,9 +244,9 @@
   ];
 
   function getCrisisNightInfo(dayNum) {
-    if (dayNum === 3) return { id: 'inspector', label: 'KRİZ GECESİ: BAKANLIK MÜFETTİŞİ (0 Hata = +600₺)', forceTrauma: false };
-    if (dayNum === 5) return { id: 'disaster',  label: 'AFET NÖBETİ: OTOYOLDA ZİNCİRLEME KAZA (+900₺)', forceTrauma: true };
-    if (dayNum === 7) return { id: 'chaos',     label: 'KAOS GECESİ: YÜKSEK BEYAZ KOD & RÜŞVET (+800₺)', forceTrauma: false };
+    if (dayNum === 3) return { id: 'inspector', label: 'KRİZ GECESİ: MÜFETTİŞ (0 Hata = +600₺)', forceTrauma: false };
+    if (dayNum === 5) return { id: 'disaster',  label: 'AFET NÖBETİ: OTOYOL KAZASI (+900₺)', forceTrauma: true };
+    if (dayNum === 7) return { id: 'chaos',     label: 'KAOS GECESİ: BEYAZ KOD & RÜŞVET (+800₺)', forceTrauma: false };
     return null;
   }
 
@@ -267,16 +256,16 @@
     const crisis = getCrisisNightInfo(state.day);
     if (state.careerGoalStep >= CAREER_GOALS.length) {
       bar.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-gold);font-weight:900;">${customIcon('crown', 13, '#fcc419')} KARİYER ZİRVESİ TAMAMLANDI (SONSUZ MOD)</span>
-        <span style="color:var(--accent-cyan);">Hedefler & Epikriz ▸</span>`;
+        <span style="display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;font-weight:700;">${customIcon('crown', 12, '#cbd5e1')} KARİYER ZİRVESİ TAMAMLANDI</span>
+        <span style="color:#94a3b8;">Hedefler & Epikriz</span>`;
       return;
     }
     const g = CAREER_GOALS[state.careerGoalStep];
     const rightTxt = crisis
-      ? `<span style="display:inline-flex;align-items:center;gap:4px;color:#ff8787;font-weight:800;">${customIcon('pulse', 12, '#ff8787')} ${crisis.label}</span>`
-      : `<span style="color:var(--accent-green);">Ödül: +${g.reward}₺ ▸</span>`;
+      ? `<span style="color:#e29595;font-weight:700;">${crisis.label}</span>`
+      : `<span style="color:#94a3b8;">+${g.reward}₺</span>`;
     bar.innerHTML = `
-      <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-cyan);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${customIcon('target', 12, '#3bc9db')} ${g.title} — <span style="color:#f1f3f5;font-weight:600;">${g.desc}</span></span>
+      <span style="display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${customIcon('target', 11, '#94a3b8')} ${g.title} <span style="color:#64748b;">— ${g.desc}</span></span>
       ${rightTxt}`;
   }
 
@@ -316,11 +305,11 @@
       const isCurrent = idx === state.careerGoalStep;
       const card = document.createElement('div');
       card.className = 'badge-card' + (done ? ' unlocked' : '');
-      if (isCurrent) card.style.borderColor = 'var(--accent-cyan)';
+      if (isCurrent) card.style.borderColor = 'rgba(148, 163, 184, 0.55)';
       card.innerHTML = `
         <div class="badge-ico">${renderBadgeArt(done ? 'crown' : g.art, done || isCurrent)}</div>
         <div style="flex:1;">
-          <div style="font-size:12px;font-weight:800;color:${done ? 'var(--accent-gold)' : (isCurrent ? 'var(--accent-cyan)' : '#94a3b8')};">${g.title} ${done ? '[TAMAM]' : ''}</div>
+          <div style="font-size:12px;font-weight:800;color:${done ? 'var(--accent-gold)' : (isCurrent ? '#e2e8f0' : '#94a3b8')};">${g.title} ${done ? '[TAMAM]' : ''}</div>
           <div style="font-size:11px;color:#ced4da;">${g.desc}</div>
         </div>
         <div style="font-family:var(--font-pixel);font-size:10.5px;color:var(--accent-green);font-weight:800;">+${g.reward}₺</div>`;
@@ -478,7 +467,7 @@
       const pill = document.createElement('span');
       pill.id = 'hudCoins';
       pill.className = 'stat-pill';
-      pill.style.color = '#ffd43b';
+      pill.style.color = '#e2e8f0';
       statsBar.insertBefore(pill, statsBar.children[2] || null);
     }
 
@@ -539,7 +528,7 @@
   function updateCoinsDisplay() {
     const pill = document.getElementById('hudCoins');
     if (pill) {
-      pill.innerHTML = `${customIcon('coin', 12, '#ffd43b')} ${(state.gameCoins || 0).toLocaleString('tr-TR')}`;
+      pill.innerHTML = `${customIcon('coin', 11, '#cbd5e1')} ${(state.gameCoins || 0).toLocaleString('tr-TR')}`;
     }
   }
 
@@ -548,14 +537,14 @@
   /* --- 7. HAVA DURUMU, GECE NÖBETİ & SAHNE CANLILIĞI --- */
   const WEATHER_META = {
     clear: { label: 'AÇIK', art: 'pulse', traumaBoost: 0 },
-    rain:  { label: 'YAĞMURLU / TRAVMA +', art: 'storm', traumaBoost: 0.45 },
-    storm: { label: 'FIRTINALI / ACİL TRAVMA ++', art: 'storm', traumaBoost: 0.65 },
+    rain:  { label: 'YAĞMURLU / TRAVMA +', art: 'bolt', traumaBoost: 0.45 },
+    storm: { label: 'FIRTINALI / ACİL TRAVMA ++', art: 'bolt', traumaBoost: 0.65 },
     fog:   { label: 'SİSLİ', art: 'pulse', traumaBoost: 0.2 }
   };
 
   function getTimePhase(hRaw) {
     const h = hRaw % 24;
-    if (h >= 20 || h < 4) return { id: 'night', label: 'GECE NÖBETİ', top: '#070b14', bot: '#121c33', tint: 'rgba(15, 23, 42, 0.14)' };
+    if (h >= 20 || h < 4) return { id: 'night', label: 'GECE NÖBETİ', top: '#070b14', bot: '#121c33', tint: 'rgba(15, 23, 42, 0.12)' };
     if (h >= 4 && h < 6)  return { id: 'dawn',  label: 'ŞAFAK', top: '#241738', bot: '#d9480f', tint: 'rgba(252, 165, 80, 0.06)' };
     if (h >= 6 && h < 8)  return { id: 'sunrise', label: 'GÜN DOĞUMU', top: '#3b5bdb', bot: '#fcc419', tint: 'rgba(252, 196, 25, 0.08)' };
     if (h >= 8 && h < 18) return { id: 'day',   label: 'GÜNDÜZ', top: '#1c7ed6', bot: '#74c0fc', tint: 'rgba(255, 255, 255, 0.03)' };
@@ -567,7 +556,7 @@
     if (!el) return;
     const w = WEATHER_META[state.weather] || WEATHER_META.clear;
     const phase = getTimePhase(state.hour);
-    el.innerHTML = `${customIcon(w.art, 12, '#3bc9db')} ${phase.label} • ${w.label}`;
+    el.innerHTML = `${customIcon(w.art, 11, '#94a3b8')} ${phase.label} • ${w.label}`;
   }
 
   function rollNewWeather() {
@@ -624,36 +613,15 @@
     pxRect(wx, wy + Math.floor(wh / 2), ww, 1, '#334155');
   }
 
-  function drawMonitorPulseOverlay() {
+  function drawCriticalBorder() {
     if (state.location !== 'er' || !state.currentPatient) return;
-    const isCritical = state.currentPatient.triage === 'red';
-    const beatSpeed = isCritical ? 6 : 3;
-    const pulseX = 362 + ((tick * beatSpeed) % 44);
-    const pulseY = 58 + Math.sin((tick * beatSpeed) * 0.45) * (isCritical ? 7 : 3);
-    ctx.save();
-    ctx.strokeStyle = isCritical ? '#ff6b6b' : '#51cf66';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(Math.max(360, pulseX - 8), 58);
-    ctx.lineTo(pulseX, pulseY);
-    ctx.stroke();
-
-    if (isCritical && Math.sin(tick * 0.25) > 0.65) {
-      ctx.strokeStyle = 'rgba(255, 107, 107, 0.28)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(2, 2, 476, 176);
+    if (state.currentPatient.triage === 'red' && Math.sin(tick * 0.22) > 0.72) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 107, 107, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, 478, 178);
+      ctx.restore();
     }
-    ctx.restore();
-  }
-
-  function pushFieldNote(line) {
-    const dlg = document.getElementById('dialogueText');
-    if (!dlg || !line) return;
-    setTimeout(() => {
-      if (!dlg.textContent.includes(line)) {
-        dlg.textContent += `\n[Not: ${line}]`;
-      }
-    }, 180);
   }
 
   const origDrawHospital = window.drawDetailedHospitalRoom;
@@ -667,7 +635,7 @@
     if (state.weather === 'storm' && (tick % 190) < 3) {
       pxRect(0, 0, 480, 180, 'rgba(255, 255, 255, 0.12)');
     }
-    drawMonitorPulseOverlay();
+    drawCriticalBorder();
   };
 
   const origRenderLoc = window.renderLocationScene;
@@ -737,13 +705,6 @@
           setTab('talk');
         }
       }
-    } else if (Math.random() < 0.35) {
-      const subtleHints = [
-        'Hasta yakını sedyenin yanında tedirgin bekliyor, cümleleri bölük pörçük.',
-        'Monitör ritmi sakin ama anamnezde çelişkili bir ayrıntı göze çarpıyor.',
-        'Koridordan ayak sesleri geliyor, nöbet yoğunluğu yükseliyor.'
-      ];
-      pushFieldNote(subtleHints[Math.floor(Math.random() * subtleHints.length)]);
     }
 
     if (crisis && crisis.id === 'chaos' && Math.random() < 0.45) {
@@ -1124,11 +1085,11 @@
     const el = document.getElementById('achToast');
     if (!el) return;
     el.innerHTML = `
-      <div style="font-family:var(--font-pixel);font-size:9.5px;color:var(--accent-gold);font-weight:900;">YENİ ROZET AÇILDI</div>
+      <div style="font-family:var(--font-pixel);font-size:9px;color:var(--accent-gold);font-weight:900;">YENİ ROZET AÇILDI</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
         ${renderBadgeArt(ach.art || 'crown', true)}
         <div>
-          <div style="font-size:12.5px;font-weight:800;color:#fff;">${ach.title}</div>
+          <div style="font-size:12px;font-weight:800;color:#fff;">${ach.title}</div>
           <div style="font-size:11px;color:var(--accent-green);">+${ach.reward}₺ bakiyeye işlendi</div>
         </div>
       </div>`;
@@ -1213,12 +1174,6 @@
       state.stats.fastSaves++;
       addTx('Hızlı Müdahale Bonusu (Süre Baskısı)', 80, 'pos');
       finalMsg += '\nHIZ BONUSU: +80₺ (Sürenin yarısı dolmadan kurtardın.)';
-    } else if (success && Math.random() < 0.35) {
-      const afterNotes = [
-        'Monitör ritmi toparladı; hemşire dosyayı arşive kaldırdı.',
-        'Kısa bir nefes arası; koridordan yeni sedye sesi duyuluyor.'
-      ];
-      finalMsg += `\n(${afterNotes[Math.floor(Math.random() * afterNotes.length)]})`;
     }
     origCompleteCase(success, finalMsg);
     checkAchievements();
@@ -1327,15 +1282,15 @@
     const btn = document.getElementById('btnTimeModeHud');
     if (!btn) return;
     if (state.timePressure) {
-      btn.innerHTML = `${customIcon('pulse', 12, '#ffa8a8')} Süreli`;
+      btn.innerHTML = `${customIcon('pulse', 11, '#e29595')} Süreli`;
       btn.title = 'Süre Baskılı Mod Aktif — Rahat Moda geçmek için tıkla';
-      btn.style.borderColor = 'rgba(255, 107, 107, 0.65)';
-      btn.style.color = '#ffa8a8';
+      btn.style.borderColor = 'rgba(226, 149, 149, 0.45)';
+      btn.style.color = '#e2e8f0';
     } else {
-      btn.innerHTML = `${customIcon('check', 12, '#b2f2bb')} Rahat`;
+      btn.innerHTML = `${customIcon('check', 11, '#94a3b8')} Rahat`;
       btn.title = 'Rahat Mod (Süresiz) Aktif — Süre Baskısına geçmek için tıkla';
-      btn.style.borderColor = 'rgba(81, 207, 102, 0.65)';
-      btn.style.color = '#b2f2bb';
+      btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+      btn.style.color = '#cbd5e1';
     }
   }
 
@@ -1354,12 +1309,12 @@
     const el = document.getElementById('achToast');
     if (el) {
       el.innerHTML = `
-        <div style="font-family:var(--font-pixel);font-size:9.5px;color:var(--accent-cyan);font-weight:900;">OYUN MODU DEĞİŞTİRİLDİ</div>
-        <div style="font-size:12.5px;font-weight:800;color:#fff;">${state.timePressure ? 'Süre Baskılı Mod (Acil Kaos)' : 'Rahat Mod (Süresiz)'}</div>
-        <div style="font-size:11px;color:#ced4da;">${state.timePressure ? 'Geri sayım aktif. Hızlı kurtarmada +80₺ bonus kazanırsın.' : 'Geri sayım kapatıldı, vakaları acele etmeden inceleyebilirsin.'}</div>`;
+        <div style="font-family:var(--font-pixel);font-size:9px;color:#cbd5e1;font-weight:800;">MOD DEĞİŞTİRİLDİ</div>
+        <div style="font-size:12px;font-weight:800;color:#fff;">${state.timePressure ? 'Süre Baskılı Mod' : 'Rahat Mod (Süresiz)'}</div>
+        <div style="font-size:11px;color:#94a3b8;">${state.timePressure ? 'Geri sayım aktif. Hızlı kurtarmada +80₺ bonus kazanırsın.' : 'Geri sayım kapalı, vakaları acele etmeden inceleyebilirsin.'}</div>`;
       el.style.display = 'flex';
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
   }
 
