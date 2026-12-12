@@ -1,40 +1,128 @@
 /* =========================================================================
    EXPANSION.JS — SÜRE BASKISI, EPİKRİZ KARTI, KARİYER HEDEFLERİ & FİNAL,
-   ÇİFT PARA BİRİMİ (🪙 JETON), ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
+   ÇİFT PARA BİRİMİ (JETON), ÖZEL KLİNİK, E-REÇETE, HAVA & ROZETLER
    ========================================================================= */
 
 (function () {
-  /* --- 1. EK CSS STİLLERİ --- */
+  /* --- ÖZEL İKON & PİKSEL GÖRSEL ÜRETECİ --- */
+  const ICON_PATHS = {
+    pulse:   '<path d="M2 12h4l2-5 4 10 2-5h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    steth:   '<path d="M6 4v5a5 5 0 0 0 10 0V4M11 14v3a4 4 0 0 0 8 0v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="19" cy="13" r="2" fill="currentColor"/>',
+    shield:  '<path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke="currentColor" stroke-width="2" fill="none"/>',
+    crown:   '<path d="M3 18h18l-2-9-4.5 4L12 6l-2.5 7L5 9l-2 9z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+    bolt:    '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+    rx:      '<rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    clinic:  '<rect x="3" y="5" width="18" height="15" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    coin:    '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    wrench:  '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+    storm:   '<path d="M6 15a4 4 0 0 1 .8-7.9A5.5 5.5 0 0 1 17.5 8a3.5 3.5 0 0 1 .5 7M13 13l-2 4h3l-2 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    lock:    '<rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" fill="none"/>',
+    check:   '<path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    target:  '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
+  };
+
+  function customIcon(name, size = 16, color = 'currentColor') {
+    const body = ICON_PATHS[name] || ICON_PATHS.pulse;
+    return `<span class="custom-svg-ico" style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;color:${color};flex-shrink:0;vertical-align:middle;"><svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg></span>`;
+  }
+
+  function renderBadgeArt(iconKey, unlocked) {
+    const color = unlocked ? '#fcc419' : '#64748b';
+    return `<canvas class="mini-art-canvas" data-art="${iconKey}" data-active="${unlocked ? '1' : '0'}" width="36" height="36"></canvas>`;
+  }
+
+  function paintMiniCanvases(root = document) {
+    root.querySelectorAll('canvas.mini-art-canvas').forEach(cv => {
+      const ctx2 = cv.getContext('2d');
+      if (!ctx2) return;
+      const art = cv.dataset.art || 'pulse';
+      const active = cv.dataset.active === '1';
+      ctx2.clearRect(0, 0, 36, 36);
+
+      ctx2.fillStyle = active ? 'rgba(252, 196, 25, 0.14)' : 'rgba(15, 23, 42, 0.75)';
+      ctx2.fillRect(2, 2, 32, 32);
+      ctx2.strokeStyle = active ? '#fcc419' : '#334155';
+      ctx2.lineWidth = 1.5;
+      ctx2.strokeRect(2, 2, 32, 32);
+
+      ctx2.strokeStyle = active ? '#3bc9db' : '#64748b';
+      ctx2.fillStyle = active ? '#51cf66' : '#64748b';
+      ctx2.lineWidth = 2;
+
+      if (art === 'crown') {
+        ctx2.strokeStyle = active ? '#fcc419' : '#64748b';
+        ctx2.beginPath();
+        ctx2.moveTo(8, 24); ctx2.lineTo(28, 24); ctx2.lineTo(26, 13);
+        ctx2.lineTo(21, 18); ctx2.lineTo(18, 11); ctx2.lineTo(15, 18);
+        ctx2.lineTo(10, 13); ctx2.closePath();
+        ctx2.stroke();
+      } else if (art === 'clinic') {
+        ctx2.strokeRect(9, 10, 18, 15);
+        ctx2.fillStyle = active ? '#ff6b6b' : '#64748b';
+        ctx2.fillRect(16.5, 13, 3, 9);
+        ctx2.fillRect(13.5, 16, 9, 3);
+      } else if (art === 'coin') {
+        ctx2.strokeStyle = active ? '#ffd43b' : '#64748b';
+        ctx2.beginPath(); ctx2.arc(18, 18, 8, 0, Math.PI * 2); ctx2.stroke();
+        ctx2.fillStyle = active ? '#ffd43b' : '#64748b';
+        ctx2.fillRect(16.8, 12, 2.4, 12);
+      } else if (art === 'shield') {
+        ctx2.beginPath();
+        ctx2.moveTo(18, 9); ctx2.lineTo(25, 12); ctx2.lineTo(24, 21);
+        ctx2.lineTo(18, 26); ctx2.lineTo(12, 21); ctx2.lineTo(11, 12);
+        ctx2.closePath(); ctx2.stroke();
+      } else if (art === 'bolt') {
+        ctx2.strokeStyle = active ? '#fcc419' : '#64748b';
+        ctx2.beginPath();
+        ctx2.moveTo(20, 9); ctx2.lineTo(12, 19); ctx2.lineTo(18, 19);
+        ctx2.lineTo(16, 27); ctx2.lineTo(24, 17); ctx2.lineTo(18, 17);
+        ctx2.closePath(); ctx2.stroke();
+      } else {
+        ctx2.beginPath();
+        ctx2.moveTo(7, 19); ctx2.lineTo(13, 19); ctx2.lineTo(16, 12);
+        ctx2.lineTo(20, 25); ctx2.lineTo(23, 19); ctx2.lineTo(29, 19);
+        ctx2.stroke();
+      }
+    });
+  }
+
+  /* --- 1. EK CSS STİLLERİ (EL EMEĞİ KLİNİK/TERMİNAL DİLİ) --- */
   const style = document.createElement('style');
   style.textContent = `
     .weather-tag {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.9); border: 1.5px solid #3bc9db; border-radius: 999px;
-      padding: 3px 10px; font-family: var(--font-pixel); font-size: 10px;
-      color: #e0fbfc; font-weight: 800; white-space: nowrap; pointer-events: none;
+      background: rgba(8, 12, 20, 0.92); border: 1px solid rgba(59, 201, 219, 0.55);
+      border-radius: 4px; padding: 3px 9px; font-family: var(--font-pixel); font-size: 9.5px;
+      color: #e2e8f0; font-weight: 800; white-space: nowrap; pointer-events: none;
+      letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .field-note-banner {
+      margin: 6px 0 2px; padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.85); border-left: 3px solid #3bc9db;
+      border-radius: 0 4px 4px 0; font-size: 11px; color: #cbd5e1; line-height: 1.4;
     }
     #careerGoalBar {
-      background: linear-gradient(90deg, rgba(16, 26, 46, 0.92), rgba(24, 34, 56, 0.92));
-      border-bottom: 1px solid rgba(59, 201, 219, 0.28);
+      background: rgba(11, 17, 29, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
       padding: 4px 12px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-family: var(--font-pixel); font-size: 10.5px; cursor: pointer;
-      min-height: 28px;
+      gap: 8px; font-family: var(--font-pixel); font-size: 10px; cursor: pointer;
+      min-height: 26px;
     }
-    #careerGoalBar:hover { background: rgba(28, 42, 70, 0.95); }
+    #careerGoalBar:hover { background: rgba(20, 30, 48, 0.98); }
     #achToast {
-      position: fixed; top: 56px; right: 14px; z-index: 200;
-      background: linear-gradient(135deg, #1b263b 0%, #0f172a 100%);
-      border: 2px solid var(--accent-gold); border-radius: 10px;
-      padding: 10px 14px; max-width: 310px; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-      display: none; flex-direction: column; gap: 3px; animation: toastPop 0.25s ease-out;
+      position: fixed; top: 54px; right: 14px; z-index: 200;
+      background: #0b111d;
+      border: 1.5px solid var(--accent-gold); border-radius: 4px;
+      padding: 9px 12px; max-width: 300px; box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      display: none; flex-direction: column; gap: 3px; animation: toastPop 0.2s ease-out;
     }
     @keyframes toastPop {
-      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .rx-paper {
       background: #f8f9fa; color: #111827; border: 2px solid #1c7ed6;
-      border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
       position: relative; overflow: hidden;
     }
     .rx-header {
@@ -44,26 +132,26 @@
     }
     .rx-stamp {
       position: absolute; right: 14px; bottom: 12px;
-      border: 2.5px solid #c92a2a; color: #c92a2a; border-radius: 6px;
+      border: 2.5px solid #c92a2a; color: #c92a2a; border-radius: 4px;
       padding: 4px 8px; font-family: var(--font-pixel); font-size: 10px; font-weight: 900;
-      transform: rotate(-10deg); opacity: 0.92; pointer-events: none;
+      transform: rotate(-8deg); opacity: 0.92; pointer-events: none;
     }
     .badge-card {
-      background: var(--bg-card); border: 1.5px solid var(--border-subtle);
-      border-radius: 8px; padding: 9px 10px; display: flex; align-items: center; gap: 10px;
+      background: rgba(13, 19, 33, 0.92); border: 1px solid var(--border-subtle);
+      border-radius: 4px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;
     }
     .badge-card.unlocked {
-      border-color: var(--accent-gold); background: rgba(252, 196, 25, 0.08);
+      border-color: rgba(252, 196, 25, 0.7); background: rgba(252, 196, 25, 0.06);
     }
-    .badge-ico { font-size: 22px; width: 32px; text-align: center; flex-shrink: 0; }
+    .badge-ico { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .clinic-banner {
-      background: linear-gradient(135deg, #102a43 0%, #1d3557 100%);
-      border: 1.5px solid var(--accent-cyan); border-radius: 10px; padding: 12px;
+      background: rgba(13, 21, 38, 0.95);
+      border: 1px solid rgba(59, 201, 219, 0.45); border-radius: 4px; padding: 11px;
       display: flex; flex-direction: column; gap: 5px;
     }
     #epicrisisCanvas {
-      width: 100%; border-radius: 10px; border: 1.5px solid var(--accent-cyan);
-      background: #090d16; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      width: 100%; border-radius: 4px; border: 1.5px solid var(--accent-cyan);
+      background: #090d16; box-shadow: 0 6px 18px rgba(0,0,0,0.5);
     }
   `;
   document.head.appendChild(style);
@@ -133,38 +221,43 @@
       title: 'AŞAMA 1/5: İLK NÖBETİ ATLAT',
       desc: 'Toplam 5 hastayı başarıyla kurtar.',
       reward: 300,
+      art: 'pulse',
       check: () => state.totalSaved >= 5
     },
     {
       title: 'AŞAMA 2/5: UZMANLIĞA GEÇ',
       desc: 'TUS puanını yükseltip 8 branştan birine yerleş.',
       reward: 600,
+      art: 'shield',
       check: () => state.specialty !== 'none'
     },
     {
       title: 'AŞAMA 3/5: HAYATINI KUR',
       desc: 'Kendi arabanı al VEYA evine 4K Monitör + PS5 Pro kur.',
       reward: 800,
+      art: 'bolt',
       check: () => state.assets.car !== 'Yok (Belediye Otobüsü)' || (state.assets.hasPs5 && state.assets.hasMonitor)
     },
     {
       title: 'AŞAMA 4/5: ÖZEL KLİNİĞİNİ AÇ',
       desc: '6.000₺ sermaye ile kendi Özel Muayenehaneni aç.',
       reward: 1200,
+      art: 'clinic',
       check: () => state.clinic.owned
     },
     {
       title: 'AŞAMA 5/5: EFSANE BAŞHEKİM ZİRVESİ',
       desc: 'Kliniğini Seviye 3 (Özel Hastane) yap ve 85+ İtibara ulaş.',
       reward: 3500,
+      art: 'crown',
       check: () => state.clinic.owned && state.clinic.level >= 3 && state.rep >= 85
     }
   ];
 
   function getCrisisNightInfo(dayNum) {
-    if (dayNum === 3) return { id: 'inspector', label: '🕵️ KRİZ GECESİ: BAKANLIK MÜFETTİŞİ (0 Hata = +600₺)', forceTrauma: false };
-    if (dayNum === 5) return { id: 'disaster',  label: '🚑 AFET NÖBETİ: OTOYOLDA ZİNCİRLEME KAZA (+900₺)', forceTrauma: true };
-    if (dayNum === 7) return { id: 'chaos',     label: '🚨 KAOS GECESİ: YÜKSEK BEYAZ KOD & RÜŞVET (+800₺)', forceTrauma: false };
+    if (dayNum === 3) return { id: 'inspector', label: 'KRİZ GECESİ: BAKANLIK MÜFETTİŞİ (0 Hata = +600₺)', forceTrauma: false };
+    if (dayNum === 5) return { id: 'disaster',  label: 'AFET NÖBETİ: OTOYOLDA ZİNCİRLEME KAZA (+900₺)', forceTrauma: true };
+    if (dayNum === 7) return { id: 'chaos',     label: 'KAOS GECESİ: YÜKSEK BEYAZ KOD & RÜŞVET (+800₺)', forceTrauma: false };
     return null;
   }
 
@@ -174,16 +267,16 @@
     const crisis = getCrisisNightInfo(state.day);
     if (state.careerGoalStep >= CAREER_GOALS.length) {
       bar.innerHTML = `
-        <span style="color:var(--accent-gold);font-weight:900;">👑 KARİYER ZİRVESİ TAMAMLANDI (SONSUZ MOD)</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-gold);font-weight:900;">${customIcon('crown', 13, '#fcc419')} KARİYER ZİRVESİ TAMAMLANDI (SONSUZ MOD)</span>
         <span style="color:var(--accent-cyan);">Hedefler & Epikriz ▸</span>`;
       return;
     }
     const g = CAREER_GOALS[state.careerGoalStep];
     const rightTxt = crisis
-      ? `<span style="color:#ff8787;font-weight:800;">${crisis.label}</span>`
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;color:#ff8787;font-weight:800;">${customIcon('pulse', 12, '#ff8787')} ${crisis.label}</span>`
       : `<span style="color:var(--accent-green);">Ödül: +${g.reward}₺ ▸</span>`;
     bar.innerHTML = `
-      <span style="color:var(--accent-cyan);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 ${g.title} — <span style="color:#f1f3f5;font-weight:600;">${g.desc}</span></span>
+      <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-cyan);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${customIcon('target', 12, '#3bc9db')} ${g.title} — <span style="color:#f1f3f5;font-weight:600;">${g.desc}</span></span>
       ${rightTxt}`;
   }
 
@@ -195,7 +288,7 @@
       state.careerGoalStep++;
       state.money += doneGoal.reward;
       addTx(`Kariyer Hedefi Tamamlandı: ${doneGoal.title}`, doneGoal.reward, 'pos');
-      showAchToast({ icon: '🎯', title: doneGoal.title, reward: doneGoal.reward });
+      showAchToast({ art: doneGoal.art, title: doneGoal.title, reward: doneGoal.reward });
       progressed = true;
 
       if (state.careerGoalStep >= CAREER_GOALS.length && !state.finalReached) {
@@ -209,12 +302,12 @@
   }
 
   function renderCareerGoalsDrawer() {
-    const body = openSidePanel('🎯 KARİYER YOL HARİTASI & FİNAL');
+    const body = openSidePanel('KARİYER YOL HARİTASI & FİNAL');
     body.innerHTML = `
       <div class="clinic-banner">
-        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">PRATİSYENLİKTEN ÖZEL HASTANE PATRONLUĞUNA</div>
+        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12px;font-weight:900;">PRATİSYENLİKTEN ÖZEL HASTANE PATRONLUĞUNA</div>
         <div style="font-size:11.5px;color:#dee2e6;line-height:1.45;">
-          5 aşamayı tamamlayarak <strong>Efsane Başhekim Finaline</strong> ulaş! Ayrıca <strong>Gün 3, Gün 5 ve Gün 7</strong> özel Kriz Geceleri ekstra prim kazandırır.
+          5 aşamayı tamamlayarak <strong>Efsane Başhekim Finaline</strong> ulaş. Ayrıca <strong>Gün 3, Gün 5 ve Gün 7</strong> özel Kriz Geceleri ekstra prim kazandırır.
         </div>
       </div>`;
 
@@ -225,16 +318,17 @@
       card.className = 'badge-card' + (done ? ' unlocked' : '');
       if (isCurrent) card.style.borderColor = 'var(--accent-cyan)';
       card.innerHTML = `
-        <div class="badge-ico">${done ? '✅' : (isCurrent ? '🎯' : '🔒')}</div>
+        <div class="badge-ico">${renderBadgeArt(done ? 'crown' : g.art, done || isCurrent)}</div>
         <div style="flex:1;">
-          <div style="font-size:12px;font-weight:800;color:${done ? 'var(--accent-gold)' : (isCurrent ? 'var(--accent-cyan)' : '#94a3b8')};">${g.title}</div>
+          <div style="font-size:12px;font-weight:800;color:${done ? 'var(--accent-gold)' : (isCurrent ? 'var(--accent-cyan)' : '#94a3b8')};">${g.title} ${done ? '[TAMAM]' : ''}</div>
           <div style="font-size:11px;color:#ced4da;">${g.desc}</div>
         </div>
         <div style="font-family:var(--font-pixel);font-size:10.5px;color:var(--accent-green);font-weight:800;">+${g.reward}₺</div>`;
       body.appendChild(card);
     });
+    paintMiniCanvases(body);
 
-    addChoice(body, '🪪 Epikriz Kartını Görüntüle / Paylaş', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
+    addChoice(body, 'Epikriz Kartını Görüntüle / Paylaş', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
   }
 
   /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU --- */
@@ -295,7 +389,7 @@
       else fill.style.background = 'linear-gradient(90deg, #c92a2a, #ff6b6b)';
 
       const pauseTxt = caseTimerPaused ? ' (DURAKLATILDI)' : '';
-      label.textContent = `⏱️ SÜRE BASKISI: ${Math.max(0, caseTimeLeft).toFixed(1)} sn${pauseTxt}`;
+      label.textContent = `SÜRE: ${Math.max(0, caseTimeLeft).toFixed(1)} sn${pauseTxt}`;
     }
 
     renderTimerBar();
@@ -313,7 +407,7 @@
       const ceilSec = Math.ceil(caseTimeLeft);
       if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastBeepSec) {
         lastBeepSec = ceilSec;
-        playBlip(680 + (5 - ceilSec) * 60, 'square', 0.045, 0.035);
+        playBlip(740 + (5 - ceilSec) * 65, 'square', 0.04, 0.03);
       }
       renderTimerBar();
 
@@ -323,13 +417,13 @@
         closeDrawer();
         state.stats.timeouts++;
         playSfx('alarm');
-        completeCase(false, `SÜRE DOLDU! Kritik müdahale geciktiği için ${timedOutPatient.name} stabilize edilemedi! (Doğru Tanı: ${timedOutPatient.targetReason})`);
+        completeCase(false, `SÜRE DOLDU! Kritik müdahale geciktiği için ${timedOutPatient.name} stabilize edilemedi. (Tanı: ${timedOutPatient.targetReason})`);
       }
     }, 100);
   }
   window.startCaseTimer = startCaseTimer;
 
-  /* --- 5. ÇİFT PARA BİRİMİ (🪙 OYUN JETONU) --- */
+  /* --- 5. ÇİFT PARA BİRİMİ (OYUN JETONU) --- */
   window.addGameCoins = function (baseAmount) {
     ensureExpansionState(state);
     const mult = state.gameGear.proHeadset ? 1.25 : 1;
@@ -342,34 +436,34 @@
 
   function renderArcadeShopDrawer() {
     ensureExpansionState(state);
-    const body = openSidePanel('🪙 OYUN JETONU MAĞAZASI');
+    const body = openSidePanel('OYUN JETONU MAĞAZASI');
     body.innerHTML = `
-      <div class="clinic-banner" style="border-color:var(--accent-gold);">
-        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">BAKİYE: 🪙 ${state.gameCoins.toLocaleString('tr-TR')} JETON</div>
+      <div class="clinic-banner" style="border-color:rgba(252,196,25,0.6);">
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">${customIcon('coin', 15, '#ffd43b')} BAKİYE: ${(state.gameCoins || 0).toLocaleString('tr-TR')} JETON</div>
         <div style="font-size:11.5px;color:#dee2e6;line-height:1.45;">
-          EA FC 27, GTA 6, NFS ve Tekken 8'den kazandığın jetonlar <strong>sadece oyun ve eğlence</strong> harcamalarında geçer (TL'ye çevrilemez).<br>
-          • Kafe Biletin: <strong>${state.freeCafeTickets} Adet</strong> | Kafe VIP: <strong>${state.gameGear.cafeVip ? 'AKTİF ✓' : 'YOK'}</strong>
+          Oyun salonu ve konsol seanslarından gelen jetonlar yalnızca eğlence ve dinlenme ekipmanlarında kullanılır.<br>
+          • Kafe Biletin: <strong>${state.freeCafeTickets} Adet</strong> | Kafe VIP: <strong>${state.gameGear.cafeVip ? 'AKTİF' : 'YOK'}</strong>
         </div>
       </div>`;
 
-    addChoice(body, '🎟️ 1 Adet Ücretsiz İnternet Kafe Masa Bileti (150 🪙)', () => {
-      if (state.gameCoins < 150) { alert('Yetersiz Oyun Jetonu!'); return; }
+    addChoice(body, '1 Adet Ücretsiz İnternet Kafe Masa Bileti (150 Jeton)', () => {
+      if (state.gameCoins < 150) { alert('Yetersiz Oyun Jetonu.'); return; }
       state.gameCoins -= 150;
       state.freeCafeTickets++;
       playSfx('coin'); updateHud(); saveCareer(); renderArcadeShopDrawer();
     }, 'success');
 
     const gearItems = [
-      { key: 'proChair',   name: '🪑 Pro Oyuncu Koltuğu (Nöbet sonu -10 ekstra stres)', cost: 450 },
-      { key: 'proHeadset', name: '🎧 E-Spor Kulaklık & DualSense Pro (+%25 Jeton Kazancı)', cost: 750 },
-      { key: 'cafeVip',    name: '👑 İnternet Kafe Sınırsız VIP Kartı (Ücretsiz Masa)', cost: 1200 }
+      { key: 'proChair',   name: 'Pro Oyuncu Koltuğu (Nöbet sonu -10 stres)', cost: 450 },
+      { key: 'proHeadset', name: 'E-Spor Kulaklık & Kontrolcü (+%25 Jeton)', cost: 750 },
+      { key: 'cafeVip',    name: 'İnternet Kafe VIP Kartı (Ücretsiz Masa)', cost: 1200 }
     ];
 
     gearItems.forEach(item => {
       const owned = state.gameGear[item.key];
-      addChoice(body, owned ? `✓ ${item.name} [ALINDI]` : `${item.name} (${item.cost} 🪙)`, () => {
+      addChoice(body, owned ? `[ALINDI] ${item.name}` : `${item.name} (${item.cost} Jeton)`, () => {
         if (owned) return;
-        if (state.gameCoins < item.cost) { alert(`Bu ürün için ${item.cost} 🪙 gerekiyor!`); return; }
+        if (state.gameCoins < item.cost) { alert(`Bu ekipman için ${item.cost} jeton gerekiyor.`); return; }
         state.gameCoins -= item.cost;
         state.gameGear[item.key] = true;
         playSfx('coin'); updateHud(); saveCareer(); renderArcadeShopDrawer();
@@ -393,22 +487,22 @@
       const btnClinic = document.createElement('button');
       btnClinic.id = 'btnClinicHud';
       btnClinic.className = 'icon-btn';
-      btnClinic.title = 'Kendi Özel Kliniğin';
-      btnClinic.textContent = '🏥 Kliniğim';
+      btnClinic.title = 'Özel Kliniğin';
+      btnClinic.textContent = 'Kliniğim';
       btnClinic.onclick = () => openDrawer('clinic');
 
       const btnCoins = document.createElement('button');
       btnCoins.id = 'btnArcadeShopHud';
       btnCoins.className = 'icon-btn';
       btnCoins.title = 'Oyun Jetonu Mağazası';
-      btnCoins.textContent = '🪙 Jeton';
+      btnCoins.textContent = 'Jeton';
       btnCoins.onclick = () => openDrawer('arcadeShop');
 
       const btnAch = document.createElement('button');
       btnAch.id = 'btnAchHud';
       btnAch.className = 'icon-btn';
-      btnAch.title = 'Başarımlar, İstatistikler & Epikriz Kartı';
-      btnAch.textContent = '🏆 Rozetler';
+      btnAch.title = 'Rozetler, İstatistik ve Epikriz';
+      btnAch.textContent = 'Rozetler';
       btnAch.onclick = () => openDrawer('achievements');
 
       hudBtns.insertBefore(btnAch, hudBtns.children[2] || null);
@@ -444,25 +538,27 @@
 
   function updateCoinsDisplay() {
     const pill = document.getElementById('hudCoins');
-    if (pill) pill.textContent = `🪙${(state.gameCoins || 0).toLocaleString('tr-TR')}`;
+    if (pill) {
+      pill.innerHTML = `${customIcon('coin', 12, '#ffd43b')} ${(state.gameCoins || 0).toLocaleString('tr-TR')}`;
+    }
   }
 
   window.addEventListener('DOMContentLoaded', injectExpansionUI);
 
-  /* --- 7. HAVA DURUMU & GECE-GÜNDÜZ DÖNGÜSÜ --- */
+  /* --- 7. HAVA DURUMU, GECE NÖBETİ & SAHNE CANLILIĞI --- */
   const WEATHER_META = {
-    clear: { label: 'AÇIK', iconNight: '🌙', iconDay: '☀️', traumaBoost: 0 },
-    rain:  { label: 'YAĞMURLU (TRAVMA +)', iconNight: '🌧️', iconDay: '🌧️', traumaBoost: 0.45 },
-    storm: { label: 'FIRTINALI (ACİL TRAVMA ++)', iconNight: '⛈️', iconDay: '⛈️', traumaBoost: 0.65 },
-    fog:   { label: 'SİSLİ', iconNight: '🌫️', iconDay: '🌫️', traumaBoost: 0.2 }
+    clear: { label: 'AÇIK', art: 'pulse', traumaBoost: 0 },
+    rain:  { label: 'YAĞMURLU / TRAVMA +', art: 'storm', traumaBoost: 0.45 },
+    storm: { label: 'FIRTINALI / ACİL TRAVMA ++', art: 'storm', traumaBoost: 0.65 },
+    fog:   { label: 'SİSLİ', art: 'pulse', traumaBoost: 0.2 }
   };
 
   function getTimePhase(hRaw) {
     const h = hRaw % 24;
-    if (h >= 20 || h < 4) return { id: 'night', label: 'GECE', top: '#070b14', bot: '#121c33', tint: null };
+    if (h >= 20 || h < 4) return { id: 'night', label: 'GECE NÖBETİ', top: '#070b14', bot: '#121c33', tint: 'rgba(15, 23, 42, 0.14)' };
     if (h >= 4 && h < 6)  return { id: 'dawn',  label: 'ŞAFAK', top: '#241738', bot: '#d9480f', tint: 'rgba(252, 165, 80, 0.06)' };
     if (h >= 6 && h < 8)  return { id: 'sunrise', label: 'GÜN DOĞUMU', top: '#3b5bdb', bot: '#fcc419', tint: 'rgba(252, 196, 25, 0.08)' };
-    if (h >= 8 && h < 18) return { id: 'day',   label: 'GÜNDÜZ', top: '#1c7ed6', bot: '#74c0fc', tint: 'rgba(255, 255, 255, 0.04)' };
+    if (h >= 8 && h < 18) return { id: 'day',   label: 'GÜNDÜZ', top: '#1c7ed6', bot: '#74c0fc', tint: 'rgba(255, 255, 255, 0.03)' };
     return { id: 'sunset', label: 'GÜN BATIMI', top: '#3b1d52', bot: '#e8590c', tint: 'rgba(232, 89, 12, 0.07)' };
   }
 
@@ -471,8 +567,7 @@
     if (!el) return;
     const w = WEATHER_META[state.weather] || WEATHER_META.clear;
     const phase = getTimePhase(state.hour);
-    const ico = (phase.id === 'night' || phase.id === 'dawn') ? w.iconNight : w.iconDay;
-    el.textContent = `${ico} ${phase.label} • ${w.label}`;
+    el.innerHTML = `${customIcon(w.art, 12, '#3bc9db')} ${phase.label} • ${w.label}`;
   }
 
   function rollNewWeather() {
@@ -529,6 +624,38 @@
     pxRect(wx, wy + Math.floor(wh / 2), ww, 1, '#334155');
   }
 
+  function drawMonitorPulseOverlay() {
+    if (state.location !== 'er' || !state.currentPatient) return;
+    const isCritical = state.currentPatient.triage === 'red';
+    const beatSpeed = isCritical ? 6 : 3;
+    const pulseX = 362 + ((tick * beatSpeed) % 44);
+    const pulseY = 58 + Math.sin((tick * beatSpeed) * 0.45) * (isCritical ? 7 : 3);
+    ctx.save();
+    ctx.strokeStyle = isCritical ? '#ff6b6b' : '#51cf66';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(Math.max(360, pulseX - 8), 58);
+    ctx.lineTo(pulseX, pulseY);
+    ctx.stroke();
+
+    if (isCritical && Math.sin(tick * 0.25) > 0.65) {
+      ctx.strokeStyle = 'rgba(255, 107, 107, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, 476, 176);
+    }
+    ctx.restore();
+  }
+
+  function pushFieldNote(line) {
+    const dlg = document.getElementById('dialogueText');
+    if (!dlg || !line) return;
+    setTimeout(() => {
+      if (!dlg.textContent.includes(line)) {
+        dlg.textContent += `\n[Not: ${line}]`;
+      }
+    }, 180);
+  }
+
   const origDrawHospital = window.drawDetailedHospitalRoom;
   window.drawDetailedHospitalRoom = function (spec) {
     origDrawHospital(spec);
@@ -540,6 +667,7 @@
     if (state.weather === 'storm' && (tick % 190) < 3) {
       pxRect(0, 0, 480, 180, 'rgba(255, 255, 255, 0.12)');
     }
+    drawMonitorPulseOverlay();
   };
 
   const origRenderLoc = window.renderLocationScene;
@@ -570,7 +698,7 @@
     updateCareerGoalBar();
   };
 
-  /* --- 8. YAĞMURLU GECE TRAVMA & KRİZ GECESİ (BAYRAK SIZINTISI DÜZELTİLMİŞ) --- */
+  /* --- 8. YAĞMURLU GECE TRAVMA & KRİZ GECESİ --- */
   const origNextPatient = window.nextPatient;
   window.nextPatient = function () {
     stopCaseTimer();
@@ -601,14 +729,21 @@
 
           const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
           const [bt, bc] = badgeMap[picked.triage];
-          const tag = crisis && crisis.forceTrauma ? '[🚑 AFET KAZASI]' : '[🌧️ HAVA TRAVMASI]';
+          const tag = crisis && crisis.forceTrauma ? '[AFET KAZASI]' : '[HAVA TRAVMASI]';
           const note = crisis && crisis.forceTrauma
-            ? '(🚑 Otoyoldaki zincirleme kazadan Kırmızı Alan hastası sevk edildi!)'
-            : '(⛈️ Yağışlı hava nedeniyle acile travma başvurusu arttı!)';
-          say(`${picked.name} ${tag}`, `"${picked.complaint}"\n${note}`, bt, bc, picked.pitch);
+            ? 'Otoyoldaki zincirleme kazadan Kırmızı Alan hastası sevk edildi.'
+            : 'Yağışlı hava nedeniyle acile travma başvurusu arttı.';
+          say(`${picked.name} ${tag}`, `"${picked.complaint}"\n(${note})`, bt, bc, picked.pitch);
           setTab('talk');
         }
       }
+    } else if (Math.random() < 0.35) {
+      const subtleHints = [
+        'Hasta yakını sedyenin yanında tedirgin bekliyor, cümleleri bölük pörçük.',
+        'Monitör ritmi sakin ama anamnezde çelişkili bir ayrıntı göze çarpıyor.',
+        'Koridordan ayak sesleri geliyor, nöbet yoğunluğu yükseliyor.'
+      ];
+      pushFieldNote(subtleHints[Math.floor(Math.random() * subtleHints.length)]);
     }
 
     if (crisis && crisis.id === 'chaos' && Math.random() < 0.45) {
@@ -619,7 +754,7 @@
     startCaseTimer(state.currentPatient);
   };
 
-  /* --- 9. GERÇEK E-REÇETE & KAŞE SİSTEMİ (BOŞ EŞLEŞME KORUMALI) --- */
+  /* --- 9. GERÇEK E-REÇETE & KAŞE SİSTEMİ --- */
   const RX_DATABASE = [
     { key: 'Konjonktivit', drug: 'Moksifloksasin %0.5 Göz Damlası', dose: '3x1 Damla (7 Gün)' },
     { key: 'Kostokondrit', drug: 'İbuprofen 400 mg Tablet + Lokal Jel', dose: '2x1 Tok Karnına' },
@@ -640,7 +775,7 @@
   function openPrescriptionPad() {
     const p = state.currentPatient;
     if (!p) return;
-    const body = openSidePanel('📝 E-REÇETE & HEKİM KAŞESİ');
+    const body = openSidePanel('E-REÇETE & HEKİM KAŞESİ');
 
     const correctRx = getCorrectRxForPatient(p);
     const pool = [...RX_DATABASE].sort(() => Math.random() - 0.5);
@@ -668,14 +803,14 @@
             <strong>Seçili İlaç:</strong> <span style="color:#1864ab;font-weight:800;">${selectedDrug}</span><br>
             <strong>Kullanım:</strong> ${selectedFreq}
           </div>
-          <div id="rxStampVisual" class="rx-stamp" style="display:none;">KAŞELENDİ ✓<br>${state.docName.slice(0, 18)}</div>
+          <div id="rxStampVisual" class="rx-stamp" style="display:none;">KAŞELENDİ<br>${state.docName.slice(0, 18)}</div>
         </div>
         <div style="font-size:11.5px;color:var(--accent-gold);font-weight:800;margin-top:4px;">1. UYGUN İLACI SEÇ:</div>
       `;
 
       options.forEach(opt => {
         const isSel = opt.drug === selectedDrug;
-        addChoice(body, `${isSel ? '☑' : '☐'} ${opt.drug} (${opt.dose})`, () => {
+        addChoice(body, `${isSel ? '[SEÇİLİ]' : '[ ]'} ${opt.drug} (${opt.dose})`, () => {
           selectedDrug = opt.drug;
           selectedFreq = opt.dose;
           renderRx();
@@ -685,7 +820,7 @@
       const stampBtn = document.createElement('button');
       stampBtn.className = 'start-btn';
       stampBtn.style.marginTop = '6px';
-      stampBtn.textContent = '🟥 REÇETEYİ KAŞELE & TABURCU ET';
+      stampBtn.textContent = 'REÇETEYİ KAŞELE & TABURCU ET';
       stampBtn.onclick = () => {
         playSfx('stamp');
         const stEl = document.getElementById('rxStampVisual');
@@ -695,7 +830,7 @@
         setTimeout(() => {
           closeDrawer();
           if (p.correctAction !== 'discharge') {
-            completeCase(false, `KRİTİK HATA! Yatması veya acil müdahale edilmesi gereken hastaya reçete yazıp eve gönderdin! (Doğru Tanı: ${p.targetReason})`);
+            completeCase(false, `KRİTİK HATA! Yatması veya acil müdahale edilmesi gereken hastaya reçete yazıp eve gönderdin. (Tanı: ${p.targetReason})`);
             return;
           }
           if (!correctRx || selectedDrug === correctRx.drug) {
@@ -703,9 +838,9 @@
             state.tusScore += 1;
             state.money += 80;
             addTx('E-Reçete Tam İsabet Bonusu', 80, 'pos');
-            completeCase(true, `E-REÇETE TAM İSABET! (${selectedDrug}) — Hasta güvenle taburcu edildi. (+1 TUS & +80₺ Bonus)`);
+            completeCase(true, `E-REÇETE TAM İSABET (${selectedDrug}). Hasta güvenle taburcu edildi. (+1 TUS & +80₺)`);
           } else {
-            completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı! Eczacı arayıp (${correctRx.drug}) olarak düzeltti.`);
+            completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı. Eczacı arayarak (${correctRx.drug}) olarak düzeltti.`);
           }
           checkAchievements();
         }, 420);
@@ -723,7 +858,7 @@
       const btns = Array.from(panel.querySelectorAll('button'));
       const dischargeBtn = btns.find(b => b.textContent.includes('Reçete Yaz'));
       if (dischargeBtn) {
-        dischargeBtn.textContent = '📝 E-Reçete Yaz, Kaşele & Taburcu Et';
+        dischargeBtn.textContent = 'E-Reçete Yaz, Kaşele & Taburcu Et';
         dischargeBtn.onclick = () => openPrescriptionPad();
       }
     }
@@ -731,30 +866,30 @@
 
   /* --- 10. PAYLAŞILABİLİR EPİKRİZ / FİNAL KARTI (PNG + METİN) --- */
   function pickFunnyDoctorTitle(mode) {
-    if (mode === 'victory') return { title: 'EFSANE BAŞHEKİM & ÖZEL HASTANE PATRONU', sub: 'Pratisyenlikten zirveye! Tüm kariyer hedeflerini tamamladı.' };
+    if (mode === 'victory') return { title: 'EFSANE BAŞHEKİM & ÖZEL HASTANE PATRONU', sub: 'Pratisyenlikten zirveye; tüm kariyer aşamaları tamamlandı.' };
     if (mode === 'gameover') {
-      if (state.stats.timeouts >= 2) return { title: 'KAHVE MOLASINDA HASTAYI UNUTAN HEKİM', sub: 'Süre doldu, başhekimlik dosyayı kapattı!' };
+      if (state.stats.timeouts >= 2) return { title: 'KAHVE MOLASINDA HASTAYI UNUTAN HEKİM', sub: 'Süre doldu, başhekimlik dosyayı kapattı.' };
       if (state.warnings >= 3) return { title: 'BAŞHEKİMİN KÂBUSU: 3/3 İDARİ UYARI', sub: 'Acil kapısından hızlı çıkış yapıldı.' };
     }
-    if (state.clinic.owned && state.clinic.level >= 2) return { title: 'ÖZEL HASTANE BARONU', sub: 'Hem nöbet tutar hem pasif gelir toplar!' };
+    if (state.clinic.owned && state.clinic.level >= 2) return { title: 'ÖZEL HASTANE BARONU', sub: 'Hem nöbet tutar hem pasif gelir toplar.' };
     if (state.stats.fastSaves >= 5) return { title: 'SEDYE İLE DRİFT ATAN HIZ REKORTMENİ', sub: 'Süre baskısında soğukkanlı refleks makinesi.' };
-    if (state.stats.whiteCodes >= 1 && state.stats.bribesRefused >= 1) return { title: 'ÇELİK SİNİRLİ TIP ETİĞİ MUHAFIZI', sub: 'Ne rüşvete boyun eğer ne Beyaz Kodda geri adım atar!' };
-    if (state.stats.sahinBreakdowns >= 1) return { title: 'ŞAHİN\'LE SANAYİYE DÜŞEN NÖBETÇİ', sub: 'Gündüz Mahmut Usta, gece Kırmızı Alan!' };
-    if (state.specialty !== 'none') return { title: `${SPECIALTIES[state.specialty].title.toUpperCase()}`, sub: 'TUS bariyerini aştı, polikliniğin hâkimi!' };
+    if (state.stats.whiteCodes >= 1 && state.stats.bribesRefused >= 1) return { title: 'ÇELİK SİNİRLİ TIP ETİĞİ MUHAFIZI', sub: 'Ne rüşvete boyun eğer ne Beyaz Kodda geri adım atar.' };
+    if (state.stats.sahinBreakdowns >= 1) return { title: 'ŞAHİN\'LE SANAYİYE DÜŞEN NÖBETÇİ', sub: 'Gündüz sanayi ustası, gece Kırmızı Alan.' };
+    if (state.specialty !== 'none') return { title: `${SPECIALTIES[state.specialty].title.toUpperCase()}`, sub: 'TUS bariyerini aştı, polikliniğin hâkimi.' };
     if (state.totalSaved >= 10) return { title: 'ACİL SERVİSİN DEMİRBAŞI', sub: 'Monitör ötmeden tanıyı koyuyor.' };
-    return { title: 'UYKUSUZ GECE NÖBETÇİSİ', sub: 'Elinde çay, karşısında 340 vaka!' };
+    return { title: 'UYKUSUZ GECE NÖBETÇİSİ', sub: 'Elinde çay, karşısında 340 vaka.' };
   }
 
   function openEpicrisisCard(mode = 'shift') {
-    const body = openSidePanel(mode === 'victory' ? '👑 BÜYÜK FİNAL — EFSANE EPİKRİZ' : '🪪 PAYLAŞILABİLİR EPİKRİZ KARTI');
+    const body = openSidePanel(mode === 'victory' ? 'BÜYÜK FİNAL — EFSANE EPİKRİZ' : 'PAYLAŞILABİLİR EPİKRİZ KARTI');
     const titleObj = pickFunnyDoctorTitle(mode);
-    const modeLabel = state.timePressure ? '⏱️ SÜRE BASKILI MOD' : '☕ RAHAT MOD';
+    const modeLabel = state.timePressure ? 'SÜRE BASKILI MOD' : 'RAHAT MOD';
     const sp = SPECIALTIES[state.specialty] || SPECIALTIES.none;
 
     body.innerHTML = `
       <canvas id="epicrisisCanvas" width="600" height="360"></canvas>
       <div style="font-size:11.5px;color:var(--text-muted);text-align:center;">
-        ${mode === 'victory' ? '🎉 TEBRİKLER! Kariyer Zirvesine ulaştın! Kartını indirip paylaşabilir veya Sonsuz Modda devam edebilirsin.' : 'Kartı PNG indirip hikâyene atabilir veya meydan okuma metnini kopyalayabilirsin.'}
+        ${mode === 'victory' ? 'Kariyer Zirvesine ulaştın. Kartını PNG indirip paylaşabilir veya Sonsuz Modda devam edebilirsin.' : 'Kartı PNG indirip paylaşabilir veya meydan okuma metnini kopyalayabilirsin.'}
       </div>
     `;
 
@@ -777,13 +912,13 @@
     x.fillRect(14, 14, 572, 46);
     x.fillStyle = '#fcc419';
     x.font = 'bold 16px monospace';
-    x.fillText(mode === 'victory' ? '👑 AÇILIN BEN DOKTORUM! • ZİRVE FİNALİ' : 'AÇILIN BEN DOKTORUM! • EPİKRİZ KARTI', 28, 43);
+    x.fillText(mode === 'victory' ? 'AÇILIN BEN DOKTORUM! • ZİRVE FİNALİ' : 'AÇILIN BEN DOKTORUM! • EPİKRİZ KARTI', 28, 43);
 
     x.fillStyle = state.timePressure ? '#e03131' : '#2b8a3e';
     x.fillRect(422, 24, 150, 26);
     x.fillStyle = '#ffffff';
     x.font = 'bold 11px monospace';
-    x.fillText(modeLabel, 432, 41);
+    x.fillText(modeLabel, 434, 41);
 
     x.fillStyle = '#3bc9db';
     x.font = 'bold 14px monospace';
@@ -831,14 +966,14 @@
     x.strokeRect(-62, -20, 124, 40);
     x.fillStyle = mode === 'gameover' ? '#ff6b6b' : (mode === 'victory' ? '#fcc419' : '#51cf66');
     x.font = 'bold 13px monospace';
-    x.fillText(mode === 'gameover' ? 'MESLEKTEN MEN' : (mode === 'victory' ? 'EFSANE HEKİM 👑' : 'NÖBET ONAYLI ✓'), -54, 5);
+    x.fillText(mode === 'gameover' ? 'MESLEKTEN MEN' : (mode === 'victory' ? 'EFSANE HEKİM' : 'NÖBET ONAYLI'), -50, 5);
     x.restore();
 
     x.fillStyle = '#90a4ae';
     x.font = 'bold 11px monospace';
     x.fillText('Sen acilde kaç hastayı yaşatabilirsin? • github.com/kurtulustas', 28, 332);
 
-    addChoice(body, '📸 Epikriz Kartını PNG Olarak İndir', () => {
+    addChoice(body, 'Epikriz Kartını PNG Olarak İndir', () => {
       const a = document.createElement('a');
       a.download = `acilin-ben-doktorum-gun${state.day}.png`;
       a.href = c.toDataURL('image/png');
@@ -846,10 +981,10 @@
       playSfx('coin');
     }, 'success');
 
-    addChoice(body, '📋 Meydan Okuma Metnini Kopyala (WhatsApp / X)', () => {
-      const shareText = `🩺 AÇILIN BEN DOKTORUM! (${modeLabel})\n🏆 Unvanım: ${titleObj.title}\n✅ Kurtarılan Hasta: ${state.totalSaved} | TUS: ${state.tusScore} | Bakiye: ${state.money.toLocaleString('tr-TR')}₺\nSen bu nöbette hastayı yaşatabilecek misin?`;
+    addChoice(body, 'Meydan Okuma Metnini Kopyala', () => {
+      const shareText = `AÇILIN BEN DOKTORUM (${modeLabel})\nUnvan: ${titleObj.title}\nKurtarılan Hasta: ${state.totalSaved} | TUS: ${state.tusScore} | Bakiye: ${state.money.toLocaleString('tr-TR')}₺\nSen bu nöbette kaç hastayı yaşatabilirsin?`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareText).then(() => alert('Paylaşım metni kopyalandı!'));
+        navigator.clipboard.writeText(shareText).then(() => alert('Paylaşım metni kopyalandı.'));
       } else {
         prompt('Metni kopyala:', shareText);
       }
@@ -884,7 +1019,7 @@
   }
 
   function renderClinicDrawer() {
-    const body = openSidePanel('🏥 ÖZEL KLİNİK YÖNETİMİ');
+    const body = openSidePanel('ÖZEL KLİNİK YÖNETİMİ');
     const cl = state.clinic;
 
     if (!cl.owned) {
@@ -892,24 +1027,24 @@
       const isSpec = state.specialty !== 'none';
       body.innerHTML = `
         <div class="clinic-banner">
-          <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">KENDİ ÖZEL KLİNİĞİNİ KUR!</div>
+          <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">${customIcon('clinic', 15, '#fcc419')} KENDİ ÖZEL KLİNİĞİNİ KUR</div>
           <div style="font-size:12px;line-height:1.5;color:#dee2e6;">
-            Hastane nöbetlerinin yanında kendi özel muayenehaneni açarak her nöbet sonunda <strong>net pasif gelir</strong> kazan, personel istihdam et ve Özel Hastaneye kadar büyü!
+            Hastane nöbetlerinin yanında kendi özel muayenehaneni açarak her nöbet sonunda <strong>net pasif gelir</strong> kazan, personel istihdam et ve Özel Hastaneye kadar büyü.
           </div>
           <div style="font-size:11.5px;color:var(--accent-cyan);margin-top:4px;">
             • Açılış Maliyeti: <strong>${openCost.toLocaleString('tr-TR')}₺</strong><br>
             • İşletme Gideri: Gelirin %30'u nöbet sonu otomatik kesilir<br>
-            • Uzmanlık Durumu: ${isSpec ? '<strong style="color:#51cf66">UZMAN (+%35 Gelir Bonusu ✓)</strong>' : 'Pratisyen (Uzman olunca +%35 artar)'}
+            • Uzmanlık Durumu: ${isSpec ? '<strong style="color:#51cf66">UZMAN (+%35 Gelir Bonusu)</strong>' : 'Pratisyen (Uzman olunca +%35 artar)'}
           </div>
         </div>`;
 
-      addChoice(body, `🏥 Özel Muayenehane Aç (-${openCost.toLocaleString('tr-TR')}₺)`, () => {
-        if (state.money < openCost) { alert(`Klinik açmak için ${openCost.toLocaleString('tr-TR')}₺ gerekiyor!`); return; }
+      addChoice(body, `Özel Muayenehane Aç (-${openCost.toLocaleString('tr-TR')}₺)`, () => {
+        if (state.money < openCost) { alert(`Klinik açmak için ${openCost.toLocaleString('tr-TR')}₺ gerekiyor.`); return; }
         state.money -= openCost;
         cl.owned = true;
         cl.name = `${state.docName.replace(/^Dr\.\s*/i, '').split(' ')[0]} Özel Polikliniği`;
         addTx('Özel Muayenehane Kuruluş Sermayesi', -openCost, 'neg');
-        state.news.unshift(`İŞ DÜNYASI: ${state.docName}, Aydın'da kendi özel polikliniğini hizmete açtı!`);
+        state.news.unshift(`İŞ DÜNYASI: ${state.docName}, Aydın'da kendi özel polikliniğini hizmete açtı.`);
         playSfx('coin'); updateHud(); saveCareer(); checkAchievements(); checkCareerGoals();
         renderClinicDrawer();
       }, 'success');
@@ -922,7 +1057,7 @@
 
     body.innerHTML = `
       <div class="clinic-banner">
-        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:13px;font-weight:900;">${cl.name.toUpperCase()}</div>
+        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">${cl.name.toUpperCase()}</div>
         <div style="font-size:12px;color:var(--accent-cyan);font-weight:700;">Seviye ${cl.level}: ${tier.title}</div>
         <div style="font-size:12px;margin-top:4px;">
           • Nöbet Başı Brüt / Net Gelir: <strong style="color:#51cf66">+${perShift.toLocaleString('tr-TR')}₺ / +${netShift.toLocaleString('tr-TR')}₺</strong><br>
@@ -935,11 +1070,11 @@
     CLINIC_STAFF.forEach(st => {
       const hired = cl.staff[st.key];
       const lbl = hired
-        ? `✓ ${st.name} [ÇALIŞIYOR • +${st.income}₺/nöbet]`
-        : `👤 ${st.name} İşe Al (-${st.cost.toLocaleString('tr-TR')}₺ -> +${st.income}₺/nöbet)`;
+        ? `[ÇALIŞIYOR] ${st.name} (+${st.income}₺/nöbet)`
+        : `${st.name} İşe Al (-${st.cost.toLocaleString('tr-TR')}₺ -> +${st.income}₺/nöbet)`;
       addChoice(body, lbl, () => {
         if (hired) return;
-        if (state.money < st.cost) { alert('Yetersiz bakiye!'); return; }
+        if (state.money < st.cost) { alert('Yetersiz bakiye.'); return; }
         state.money -= st.cost; cl.staff[st.key] = true;
         addTx(`Klinik Personel: ${st.name}`, -st.cost, 'neg');
         playSfx('coin'); updateHud(); saveCareer(); renderClinicDrawer();
@@ -948,8 +1083,8 @@
 
     if (cl.adLevel < 5) {
       const adCost = 1000 + cl.adLevel * 600;
-      addChoice(body, `📢 Dijital Reklam Kampanyası (-${adCost.toLocaleString('tr-TR')}₺ -> +%20 Gelir)`, () => {
-        if (state.money < adCost) { alert('Yetersiz bakiye!'); return; }
+      addChoice(body, `Dijital Reklam Kampanyası (-${adCost.toLocaleString('tr-TR')}₺ -> +%20 Gelir)`, () => {
+        if (state.money < adCost) { alert('Yetersiz bakiye.'); return; }
         state.money -= adCost; cl.adLevel++;
         addTx('Özel Klinik Reklam Kampanyası', -adCost, 'neg');
         playSfx('coin'); updateHud(); saveCareer(); renderClinicDrawer();
@@ -957,11 +1092,11 @@
     }
 
     if (tier.upgradeCost > 0) {
-      addChoice(body, `🏗️ ${tier.nextTitle} Seviyesine Büyüt (-${tier.upgradeCost.toLocaleString('tr-TR')}₺)`, () => {
-        if (state.money < tier.upgradeCost) { alert('Yetersiz bakiye!'); return; }
+      addChoice(body, `${tier.nextTitle} Seviyesine Büyüt (-${tier.upgradeCost.toLocaleString('tr-TR')}₺)`, () => {
+        if (state.money < tier.upgradeCost) { alert('Yetersiz bakiye.'); return; }
         state.money -= tier.upgradeCost; cl.level++;
         addTx(`Klinik Büyütme: ${tier.nextTitle}`, -tier.upgradeCost, 'neg');
-        state.news.unshift(`SAĞLIK SEKTÖRÜ: ${cl.name} artık ${tier.nextTitle} statüsünde hizmet veriyor!`);
+        state.news.unshift(`SAĞLIK SEKTÖRÜ: ${cl.name} artık ${tier.nextTitle} statüsünde hizmet veriyor.`);
         playSfx('coin'); updateHud(); saveCareer(); checkAchievements(); checkCareerGoals(); renderClinicDrawer();
       }, 'success');
     }
@@ -969,19 +1104,19 @@
 
   /* --- 12. BAŞARIM (ROZET) & İSTATİSTİK SİSTEMİ --- */
   const ACHIEVEMENTS = [
-    { id: 'first_save',    icon: '🩺', title: 'İlk Nöbet Kahramanı', desc: 'İlk hastanı başarıyla tedavi et.', reward: 150, check: () => state.totalSaved >= 1 },
-    { id: 'ten_saves',     icon: '🚑', title: 'Acil Gediklisi',      desc: 'Toplam 10 hastayı başarıyla kurtar.', reward: 300, check: () => state.totalSaved >= 10 },
-    { id: 'hundred_saves', icon: '👑', title: '100 Hayat Kurtaran',  desc: '100 hastayı başarıyla tedavi et.', reward: 2500, check: () => state.totalSaved >= 100 },
-    { id: 'speed_doc',     icon: '⚡', title: 'Sedye Drift Şampiyonu', desc: 'Süre Baskılı modda 3 hastayı hız bonusuyla kurtar.', reward: 450, check: () => state.stats.fastSaves >= 3 },
-    { id: 'no_bribe',      icon: '🛡️', title: 'Rüşvete Geçit Yok',   desc: 'Rüşvet zarfını onurla reddet.', reward: 400, check: () => state.stats.bribesRefused >= 1 },
-    { id: 'white_code',    icon: '🚨', title: '1111 Çelik Sinir',    desc: 'Beyaz Kod vererek ekibi koru.', reward: 300, check: () => state.stats.whiteCodes >= 1 },
-    { id: 'rx_pro',        icon: '📝', title: 'E-Reçete Üstadı',     desc: '5 hastaya doğru ilaçla kaşeli reçete yaz.', reward: 400, check: () => state.stats.prescriptionsWritten >= 5 },
-    { id: 'specialist',    icon: '🎓', title: 'Uzman Hekim',         desc: 'TUS ile 8 uzmanlık dalından birine geç.', reward: 750, check: () => state.specialty !== 'none' },
-    { id: 'sahin_sanayi',  icon: '🔧', title: 'Şahin\'le Sanayiye Düşen', desc: 'Modifiyeli Şahin ile Mahmut Usta\'ya düş.', reward: 350, check: () => state.stats.sahinBreakdowns >= 1 },
-    { id: 'ps5_owner',     icon: '🎮', title: 'Nöbet Çıkışı Keyif',  desc: 'Evine hem 4K Monitör hem PS5 Pro kur.', reward: 500, check: () => state.assets.hasPs5 && state.assets.hasMonitor },
-    { id: 'clinic_boss',   icon: '🏥', title: 'Özel Klinik Patronu', desc: 'Kendi özel kliniğini aç.', reward: 1000, check: () => state.clinic.owned },
-    { id: 'storm_shift',   icon: '⛈️', title: 'Fırtına Nöbetçisi',   desc: 'Yağmurlu veya fırtınalı gecede nöbet bitir.', reward: 350, check: () => state.stats.stormShifts >= 1 },
-    { id: 'rich_doc',      icon: '💎', title: 'TıpBank VIP',         desc: 'Hesabında aynı anda 20.000₺ biriktir.', reward: 1000, check: () => state.money >= 20000 }
+    { id: 'first_save',    art: 'pulse',  title: 'İlk Nöbet Kahramanı', desc: 'İlk hastanı başarıyla tedavi et.', reward: 150, check: () => state.totalSaved >= 1 },
+    { id: 'ten_saves',     art: 'pulse',  title: 'Acil Gediklisi',      desc: 'Toplam 10 hastayı başarıyla kurtar.', reward: 300, check: () => state.totalSaved >= 10 },
+    { id: 'hundred_saves', art: 'crown',  title: '100 Hayat Kurtaran',  desc: '100 hastayı başarıyla tedavi et.', reward: 2500, check: () => state.totalSaved >= 100 },
+    { id: 'speed_doc',     art: 'bolt',   title: 'Sedye Drift Şampiyonu', desc: 'Süre Baskılı modda 3 hastayı hız bonusuyla kurtar.', reward: 450, check: () => state.stats.fastSaves >= 3 },
+    { id: 'no_bribe',      art: 'shield', title: 'Rüşvete Geçit Yok',   desc: 'Rüşvet zarfını onurla reddet.', reward: 400, check: () => state.stats.bribesRefused >= 1 },
+    { id: 'white_code',    art: 'shield', title: '1111 Çelik Sinir',    desc: 'Beyaz Kod vererek ekibi koru.', reward: 300, check: () => state.stats.whiteCodes >= 1 },
+    { id: 'rx_pro',        art: 'pulse',  title: 'E-Reçete Üstadı',     desc: '5 hastaya doğru ilaçla kaşeli reçete yaz.', reward: 400, check: () => state.stats.prescriptionsWritten >= 5 },
+    { id: 'specialist',    art: 'crown',  title: 'Uzman Hekim',         desc: 'TUS ile 8 uzmanlık dalından birine geç.', reward: 750, check: () => state.specialty !== 'none' },
+    { id: 'sahin_sanayi',  art: 'bolt',   title: 'Şahin\'le Sanayiye Düşen', desc: 'Modifiyeli Şahin ile sanayi ustasına düş.', reward: 350, check: () => state.stats.sahinBreakdowns >= 1 },
+    { id: 'ps5_owner',     art: 'bolt',   title: 'Nöbet Çıkışı Keyif',  desc: 'Evine hem 4K Monitör hem PS5 Pro kur.', reward: 500, check: () => state.assets.hasPs5 && state.assets.hasMonitor },
+    { id: 'clinic_boss',   art: 'clinic', title: 'Özel Klinik Patronu', desc: 'Kendi özel kliniğini aç.', reward: 1000, check: () => state.clinic.owned },
+    { id: 'storm_shift',   art: 'bolt',   title: 'Fırtına Nöbetçisi',   desc: 'Yağmurlu veya fırtınalı gecede nöbet bitir.', reward: 350, check: () => state.stats.stormShifts >= 1 },
+    { id: 'rich_doc',      art: 'coin',   title: 'TıpBank VIP',         desc: 'Hesabında aynı anda 20.000₺ biriktir.', reward: 1000, check: () => state.money >= 20000 }
   ];
 
   let toastTimer = null;
@@ -989,13 +1124,19 @@
     const el = document.getElementById('achToast');
     if (!el) return;
     el.innerHTML = `
-      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--accent-gold);font-weight:900;">🏆 YENİ ÖDÜL KAZANILDI!</div>
-      <div style="font-size:13px;font-weight:800;color:#fff;">${ach.icon} ${ach.title}</div>
-      <div style="font-size:11px;color:var(--accent-green);">Ödül: +${ach.reward}₺ TıpBank hesabına eklendi!</div>`;
+      <div style="font-family:var(--font-pixel);font-size:9.5px;color:var(--accent-gold);font-weight:900;">YENİ ROZET AÇILDI</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+        ${renderBadgeArt(ach.art || 'crown', true)}
+        <div>
+          <div style="font-size:12.5px;font-weight:800;color:#fff;">${ach.title}</div>
+          <div style="font-size:11px;color:var(--accent-green);">+${ach.reward}₺ bakiyeye işlendi</div>
+        </div>
+      </div>`;
     el.style.display = 'flex';
+    paintMiniCanvases(el);
     playSfx('coin');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
   }
 
   function checkAchievements() {
@@ -1015,32 +1156,33 @@
   window.checkAchievements = checkAchievements;
 
   function renderAchievementsDrawer() {
-    const body = openSidePanel(`🏆 ROZETLER & İSTATİSTİK (${state.achievements.length}/${ACHIEVEMENTS.length})`);
-    const modeTxt = state.timePressure ? '⏱️ Süre Baskılı' : '☕ Rahat Mod';
+    const body = openSidePanel(`ROZETLER & İSTATİSTİK (${state.achievements.length}/${ACHIEVEMENTS.length})`);
+    const modeTxt = state.timePressure ? 'Süre Baskılı' : 'Rahat Mod';
     body.innerHTML = `
       <div class="card-box" style="padding:10px;font-size:12px;line-height:1.55;">
         <div style="color:var(--accent-cyan);font-weight:800;margin-bottom:3px;">KARİYER İSTATİSTİKLERİ (${modeTxt})</div>
         • Kurtarılan Hasta: <strong>${state.totalSaved}</strong> | Hızlı Kurtarma: <strong>${state.stats.fastSaves}</strong><br>
         • Benzersiz Vaka: <strong>${state.usedCaseIds.length}/${ALL_CASES.length}</strong> | Doğru E-Reçete: <strong>${state.stats.prescriptionsWritten}</strong><br>
-        • Oyun Jetonu: <strong>🪙 ${(state.gameCoins || 0).toLocaleString('tr-TR')}</strong> | Klinik Geliri: <strong>${state.clinic.totalEarned.toLocaleString('tr-TR')}₺</strong>
+        • Oyun Jetonu: <strong>${(state.gameCoins || 0).toLocaleString('tr-TR')}</strong> | Klinik Geliri: <strong>${state.clinic.totalEarned.toLocaleString('tr-TR')}₺</strong>
       </div>`;
 
-    addChoice(body, '🪪 Paylaşılabilir Epikriz Kartını Oluştur', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
-    addChoice(body, '🎯 5 Aşamalı Kariyer Hedeflerini Gör', () => renderCareerGoalsDrawer(), 'success');
+    addChoice(body, 'Paylaşılabilir Epikriz Kartını Oluştur', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
+    addChoice(body, '5 Aşamalı Kariyer Hedeflerini Gör', () => renderCareerGoalsDrawer(), 'success');
 
     ACHIEVEMENTS.forEach(ach => {
       const done = state.achievements.includes(ach.id);
       const card = document.createElement('div');
       card.className = 'badge-card' + (done ? ' unlocked' : '');
       card.innerHTML = `
-        <div class="badge-ico">${done ? ach.icon : '🔒'}</div>
+        <div class="badge-ico">${renderBadgeArt(ach.art, done)}</div>
         <div style="flex:1;">
-          <div style="font-size:12.5px;font-weight:800;color:${done ? 'var(--accent-gold)' : '#94a3b8'};">${ach.title} ${done ? '✓' : ''}</div>
+          <div style="font-size:12.5px;font-weight:800;color:${done ? 'var(--accent-gold)' : '#94a3b8'};">${ach.title} ${done ? '[AÇIK]' : ''}</div>
           <div style="font-size:11px;color:#ced4da;">${ach.desc}</div>
         </div>
         <div style="font-family:var(--font-pixel);font-size:10.5px;color:var(--accent-green);font-weight:800;">+${ach.reward}₺</div>`;
       body.appendChild(card);
     });
+    paintMiniCanvases(body);
   }
 
   /* --- 13. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
@@ -1070,7 +1212,13 @@
       state.money += 80;
       state.stats.fastSaves++;
       addTx('Hızlı Müdahale Bonusu (Süre Baskısı)', 80, 'pos');
-      finalMsg += '\n⚡ HIZ BONUSU: +80₺ (Sürenin yarısı dolmadan kurtardın!)';
+      finalMsg += '\nHIZ BONUSU: +80₺ (Sürenin yarısı dolmadan kurtardın.)';
+    } else if (success && Math.random() < 0.35) {
+      const afterNotes = [
+        'Monitör ritmi toparladı; hemşire dosyayı arşive kaldırdı.',
+        'Kısa bir nefes arası; koridordan yeni sedye sesi duyuluyor.'
+      ];
+      finalMsg += `\n(${afterNotes[Math.floor(Math.random() * afterNotes.length)]})`;
     }
     origCompleteCase(success, finalMsg);
     checkAchievements();
@@ -1117,7 +1265,6 @@
     const wasStormy = state.weather === 'rain' || state.weather === 'storm';
     if (wasStormy) state.stats.stormShifts++;
 
-    // Kriz Gecesi Primi Kontrolü
     const crisis = getCrisisNightInfo(finishedDay);
     let crisisBonus = 0;
     if (crisis) {
@@ -1131,7 +1278,6 @@
       }
     }
 
-    // Özel Klinik pasif geliri
     const clinicIncome = calcClinicShiftIncome();
     if (clinicIncome > 0) {
       state.money += clinicIncome;
@@ -1139,7 +1285,6 @@
       addTx(`Özel Klinik Pasif Geliri (${state.clinic.name})`, clinicIncome, 'pos');
     }
 
-    // Günlük Kira/Fatura ve Klinik İşletme Gideri
     const livingCost = 350;
     state.money = Math.max(0, state.money - livingCost);
     addTx('Günlük Kira, Elektrik & Yaşam Gideri', -livingCost, 'neg');
@@ -1159,9 +1304,9 @@
     origEndOfShift();
 
     const extraLines = [];
-    if (crisisBonus > 0) extraLines.push(`• 🚨 Kriz Gecesi Başarı Primi: +${crisisBonus}₺ & +6 İtibar`);
-    if (clinicIncome > 0) extraLines.push(`• 🏥 ${state.clinic.name}: +${clinicIncome.toLocaleString('tr-TR')}₺ (Gider: -${clinicUpkeep.toLocaleString('tr-TR')}₺)`);
-    extraLines.push(`• 🏠 Günlük Kira & Yaşam Gideri: -${livingCost}₺`);
+    if (crisisBonus > 0) extraLines.push(`• Kriz Gecesi Başarı Primi: +${crisisBonus}₺ & +6 İtibar`);
+    if (clinicIncome > 0) extraLines.push(`• ${state.clinic.name}: +${clinicIncome.toLocaleString('tr-TR')}₺ (Gider: -${clinicUpkeep.toLocaleString('tr-TR')}₺)`);
+    extraLines.push(`• Günlük Kira & Yaşam Gideri: -${livingCost}₺`);
 
     const dlg = document.getElementById('dialogueText');
     if (dlg) {
@@ -1170,8 +1315,8 @@
 
     const panel = document.getElementById('subPanel');
     if (panel) {
-      addChoice(panel, '🪪 Nöbet Epikriz Kartını Paylaş (PNG / Kopyala)', () => openEpicrisisCard('shift'), 'success');
-      addChoice(panel, '🏥 Özel Kliniğini Yönet & Büyüt', () => openDrawer('clinic'), 'purple');
+      addChoice(panel, 'Nöbet Epikriz Kartını Paylaş (PNG / Kopyala)', () => openEpicrisisCard('shift'), 'success');
+      addChoice(panel, 'Özel Kliniğini Yönet & Büyüt', () => openDrawer('clinic'), 'purple');
     }
     checkAchievements();
     checkCareerGoals();
@@ -1182,12 +1327,12 @@
     const btn = document.getElementById('btnTimeModeHud');
     if (!btn) return;
     if (state.timePressure) {
-      btn.textContent = '⏱️ Süreli';
+      btn.innerHTML = `${customIcon('pulse', 12, '#ffa8a8')} Süreli`;
       btn.title = 'Süre Baskılı Mod Aktif — Rahat Moda geçmek için tıkla';
       btn.style.borderColor = 'rgba(255, 107, 107, 0.65)';
       btn.style.color = '#ffa8a8';
     } else {
-      btn.textContent = '☕ Rahat';
+      btn.innerHTML = `${customIcon('check', 12, '#b2f2bb')} Rahat`;
       btn.title = 'Rahat Mod (Süresiz) Aktif — Süre Baskısına geçmek için tıkla';
       btn.style.borderColor = 'rgba(81, 207, 102, 0.65)';
       btn.style.color = '#b2f2bb';
@@ -1209,9 +1354,9 @@
     const el = document.getElementById('achToast');
     if (el) {
       el.innerHTML = `
-        <div style="font-family:var(--font-pixel);font-size:10px;color:var(--accent-cyan);font-weight:900;">⚙️ OYUN MODU DEĞİŞTİRİLDİ</div>
-        <div style="font-size:13px;font-weight:800;color:#fff;">${state.timePressure ? '⏱️ Süre Baskılı Mod (Acil Kaos)' : '☕ Rahat Mod (Süresiz)'}</div>
-        <div style="font-size:11px;color:#ced4da;">${state.timePressure ? 'Geri sayım aktif! Hızlı kurtarmada +80₺ bonus kazanırsın.' : 'Geri sayım kapatıldı, vakaları acele etmeden inceleyebilirsin.'}</div>`;
+        <div style="font-family:var(--font-pixel);font-size:9.5px;color:var(--accent-cyan);font-weight:900;">OYUN MODU DEĞİŞTİRİLDİ</div>
+        <div style="font-size:12.5px;font-weight:800;color:#fff;">${state.timePressure ? 'Süre Baskılı Mod (Acil Kaos)' : 'Rahat Mod (Süresiz)'}</div>
+        <div style="font-size:11px;color:#ced4da;">${state.timePressure ? 'Geri sayım aktif. Hızlı kurtarmada +80₺ bonus kazanırsın.' : 'Geri sayım kapatıldı, vakaları acele etmeden inceleyebilirsin.'}</div>`;
       el.style.display = 'flex';
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
