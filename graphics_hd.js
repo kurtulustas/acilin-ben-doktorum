@@ -592,6 +592,7 @@
 
   window.triggerFifaPass = function () {
     if (!hdFifa || activeArcadeMode !== 'fifa') return;
+    if (dataChannel && dataChannel.readyState === 'open' && !isP2PHost) return;
     if (hdFifa.ballMode !== 'dribble') return;
     const nextIdx = (hdFifa.activeIdx + 1) % hdFifa.mates.length;
     const target = hdFifa.mates[nextIdx];
@@ -608,6 +609,7 @@
 
   window.triggerFifaShot = function () {
     if (!hdFifa || activeArcadeMode !== 'fifa') return;
+    if (dataChannel && dataChannel.readyState === 'open' && !isP2PHost) return;
     if (hdFifa.ballMode !== 'dribble') return;
     hdFifa.ballMode = 'shot';
     hdFifa.shots++;
@@ -714,6 +716,18 @@
       if (activeArcadeMode !== 'fifa') return;
       fs.t++; p2pTick++;
 
+      let ix = arcadeJoyVec.x, iy = arcadeJoyVec.y;
+      if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
+      if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
+      if (keys['ArrowUp'] || keys['KeyW']) iy = -1;
+      if (keys['ArrowDown'] || keys['KeyS']) iy = 1;
+
+      const isP2PClient = !!(dataChannel && dataChannel.readyState === 'open' && !isP2PHost);
+      if (isP2PClient && p2pTick % 2 === 0) {
+        try { dataChannel.send(JSON.stringify({ type: 'input', data: { x: ix, y: iy } })); } catch (e) {}
+      }
+
+      if (!isP2PClient) {
       if (fs.matchFrames > 0) fs.matchFrames--;
       else {
         fs.matchFrames = 90 * 40;
@@ -722,19 +736,6 @@
         fs.bannerText = `MAÇ BİTTİ (${fs.myGoals}-${fs.oppGoals}) ${winBonus ? '+180 🪙!' : ''}`;
         fs.bannerTimer = 95; fs.myGoals = 0; fs.oppGoals = 0;
       }
-
-      let ix = arcadeJoyVec.x, iy = arcadeJoyVec.y;
-      if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
-      if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
-      if (keys['ArrowUp'] || keys['KeyW']) iy = -1;
-      if (keys['ArrowDown'] || keys['KeyS']) iy = 1;
-
-      if (dataChannel && dataChannel.readyState === 'open' && !isP2PHost && p2pTick % 2 === 0) {
-        try { dataChannel.send(JSON.stringify({ type: 'input', data: { x: ix, y: iy } })); } catch (e) {}
-      }
-
-      const isP2PClient = !!(dataChannel && dataChannel.readyState === 'open' && !isP2PHost);
-      if (!isP2PClient) {
       const activeP = fs.mates[fs.activeIdx];
       if (fs.ballMode === 'dribble') {
         if (Math.abs(ix) < 0.1 && Math.abs(iy) < 0.1) {
@@ -795,7 +796,7 @@
 
       } // end !isP2PClient
       if (isP2PHost && dataChannel && dataChannel.readyState === 'open' && p2pTick % 2 === 0) {
-        try { dataChannel.send(JSON.stringify({ type: 'state', data: { mates: fs.mates, defs: fs.defs, keeper: fs.keeper, ball: fs.ball, myGoals: fs.myGoals, oppGoals: fs.oppGoals, matchFrames: fs.matchFrames } })); } catch (e) {}
+        try { dataChannel.send(JSON.stringify({ type: 'state', data: { mates: fs.mates, defs: fs.defs, keeper: fs.keeper, ball: fs.ball, myGoals: fs.myGoals, oppGoals: fs.oppGoals, matchFrames: fs.matchFrames, bannerText: fs.bannerText, bannerTimer: fs.bannerTimer } })); } catch (e) {}
       }
 
       x.setTransform(1, 0, 0, 1, 0, 0);
