@@ -1,4 +1,4 @@
-/* ================= CASES.JS — 340 VAKA, 4 TIBBİ MİNİ-OYUN, İNTÖRN & KLİNİK AKIŞ ================= */
+/* ================= CASES.JS — 440 VAKA, 4 TIBBİ MİNİ-OYUN, İNTÖRN & KLİNİK AKIŞ ================= */
 
 const SPECIALTY_BLUEPRINTS = {
   ophth: [
@@ -41,7 +41,19 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Basit Bakteriyel Konjonktivit', triage: 'green', action: 'discharge', srv: 'Göz Hastalıkları', radType: 'eye', radTitle: 'ÖN SEGMENT MUAYENE',
       comp: 'Sabah iki gözüm sarı çapakla yapışmıştı ama görmem tamamen net.',
       vit: 'TA: 120/75 | Görme: 10/10 Tam', exam: 'Konjonktival hiperemi, kornea saydam.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Topikal antibiyotikli damla reçete edip taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Topikal antibiyotikli damla reçete edip taburcu et.' },
+    { diag: 'Optik Nörit (MS İlişkili)', triage: 'yellow', action: 'admit', srv: 'Göz Hastalıkları', radType: 'eye', radTitle: 'GÖRME ALANI & ORBİTA MR',
+      comp: '28 yaşındayım; iki gündür sol gözümü sağa sola oynatırken arkasında ağrı oluyor ve kırmızı renkler soluk görünüyor!',
+      vit: 'TA: 118/74 | Nabız: 76 | Renkli Görme: Bozuk', exam: 'Santral skotom, optik disk normal/hafif ödemli.', pupil: 'Sol gözde RAPD (Marcus Gunn) POZİTİF!',
+      rad: 'Orbita MR: Sol optik sinirde kontrast tutulumu ve periventriküler plaklar!', labs: 'Nöromiyelitis optika ayırıcı tanısı planlandı.', hint: 'Ağrılı göz hareketi + renkli görme kaybı + RAPD = Optik Nörit! IV Pulse Steroid için yatır.' },
+    { diag: 'Santral Retinal Ven Tıkanıklığı (CRVO)', triage: 'yellow', action: 'admit', srv: 'Göz Hastalıkları', radType: 'eye', radTitle: 'FUNDUS & OCT',
+      comp: 'Hipertansiyon hastasıyım, sabah uyandığımda sağ gözümde ağrısız bulanık görme başladı.',
+      vit: 'TA: 182/102 | Nabız: 82 | Görme: 0.1', exam: '4 kadranda yaygın alev şeklinde retinal kanamalar ve kıvrımlı venler.', pupil: 'Hafif RAPD pozitif.',
+      rad: 'Fundus: KAN VE FIRTINA (Blood & Thunder) görünümü + makula ödemi!', labs: 'Açlık Kan Şekeri: 148 | Lipid paneli yüksek.', hint: '4 kadranda kanama ("Kan ve Fırtına") = CRVO! Göz Hastalıklarına yatır.' },
+    { diag: 'Korneal Metalik Yabancı Cisim (Çapak)', triage: 'green', action: 'treat', mg: 'decon', treat: 'Topikal Anestezik + Biyomikroskopta Yabancı Cisim Çıkarımı', srv: 'Göz Hastalıkları', radType: 'eye', radTitle: 'BİYOMİKROSKOP & SEİDEL TESTİ',
+      comp: 'Atölyede taşlama yaparken koruyucu gözlük takmadım, sağ gözümde batma ve sulanma var!',
+      vit: 'TA: 124/78 | Görme: 0.9 | Seidel Testi: NEGATİF', exam: 'Yüzeyel korneada pas halkalı 1 mm metalik çapak; ön kamara derin ve sakin.', pupil: 'İzokorik, yuvarlak.',
+      rad: 'Açık glob yaralanması yok — yüzeyel korneal yabancı cisim.', labs: 'Gerekmedi.', hint: 'Seidel negatif ve yüzeyel! Poliklinikte yabancı cismi çıkar.' }
   ],
   cardio: [
     { diag: 'Akut Anterior STEMI', triage: 'red', action: 'admit', srv: 'Kardiyoloji', radType: 'ecg', radTitle: '12-DERİVASYON EKG',
@@ -68,7 +80,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Akciğer kanseri tedavisi görüyorum, nefesim daraldı ve tansiyonum düştü!',
       vit: 'TA: 76/48 | Nabız: 132 | Pulsus Paradoksus!', exam: 'Beck Triadı: Hipotansiyon + JVD + Derinden kalp sesleri.', pupil: 'İzokorik.',
       rad: 'Sağ ventrikül diyastolik kollapsı ve masif efüzyon!', labs: 'INR: 1.2', hint: 'Perikardiyosentez için Kardiyolojiye yatır.' },
-    { diag: 'Tip A Aort Diseksiyonu', triage: 'red', action: 'admit', srv: 'Kardiyoloji', radType: 'chest', radTitle: 'TORAKS BT ANJİYO',
+    { diag: 'Tip A Aort Diseksiyonu', triage: 'red', action: 'admit', srv: 'Kardiyoloji', radType: 'angio', radTitle: 'TORAKS BT ANJİYO',
       comp: 'Sırtımda iki kürek kemiğimin arasında yırtılır gibi ani ve dayanılmaz ağrı başladı!',
       vit: 'Sağ Kol TA: 195/110 | Sol Kol TA: 135/80!', exam: '60 mmHg tansiyon farkı + aort üfürümü.', pupil: 'İzokorik.',
       rad: 'Çıkan aortada intimal flep — Tip A Diseksiyon!', labs: 'D-Dimer: 8.400 ng/mL', hint: 'Acil Kardiyoloji/KVC yatışı!' },
@@ -83,7 +95,19 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Kostokondrit (Kas-İskelet Ağrısı)', triage: 'green', action: 'discharge', srv: 'Kardiyoloji', radType: 'ecg', radTitle: '12-DERİVASYON EKG',
       comp: 'Ağır koli taşıdıktan sonra göğsüme parmağımla basınca noktasal ağrı oluyor.',
       vit: 'TA: 118/76 | Nabız: 74 | SpO2: %99', exam: 'Kostokondral eklemde lokalize hassasiyet.', pupil: 'İzokorik.',
-      rad: 'EKG tamamen normal sinüs ritmi.', labs: 'Troponin-I: Negatif.', hint: 'EKG ve Troponin normal. Analjezik yazıp taburcu et.' }
+      rad: 'EKG tamamen normal sinüs ritmi.', labs: 'Troponin-I: Negatif.', hint: 'EKG ve Troponin normal. Analjezik yazıp taburcu et.' },
+    { diag: 'Hipertansif Ensefalopati (Acil)', triage: 'red', action: 'treat', mg: 'iv', treat: 'IV Esmolol / Nitroprussid Kontrollü TA Düşürme', srv: 'Kardiyoloji', radType: 'brain', radTitle: 'GÖZ DİBİ & BEYİN BT',
+      comp: 'Tansiyon ilaçlarımı 1 haftadır bıraktım; şiddetli baş ağrısı, görme bulanıklığı ve kusmam başladı!',
+      vit: 'TA: 232/134! | Nabız: 106 | SpO2: %96', exam: 'Konfüzyon + bilateral PAPİLÖDEM!', pupil: 'İzokorik.',
+      rad: 'Beyin BT: Kanama yok (Posterior reversible ensefalopati şüphesi).', labs: 'Kreatinin: 1.9 | Troponin hafif yüksek.', hint: 'Hedef organ hasarı var (papilödem + konfüzyon)! Kontrollü IV antihipertansif başla.' },
+    { diag: 'Akut İnfektif Endokardit', triage: 'red', action: 'admit', srv: 'Kardiyoloji', radType: 'ecg', radTitle: 'TRANSTÖRASİK EKO',
+      comp: '10 gündür üşüme-titremeyle yükselen ateşim var, parmak uçlarımda ağrılı kırmızı nodüller çıktı!',
+      vit: 'Ateş: 39.4°C | TA: 102/62 | Nabız: 118', exam: 'Yeni gelişen 3/6 pansistolik üfürüm + Osler nodülleri & Janeway lezyonları!', pupil: 'İzokorik.',
+      rad: 'EKO: Mitral kapakta 14 mm hareketli VEJETASYON!', labs: 'Kan kültüründe S. aureus | CRP: 190 | WBC: 19.800', hint: 'Ateş + yeni üfürüm + kapak vejetasyonu = İnfektif Endokardit! Kardiyolojiye yatır.' },
+    { diag: 'Hızlı Ventrikül Yanıtlı Atriyal Fibrilasyon', triage: 'yellow', action: 'treat', mg: 'iv', treat: 'IV Diltiazem / Metoprolol Hız Kontrolü', srv: 'Kardiyoloji', radType: 'ecg', radTitle: '12-DERİVASYON EKG',
+      comp: 'Sabah itibarıyla çarpıntı ve hafif nefes darlığım başladı; göğüs ağrım veya bayılmam yok.',
+      vit: 'TA: 128/82 | Nabız: 156/dk (Düzensiz!) | SpO2: %97', exam: 'Apikal-radyal nabız defisiti, kalp sesleri düzensiz.', pupil: 'İzokorik.',
+      rad: 'EKG: P dalgası YOK, R-R aralıkları düzensiz dar QRS taşikardi (AF)!', labs: 'TSH: Normal | K+: 4.2 | Troponin negatif.', hint: 'Hemodinami stabil HVY AF! Acilde IV hız kontrolü uygula.' }
   ],
   emerg: [
     { diag: 'Tansiyon Pnömotoraks', triage: 'red', action: 'treat', mg: 'decon', treat: 'Sağ 2. İKA İğne Dekompresyonu', srv: 'Acil Resüsitasyon', radType: 'chest', radTitle: 'KLİNİK RESÜSİTASYON',
@@ -94,7 +118,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Eşek arısı soktu, 5 dakika içinde vücudum kabardı, dilim şişti, nefesim kesiliyor!',
       vit: 'TA: 68/38 | Nabız: 142 | SpO2: %85', exam: 'Yaygın ürtiker, stridor ve bronkospazm!', pupil: 'İzokorik.',
       rad: 'Anafilaktik Şok!', labs: 'Triptaz yüksek.', hint: 'İlk ilaç IM ADRENALİN! Müdahale et.' },
-    { diag: 'Masif Pulmoner Emboli', triage: 'red', action: 'admit', srv: 'Acil Resüsitasyon', radType: 'chest', radTitle: 'TORAKS BT ANJİYO',
+    { diag: 'Masif Pulmoner Emboli', triage: 'red', action: 'admit', srv: 'Acil Resüsitasyon', radType: 'angio', radTitle: 'TORAKS BT ANJİYO',
       comp: '12 saatlik otobüs yolculuğundan indikten sonra aniden nefesim kesildi ve bayıldım!',
       vit: 'TA: 78/46 | Nabız: 134 | SpO2: %82', exam: 'Sol baldırda şişlik + takipne (34/dk).', pupil: 'İzokorik.',
       rad: 'Ana pulmoner arterde EYER (Saddle) trombüsü!', labs: 'D-Dimer: 12.000', hint: 'Masif pulmoner emboli! Yoğun bakım/trombolitik için yatır.' },
@@ -114,7 +138,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Diyaliz seansımı kaçırdım ve bol muz/kayısı yedim; kollarımda uyuşma var!',
       vit: 'TA: 130/80 | Nabız: 48 | SpO2: %96', exam: 'Kas güçsüzlüğü ve hiporefleksi.', pupil: 'İzokorik.',
       rad: 'Sivri T dalgaları ve genişlemiş QRS!', labs: 'Potasyum (K+): 7.6 mEq/L!', hint: 'K+ 7.6 + EKG değişikliği! IV Kalsiyum Glukonat uygula.' },
-    { diag: 'Sepsis / Septik Şok', triage: 'red', action: 'admit', srv: 'Dahiliye / Yoğun Bakım', radType: 'leg', radTitle: 'ÜRİNER USG',
+    { diag: 'Sepsis / Septik Şok', triage: 'red', action: 'admit', srv: 'Dahiliye / Yoğun Bakım', radType: 'abdomen', radTitle: 'ÜRİNER USG',
       comp: '3 gündür idrar yanmam vardı, bugün tansiyonum çöktü ve sayıklıyorum!',
       vit: 'Ateş: 35.8°C | TA: 72/40 | Nabız: 136', exam: 'KVAH pozitif + benekli soğuk cilt.', pupil: 'İzokorik.',
       rad: 'Sol hidronefroz.', labs: 'Laktat: 5.4 | WBC: 24.000', hint: 'Septik şok! Dahiliye / Yoğun Bakıma yatır.' },
@@ -125,7 +149,19 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Akut Ürtiker (Hafif Alerji)', triage: 'green', action: 'discharge', srv: 'Acil Resüsitasyon', radType: 'ecg', radTitle: 'FİZİK MUAYENE',
       comp: 'Çilek yedikten sonra kollarımda kaşıntılı kızarıklıklar çıktı; nefes darlığım yok.',
       vit: 'TA: 120/78 | Nabız: 80 | SpO2: %99', exam: 'Akciğerler temiz, uvula ödemi yok.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Anafilaksi yok. Antihistaminik yazıp taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Anafilaksi yok. Antihistaminik yazıp taburcu et.' },
+    { diag: 'Parasetamol (Asetaminofen) Zehirlenmesi', triage: 'red', action: 'treat', mg: 'iv', treat: 'IV N-Asetilsistein (NAC) Yükleme Protokolü', srv: 'Acil Resüsitasyon', radType: 'abdomen', radTitle: 'TOKSİKOLOJİ & NOMOGRAM',
+      comp: '5 saat önce çok yüksek dozda (18 gram) ağrı kesici parasetamol tablet içtim; bulantım ve sağ üst karın ağrım başladı!',
+      vit: 'TA: 112/72 | Nabız: 104 | SpO2: %98', exam: 'Sağ üst kadranda minimal hassasiyet.', pupil: 'İzokorik.',
+      rad: 'Rumack-Matthew nomogramında TOKSİK EŞİK ÜSTÜNDE!', labs: '4. Saat Parasetamol: 240 mcg/mL! AST/ALT yükseliyor!', hint: 'Spesifik antidot IV N-Asetilsistein (NAC)! Hemen acilde başlat.' },
+    { diag: 'Opioid Aşırı Dozu (Solunum Depresyonu)', triage: 'red', action: 'treat', mg: 'iv', treat: 'IV / İntranazal Nalokson + Balon-Valf-Maske', srv: 'Acil Resüsitasyon', radType: 'chest', radTitle: 'RESÜSİTASYON MONİTÖRÜ',
+      comp: 'Arkadaşı baygın halde getirdi; neredeyse hiç nefes almıyor ve dudakları morarmış!',
+      vit: 'TA: 88/54 | Nabız: 56 | Solunum: 5/dk! | SpO2: %78!', exam: 'Bilinç kapalı, belirgin solunum depresyonu ve siyanoz.', pupil: 'İğne ucu (TOPLU İĞNE MİYOZİS)!',
+      rad: 'Opioid Toksidromu (Koma + Bradipne + Miyozis)!', labs: 'Kan Gazı: pCO2 68 mmHg (Solunumsal asidoz).', hint: 'Opioid triadı! Hemen Nalokson müdahalesi uygula.' },
+    { diag: 'Klasik / Egzersiz Sıcak Çarpması (Heat Stroke)', triage: 'red', action: 'treat', mg: 'decon', treat: 'Hızlı Evaporatif Soğutma + Buz Paketi + IV Sıvı', srv: 'Acil Resüsitasyon', radType: 'brain', radTitle: 'VÜCUT ISIS & KLİNİK TAKİP',
+      comp: 'Aydın sıcağında öğlen tarlada çalışırken birden sayıklamaya başlayıp yere yığıldı!',
+      vit: 'Ateş: 41.4°C! | TA: 86/50 | Nabız: 144 | SpO2: %94', exam: 'Cilt alev gibi sıcak ve kuru; belirgin deliryum/konfüzyon!', pupil: 'İzokorik.',
+      rad: 'Santral sinir sistemi disfonksiyonu + >40.5°C hipertermi!', labs: 'CK: 8.400 | Kreatinin: 2.1 | Laktat: 4.8', hint: 'Ateş düşürücü (parasetamol) işe yaramaz! Hemen aktif fiziksel soğutma uygula.' }
   ],
   neuro: [
     { diag: 'Akut İskemik İnme (İlk 4.5 Saat)', triage: 'red', action: 'admit', srv: 'Nöroloji / Beyin Cerrahi', radType: 'brain', radTitle: 'KONTRATSIZ BEYİN BT',
@@ -167,7 +203,19 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Gerilim Tipi Baş Ağrısı', triage: 'green', action: 'discharge', srv: 'Nöroloji / Beyin Cerrahi', radType: 'brain', radTitle: 'FİZİK MUAYENE',
       comp: 'Uykusuzluktan başımın etrafını mengene gibi sıkan hafif ağrım var, bulantı veya ateş yok.',
       vit: 'TA: 120/76 | Ateş: 36.6°C', exam: 'Nörolojik muayene normal.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Kırmızı bayrak yok. Basit analjezikle taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Kırmızı bayrak yok. Basit analjezikle taburcu et.' },
+    { diag: 'Wernicke Ensefalopatisi', triage: 'red', action: 'treat', mg: 'iv', treat: 'Glukozdan ÖNCE Yüksek Doz IV Tiamin (B1)', srv: 'Nöroloji / Beyin Cerrahi', radType: 'brain', radTitle: 'BEYİN MRG',
+      comp: 'Uzun süreli yetersiz beslenme sonrası çift görmeye, dengesiz yürümeye ve nerede olduğunu karıştırmaya başladı!',
+      vit: 'TA: 114/70 | Nabız: 102 | Kan Şekeri: 72', exam: 'Konfüzyon + Oftalmopleji (6. sinir felci/nistagmus) + Ataksi triadı!', pupil: 'İzokorik.',
+      rad: 'Beyin MR: Mamiller cisimciklerde ve periakuaduktal bölgede sinyal artışı!', labs: 'Tiamin (B1) düzeyi çok düşük.', hint: 'DİKKAT: Glukoz vermeden ÖNCE yüksek doz IV Tiamin uygula!' },
+    { diag: 'Serebral Venöz Sinüs Trombozu', triage: 'red', action: 'admit', srv: 'Nöroloji / Beyin Cerrahi', radType: 'angio', radTitle: 'BEYİN BT VENOGRAFİ',
+      comp: '26 yaşında kadın hastayım, doğum kontrol hapı kullanıyorum; 3 gündür artan baş ağrısı ve nöbet geçirdim!',
+      vit: 'TA: 138/84 | Nabız: 96 | Göz Dibi: Papilödem (+)', exam: 'Bilateral papilödem ve sağ elde hafif parezi.', pupil: 'İzokorik.',
+      rad: 'BT Venografi: Superior sagital sinüste BOŞ DELTA (Empty Delta) işareti!', labs: 'D-Dimer: 3.600 | Trombofili paneli istendi.', hint: 'Genç kadın + OKS + Boş Delta bulgusu = Venöz Sinüs Trombozu! Antikoagülasyon için Nörolojiye yatır.' },
+    { diag: 'Trigeminal Nevralji', triage: 'green', action: 'discharge', srv: 'Nöroloji / Beyin Cerrahi', radType: 'brain', radTitle: 'NÖROLOJİK MUAYENE',
+      comp: 'Yüzümü yıkarken veya dişimi fırçalarken sağ yanağıma saniyeler süren elektrik çarpar gibi şimşek ağrısı giriyor.',
+      vit: 'TA: 122/76 | Ateş: 36.6°C', exam: 'V2-V3 dermatomunda tetik nokta; nörolojik defisit veya duyu kaybı YOK.', pupil: 'İzokorik.',
+      rad: 'Kırmızı bayrak yok (poliklinik MR planlandı).', labs: 'Gerekmedi.', hint: 'Klasik Trigeminal Nevralji! Karbamazepin reçete edip taburcu et.' }
   ],
   ortho: [
     { diag: 'Akut Kompartman Sendromu', triage: 'red', action: 'admit', srv: 'Ortopedi', radType: 'leg', radTitle: 'KOMPARTMAN BASINCI',
@@ -186,7 +234,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Sağ dizim şişti, kızardı, ateşle birlikte milim bile oynatamıyorum!',
       vit: 'Ateş: 39.1°C | Nabız: 114', exam: 'Dizde ısı artışı ve şiddetli hareket kısıtlılığı.', pupil: 'İzokorik.',
       rad: 'Yoğun eklem içi efüzyon.', labs: 'Artrosentez WBC: 88.000/mm3!', hint: 'Septik Artrit! Eklem yıkaması için Ortopediye yatır.' },
-    { diag: 'Posterior Diz Çıkığı', triage: 'red', action: 'admit', srv: 'Ortopedi', radType: 'leg', radTitle: 'DİZ GRAFİSİ & ANJİYO',
+    { diag: 'Posterior Diz Çıkığı', triage: 'red', action: 'admit', srv: 'Ortopedi', radType: 'angio', radTitle: 'DİZ GRAFİSİ & ANJİYO',
       comp: 'Kazada dizim yerinden çıktı ve ayağım soğudu!',
       vit: 'TA: 105/68 | Ayak Nabzı: YOK!', exam: 'Dizde deformite, ayak soluk.', pupil: 'İzokorik.',
       rad: 'Posterior diz çıkığı + popliteal arter oklüzyonu!', labs: 'Pre-op hazır.', hint: 'Damar yaralanması var! Acil Ortopediye yatır.' },
@@ -209,14 +257,26 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Grade 1 Ayak Bileği Burkulması', triage: 'green', action: 'discharge', srv: 'Ortopedi', radType: 'leg', radTitle: 'OTTAWA MUAYENESİ',
       comp: 'Kaldırımdan inerken bileğim burkuldu; üzerine basıp 4 adım yürüyebiliyorum.',
       vit: 'TA: 118/74 | Nabız: 76', exam: 'Kemik hassasiyeti yok (Ottawa negatif).', pupil: 'İzokorik.',
-      rad: 'Grafi gerekmedi.', labs: 'Gerekmedi.', hint: 'RICE + elastik bandaj ile taburcu et.' }
+      rad: 'Grafi gerekmedi.', labs: 'Gerekmedi.', hint: 'RICE + elastik bandaj ile taburcu et.' },
+    { diag: 'Skafoid (Naviküler) Kırığı', triage: 'yellow', action: 'treat', mg: 'fracture', treat: 'Başparmak Destekli Kısa Kol Atel/Alçı', srv: 'Ortopedi', radType: 'leg', radTitle: 'EL BİLEĞİ SKAFOİD GRAFİSİ',
+      comp: 'Açık elimin üzerine düştüm, başparmağımın kökündeki çukur kısma basınca çok acıyor!',
+      vit: 'TA: 124/78 | Distal Dolaşım: Normal', exam: 'Anatomik ENFİYE ÇUKURU (Snuffbox) hassasiyeti ve aksiyel yüklenmeyle ağrı POZİTİF!', pupil: 'İzokorik.',
+      rad: 'İlk grafide silik hat — gizli skafoid kırığı (Avasküler nekroz riski)!', labs: 'Gerekmedi.', hint: 'Enfiye çukuru hassas! Grafi normal görünse bile başparmak destekli alçıya al.' },
+    { diag: 'Aşil Tendon Rüptürü', triage: 'yellow', action: 'admit', srv: 'Ortopedi', radType: 'leg', radTitle: 'AYAK BİLEĞİ USG',
+      comp: 'Halı sahada depar atarken baldırımın arkasından birisi tekme atmış gibi "pat" diye ses geldi, parmak ucuna yükselemiyorum!',
+      vit: 'TA: 132/82 | Nabız: 88', exam: 'Tendon trasesinde boşluk + THOMPSON TESTİ POZİTİF (baldır sıkılınca ayak oynamıyor)!', pupil: 'İzokorik.',
+      rad: 'USG: Aşil tendonunda tam kat rüptür!', labs: 'Pre-op rutin normal.', hint: 'Thompson testi pozitif = Aşil Rüptürü! Cerrahi/Ortopediye yatır.' },
+    { diag: 'Klavikula Orta Şaft Kırığı (Komplike Olmayan)', triage: 'green', action: 'discharge', srv: 'Ortopedi', radType: 'chest', radTitle: 'KLAVİKULA AP GRAFİSİ',
+      comp: 'Bisikletten omzumun üzerine düştüm, köprücük kemiğimin üzerinde ağrılı şişlik var.',
+      vit: 'TA: 120/76 | Nabız: 82 | SpO2: %99', exam: 'Cilt sağlam (çadırlaşma yok), brakiyal pleksus ve radyal nabız tamamen sağlam.', pupil: 'İzokorik.',
+      rad: 'Klavikula orta 1/3 non-deplase kapalı kırık; pnömotoraks yok.', labs: 'Gerekmedi.', hint: 'Nörovasküler ve cilt sağlam! Omuz askısı + analjezik reçete edip taburcu et.' }
   ],
   peds: [
-    { diag: 'Akut Epiglottit (Çocuk Acil)', triage: 'red', action: 'admit', srv: 'Pediatri', radType: 'chest', radTitle: 'YAN BOYUN GRAFİSİ',
+    { diag: 'Akut Epiglottit (Çocuk Acil)', triage: 'red', action: 'admit', srv: 'Pediatri', radType: 'neck', radTitle: 'YAN BOYUN GRAFİSİ',
       comp: '4 yaşındaki oğlumun ateşi 40 oldu, ağzından salya akıyor ve öne eğilip boğulur gibi nefes alıyor!',
       vit: 'Ateş: 39.9°C | Nabız: 148 | SpO2: %89', exam: 'Tripod pozisyonu + salya akması.', pupil: 'İzokorik.',
       rad: 'BAŞPARMAK İŞARETİ (Thumbprint Sign)!', labs: 'Acil hava yolu.', hint: 'Boğazına abeslangla bakma! Pediatri yoğun bakıma yatır.' },
-    { diag: 'İnvajinasyon (Çilek Jölesi Dışkı)', triage: 'red', action: 'admit', srv: 'Pediatri', radType: 'leg', radTitle: 'BATIN USG',
+    { diag: 'İnvajinasyon (Çilek Jölesi Dışkı)', triage: 'red', action: 'admit', srv: 'Pediatri', radType: 'abdomen', radTitle: 'BATIN USG',
       comp: '10 aylık bebeğim bacaklarını karnına çekip ağlıyor, bezinde çilek jölesi gibi kanlı kaka var!',
       vit: 'Ateş: 37.6°C | Nabız: 144', exam: 'Sağ üst kadranda sucuk şeklinde kitle!', pupil: 'İzokorik.',
       rad: 'HEDEF TAHTASI (Target Sign) görünümü!', labs: 'WBC: 14.200', hint: 'İnvajinasyon! Pediatriye yatır.' },
@@ -232,7 +292,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: '5 yaşındaki çocuğumun ateşi 40 oldu, bacaklarında basmakla solmayan mor lekeler yayıldı!',
       vit: 'Ateş: 40.1°C | TA: 70/38 | Nabız: 162', exam: 'Solmayan peteşi/purpura + şok!', pupil: 'İzokorik.',
       rad: 'Klinik acil.', labs: 'Trombosit: 42.000 | Laktat: 6.1', hint: 'IV Seftriakson + sıvı ile Pediatriye yatır!' },
-    { diag: 'Hipertrofik Pilor Stenozu', triage: 'yellow', action: 'admit', srv: 'Pediatri', radType: 'leg', radTitle: 'BATIN USG',
+    { diag: 'Hipertrofik Pilor Stenozu', triage: 'yellow', action: 'admit', srv: 'Pediatri', radType: 'abdomen', radTitle: 'BATIN USG',
       comp: '5 haftalık erkek bebeğim her beslenmeden sonra safrasız fışkırır kusuyor ve sürekli aç!',
       vit: 'Nabız: 138 | Dehidratasyon', exam: 'Epigastriumda ZEYTİN (Olive) kitle!', pupil: 'İzokorik.',
       rad: 'Pilor kas kalınlığı 4.5 mm!', labs: 'Hipokloremik metabolik alkaloz!', hint: 'Pediatri / Çocuk Cerrahisine yatır.' },
@@ -240,7 +300,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: '6 gündür düşmeyen 39.5 ateşi var; gözleri kıpkırmızı, dudakları çilek gibi ve elleri şiş!',
       vit: 'Ateş: 39.4°C | Nabız: 142', exam: 'Çilek dili, konjonktivit, servikal LAP.', pupil: 'İzokorik.',
       rad: 'Koroner arter anevrizması riski.', labs: 'CRP: 140 | Trombosit: 680.000!', hint: 'IVIG + Aspirin için Pediatriye yatır!' },
-    { diag: 'Akut Krup', triage: 'yellow', action: 'treat', mg: 'iv', treat: 'Tek Doz Deksametazon + Nebülize Adrenalin', srv: 'Pediatri', radType: 'chest', radTitle: 'ÖN-ARKA BOYUN GRAFİSİ',
+    { diag: 'Akut Krup', triage: 'yellow', action: 'treat', mg: 'iv', treat: 'Tek Doz Deksametazon + Nebülize Adrenalin', srv: 'Pediatri', radType: 'neck', radTitle: 'ÖN-ARKA BOYUN GRAFİSİ',
       comp: '2 yaşındaki oğlum gece havlar tarzda kuru öksürük ve ıslık sesiyle uyandı!',
       vit: 'Ateş: 38.1°C | SpO2: %94', exam: 'İnspiratuar stridor; salya akması YOK.', pupil: 'İzokorik.',
       rad: 'ÇAN KULESİ (Steeple Sign) görünümü!', labs: 'Viral.', hint: 'Deksametazon + Nebülize Adrenalin uygula.' },
@@ -248,17 +308,29 @@ const SPECIALTY_BLUEPRINTS = {
       comp: '18 aylık bebeğim 39.2 ateşle 2 dk nöbet geçirdi, şimdi uyandı ve gülüyor!',
       vit: 'Ateş: 39.1°C | SpO2: %99', exam: 'Fokal bulgu yok, ense sertliği yok.', pupil: 'İzokorik.',
       rad: 'Gerekmedi.', labs: 'Rutin tetkik gerekmez.', hint: 'Basit febril konvülziyon! Ateşi düşür ve gözlemle.' },
-    { diag: 'Hafif Viral Gastroenterit', triage: 'green', action: 'discharge', srv: 'Pediatri', radType: 'leg', radTitle: 'FİZİK MUAYENE',
+    { diag: 'Hafif Viral Gastroenterit', triage: 'green', action: 'discharge', srv: 'Pediatri', radType: 'abdomen', radTitle: 'FİZİK MUAYENE',
       comp: '4 yaşındaki kızım 4 kez sulu kaka yaptı ama su içebiliyor ve keyfi yerinde.',
       vit: 'Ateş: 37.4°C | Gözyaşı Mevcut', exam: 'Mukozalar nemli, dehidratasyon yok.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'ORS sıvısı önerip taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'ORS sıvısı önerip taburcu et.' },
+    { diag: 'Akut Bronşiolit (RSV — Süt Çocuğu)', triage: 'yellow', action: 'admit', srv: 'Pediatri', radType: 'chest', radTitle: 'AKCİĞER GRAFİSİ',
+      comp: '6 aylık bebeğim iki gündür burun akıntısıyla başladı, şimdi hızlı nefes alıyor, kaburgaları içeri çekiliyor ve ememiyor!',
+      vit: 'Ateş: 37.9°C | Solunum: 64/dk | SpO2: %88!', exam: 'Burun kanadı solunumu, subkostal çekilme ve yaygın ekspiratuar ronküs/wheezing.', pupil: 'İzokorik.',
+      rad: 'Akciğerlerde havalanma artışı (hiperinflasyon) ve peribronşiyal kalınlaşma!', labs: 'RSV Hızlı Antijen: POZİTİF.', hint: 'SpO2 %88 ve beslenemeyen süt çocuğu! Nemli O2 & hidrasyon için Pediatriye yatır.' },
+    { diag: 'Akut Testis Torsiyonu (Adölesan Acil)', triage: 'red', action: 'admit', srv: 'Pediatri', radType: 'abdomen', radTitle: 'SKROTAL RENKLİ DOPPLER USG',
+      comp: '14 yaşındaki oğlum 2 saat önce uykudan ani şiddetli kasık/skrotum ağrısı ve kusmayla uyandı!',
+      vit: 'Ateş: 36.8°C | Nabız: 112 | TA: 124/76', exam: 'Sağ testis yüksek/transvers yerleşimli, KREMASTER REFLEKSİ KAYIP, Prehn bulgusu negatif!', pupil: 'İzokorik.',
+      rad: 'Skrotal Doppler USG: Sağ testiste KAN AKIMI YOK!', labs: 'İdrar tetkiki tamamen normal.', hint: 'İlk 6 saat altın pencere! Acil detorsiyon için Pediatri / Çocuk Cerrahisine yatır.' },
+    { diag: 'Kızıl (Skarlatina — GAS)', triage: 'green', action: 'discharge', srv: 'Pediatri', radType: 'neck', radTitle: 'HIZLI STREP TESTİ',
+      comp: '7 yaşındaki kızımın dün boğazı ağrıyordu, bugün gövdesinde zımpara kağıdı gibi pütürlü kızarıklık çıktı; sıvı alımı iyi.',
+      vit: 'Ateş: 38.2°C | Nabız: 108 | SpO2: %99', exam: 'Eksüdatif tonsillit, çilek dili, Pastia çizgileri ve zımpara kağıdı döküntü.', pupil: 'İzokorik.',
+      rad: 'Gerekmedi.', labs: 'Hızlı Grup A Streptokok (GAS) Antijen Testi: POZİTİF!', hint: 'Genel durum iyi, komplike olmayan Kızıl! Antibiyotik reçete edip taburcu et.' }
   ],
   ent: [
-    { diag: 'Peritonsiller Apse (Quinsy)', triage: 'red', action: 'admit', srv: 'KBB', radType: 'brain', radTitle: 'BOYUN BT',
+    { diag: 'Peritonsiller Apse (Quinsy)', triage: 'red', action: 'admit', srv: 'KBB', radType: 'neck', radTitle: 'BOYUN BT',
       comp: 'Boğaz ağrım 4 gündür arttı, ağzımı açamıyorum ve sesim sıcak patates yutmuş gibi boğuk!',
       vit: 'Ateş: 39.0°C | Trismus: POZİTİF', exam: 'Sağ tonsil itilmiş, uvula sola deviye!', pupil: 'İzokorik.',
       rad: '3.5 cm peritonsiller apse!', labs: 'WBC: 19.400', hint: 'Drenaj için KBB’ye yatır.' },
-    { diag: 'Ludwig Anjini', triage: 'red', action: 'admit', srv: 'KBB', radType: 'chest', radTitle: 'BOYUN BT & HAVA YOLU',
+    { diag: 'Ludwig Anjini', triage: 'red', action: 'admit', srv: 'KBB', radType: 'neck', radTitle: 'BOYUN BT & HAVA YOLU',
       comp: 'Çenemin altı taş gibi şişti ve dilim yukarı doğru itilip nefesimi tıkıyor!',
       vit: 'Ateş: 39.3°C | SpO2: %89', exam: 'Submandibular odunsu sertlik + dil elevasyonu!', pupil: 'İzokorik.',
       rad: 'Ağız tabanında flegmon ve hava yolu daralması!', labs: 'WBC: 23.800', hint: 'Acil hava yolu güvenliği için KBB’ye yatır.' },
@@ -293,10 +365,22 @@ const SPECIALTY_BLUEPRINTS = {
     { diag: 'Buşon (Kulak Kiri)', triage: 'green', action: 'discharge', srv: 'KBB', radType: 'brain', radTitle: 'OTOSKOPİ',
       comp: 'Denize girdikten sonra sol kulağım tıkandı, ağrı yok.',
       vit: 'TA: 118/74', exam: 'Dış kulak yolunu tıkayan koyu serümen.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Gliserin damla yazıp taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Gliserin damla yazıp taburcu et.' },
+    { diag: 'Malign (Nekrotizan) Eksternal Otit', triage: 'red', action: 'admit', srv: 'KBB', radType: 'brain', radTitle: 'TEMPORAL KEMİK BT',
+      comp: '68 yaşındayım ve şeker hastasıyım; sol kulağımda geceleri uyutmayan korkunç ağrı, akıntı ve yüzümde hafif kayma başladı!',
+      vit: 'Ateş: 38.4°C | Kan Şekeri: 340 | Tragus Çok Hassas', exam: 'Dış kulak yolunda GRANÜLASYON DOKUSU + 7. kraniyal sinir parezisi!', pupil: 'İzokorik.',
+      rad: 'Temporal BT: Kafa tabanı osteomiyeliti ve kemik erozyonu!', labs: 'Kültür: Pseudomonas aeruginosa | ESR: 96', hint: 'Yaşlı diyabetik + granülasyon dokusu = Malign Eksternal Otit! IV anti-psödomonal tedavi için KBB’ye yatır.' },
+    { diag: 'ACE İnhibitörü İlişkili Larenks Anjiyoödemi', triage: 'red', action: 'admit', srv: 'KBB', radType: 'neck', radTitle: 'FİBEROPTİK LARİNGOSKOPİ',
+      comp: 'Tansiyon ilacımı yeni değiştirdim; kaşıntı veya döküntüm yok ama dudağım ve dilim hızla şişti, sesim kısıldı!',
+      vit: 'TA: 148/90 | Nabız: 112 | SpO2: %91', exam: 'Ürtikersiz izole dudak/dil/uvula ödemi + inspiratuar stridor! (Antihistaminiğe yanıtsız)', pupil: 'İzokorik.',
+      rad: 'Laringoskopi: Belirgin supraglottik / aritenoid ödem!', labs: 'Bradikinin aracılı anjiyoödem.', hint: 'Hava yolu kapanabilir! İlacı kesip acil hava yolu gözlemi için KBB’ye yatır.' },
+    { diag: 'Akut Otitis Media (Komplike Olmayan)', triage: 'green', action: 'discharge', srv: 'KBB', radType: 'brain', radTitle: 'OTOSKOPİ',
+      comp: 'Üst solunum yolu enfeksiyonu sonrası dün gece sağ kulağımda zonklayıcı ağrı başladı.',
+      vit: 'Ateş: 38.1°C | Nabız: 88', exam: 'Sağ timpanik zar bombeli, hiperemik ve hareketsiz; mastoid hassasiyeti YOK.', pupil: 'İzokorik.',
+      rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'Mastoidit yok, komplike olmayan AOM! Uygun antibiyotik + analjezik reçete edip taburcu et.' }
   ],
   surg: [
-    { diag: 'Akut Apandisit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'BATIN USG',
+    { diag: 'Akut Apandisit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'BATIN USG',
       comp: 'Dün göbeğim ağrıyordu bugün sağ alt karnıma indi, iştahım kesildi ve kustum.',
       vit: 'Ateş: 37.9°C | Nabız: 102', exam: 'McBurney defans, rebound ve Rovsing POZİTİF!', pupil: 'İzokorik.',
       rad: '11 mm inflame apendiks!', labs: 'WBC: 16.400', hint: 'Genel Cerrahiye yatır.' },
@@ -304,27 +388,27 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Mide ülserim vardı, 1 saat önce karnımda bıçak saplanır gibi ani ağrı başladı!',
       vit: 'TA: 95/60 | Nabız: 124', exam: 'TAHTA KARIN (yaygın rijidite)!', pupil: 'İzokorik.',
       rad: 'Sağ diyafram altında SERBEST HAVA (Pnömoperitoneum)!', labs: 'WBC: 18.900', hint: 'Acil laparotomi için Genel Cerrahiye yatır.' },
-    { diag: 'Akut Mezenter İskemisi', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'brain', radTitle: 'BATIN BT ANJİYO',
+    { diag: 'Akut Mezenter İskemisi', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'angio', radTitle: 'BATIN BT ANJİYO',
       comp: 'Kalp ritim bozukluğum var; korkunç göbek ağrım var ama karnıma basınca o kadar acımıyor!',
       vit: 'TA: 92/58 | Nabız: 128 (AF)', exam: 'Muayeneyle orantısız şiddetli ağrı!', pupil: 'İzokorik.',
       rad: 'SMA proksimalinde trombüs!', labs: 'Laktat: 6.8 mmol/L!', hint: 'Mezenter iskemisi! Genel Cerrahiye yatır.' },
-    { diag: 'Strangüle İnguinal Herni', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'KASIK USG & GRAFİ',
+    { diag: 'Strangüle İnguinal Herni', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'KASIK USG & GRAFİ',
       comp: 'Kasık fıtığım içeri girmiyor, üzeri kızardı ve safralı kusuyorum!',
       vit: 'Ateş: 38.4°C | Nabız: 118', exam: 'İrredüktabl, hiperemik hassas kitle.', pupil: 'İzokorik.',
       rad: 'Hava-sıvı seviyeleri (İleus).', labs: 'Laktat: 3.4', hint: 'Zorla itme, acil Genel Cerrahiye yatır.' },
-    { diag: 'Akut Kolanjit (Reynolds)', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'HEPATOBİLİYER USG',
+    { diag: 'Akut Kolanjit (Reynolds)', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'HEPATOBİLİYER USG',
       comp: 'Safra taşım vardı; 39.5 ateş, sağ üst karın ağrısı ve gözlerimde sarılık başladı!',
       vit: 'Ateş: 39.5°C | TA: 85/50 | Nabız: 130', exam: 'Skleral ikter + Murphy (+) + konfüzyon.', pupil: 'İzokorik.',
       rad: 'Koledok 14 mm genişlemiş ve distalde taş!', labs: 'Bilirubin: 8.4 | WBC: 21.000', hint: 'Acil ERCP için Genel Cerrahiye yatır.' },
-    { diag: 'Akut Biliyer Pankreatit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'BATIN USG',
+    { diag: 'Akut Biliyer Pankreatit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'BATIN USG',
       comp: 'Yağlı yemek sonrası sırtıma kuşak tarzında vuran şiddetli ağrı ve durmayan kusmam var!',
       vit: 'TA: 108/66 | Nabız: 114', exam: 'Epigastrik hassasiyet.', pupil: 'İzokorik.',
       rad: 'Safra taşları + ödemli pankreas.', labs: 'Lipaz: 2.100 U/L (>3 kat)!', hint: 'Agresif hidrasyon için Genel Cerrahiye yatır.' },
-    { diag: 'Akut Kolesistit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'BATIN USG',
+    { diag: 'Akut Kolesistit', triage: 'yellow', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'BATIN USG',
       comp: '6 saattir sağ kaburgamın altında geçmeyen ağrı, bulantı ve ateşim var!',
       vit: 'Ateş: 38.3°C | Nabız: 100', exam: 'Murphy bulgusu POZİTİF!', pupil: 'İzokorik.',
       rad: 'Safra kesesi duvarı 6 mm + impakte taş!', labs: 'WBC: 14.900', hint: 'Genel Cerrahiye yatır.' },
-    { diag: 'Dalak Rüptürü (Kehr +)', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'chest', radTitle: 'FAST USG',
+    { diag: 'Dalak Rüptürü (Kehr +)', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'FAST USG',
       comp: 'Bisikletten düşüp sol böğrümü çarptım, sol omzumun ucuna ağrı vuruyor ve başım dönüyor!',
       vit: 'TA: 80/48 | Nabız: 136', exam: 'Sol üst kadran hassasiyeti + Kehr bulgusu.', pupil: 'İzokorik.',
       rad: 'FAST USG: Batında bol serbest sıvı!', labs: 'Hb: 8.1 g/dL!', hint: 'Acil splenektomi için Genel Cerrahiye yatır.' },
@@ -332,45 +416,104 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Dünden beri makatımda aniden çıkan mor renkli çok ağrılı şişlik var!',
       vit: 'TA: 132/82 | Ateş: 36.7°C', exam: '1.5 cm gergin tromboze eksternal hemoroid.', pupil: 'İzokorik.',
       rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'İlk 72 saatte lokal eksizyon yap!' },
-    { diag: 'Fonksiyonel Dispepsi / Gastrit', triage: 'green', action: 'discharge', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'FİZİK MUAYENE',
+    { diag: 'Fonksiyonel Dispepsi / Gastrit', triage: 'green', action: 'discharge', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'FİZİK MUAYENE',
       comp: 'Açken mide kazınması oluyor; kilo kaybı, kanama veya siyah dışkı yok.',
       vit: 'TA: 118/74 | Ateş: 36.6°C', exam: 'Batın rahat, melena yok.', pupil: 'İzokorik.',
-      rad: 'Gerekmedi.', labs: 'Hb: 14.1', hint: 'PPI reçete edip taburcu et.' }
+      rad: 'Gerekmedi.', labs: 'Hb: 14.1', hint: 'PPI reçete edip taburcu et.' },
+    { diag: 'Sigmoid Volvulus', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'AYAKTA DİREKT KARIN GRAFİSİ',
+      comp: '74 yaşındayım; 3 gündür gaz ve dışkı çıkaramıyorum, karnım davul gibi şişti ve bulantım başladı!',
+      vit: 'TA: 104/66 | Nabız: 114 | Ateş: 37.5°C', exam: 'Masif asimetrik abdominal distansiyon ve timpanizm.', pupil: 'İzokorik.',
+      rad: 'ADKG: Pelvisten sağ üst kadrana uzanan dev KAHVE ÇEKİRDEĞİ (Coffee Bean) işareti!', labs: 'Laktat: 2.8 | WBC: 13.500', hint: 'Kahve çekirdeği işareti = Sigmoid Volvulus! Endoskopik detorsiyon/cerrahi için Genel Cerrahiye yatır.' },
+    { diag: 'Akut Üst GİS Kanaması (Melena & Hematemez)', triage: 'red', action: 'admit', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'ENDOSKOPİ HAZIRLIK & LAB',
+      comp: 'Sabah kahve telvesi gibi kustum, iki kez katran gibi simsiyah kötü kokulu dışkıladım, ayağa kalkınca gözüm kararıyor!',
+      vit: 'TA: 84/50! | Nabız: 126 | Ortostatik Hipotansiyon (+)', exam: 'Cilt soluk, soğuk terleme, rektal tuşede MELENA pozitif!', pupil: 'İzokorik.',
+      rad: 'Acil üst GİS endoskopi ve kan transfüzyonu endikasyonu!', labs: 'Hb: 7.2 g/dL! | Üre/Kreatinin oranı artmış!', hint: 'Masif Üst GİS kanaması! Çift damar yolu, IV PPI ve endoskopi için Genel Cerrahiye yatır.' },
+    { diag: 'Akut Anal Fissür', triage: 'green', action: 'discharge', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'ANAL MUAYENE',
+      comp: 'Kabızlık döneminden beri dışkılama sırasında cam kesiği gibi batıcı ağrı ve peçetede çizgi şeklinde parlak kırmızı kan oluyor.',
+      vit: 'TA: 118/74 | Ateş: 36.6°C', exam: 'Saat 6 hizasında (posterior orta hat) yüzeyel mukozal yırtık; apse veya kitle yok.', pupil: 'İzokorik.',
+      rad: 'Gerekmedi.', labs: 'Hb: 13.8', hint: 'Klasik akut anal fissür! Oturma banyosu, laksatif ve topikal nitrat kremi reçete edip taburcu et.' }
   ]
 };
 
-/* 320 Uzmanlık Vakası + 20 Özel Etik/Salgın/Beyaz Kod Vakası = 340 BENZERSİZ VAKA */
+/* 416 Uzmanlık Vakası (104 Klinik Şablon x 4) + 24 Özel Etik/Salgın/Beyaz Kod/Sahte Rapor Vakası = 440 VAKA */
 function buildAllCases() {
   const list = [];
-  const firstNames = ['Ahmet','Fatma','Mehmet','Ayşe','Mustafa','Emine','Ali','Zeynep','Hasan','Elif','Murat','Selin','Kaan','Bora','İrem','Tolga','Deniz','Ceren','Burak','Merve','Onur','Ebru','Serkan','Gülşen','Yusuf','Seda','Emre','Büşra','Hakan','Derya','Tarık','Aslı','Cem','Nihal','Volkan','Pınar','Sinan','Özge','Erkan','Gamze'];
+  const maleNames = ['Ahmet','Mehmet','Mustafa','Ali','Hasan','Murat','Kaan','Bora','Tolga','Burak','Onur','Serkan','Yusuf','Emre','Hakan','Tarık','Cem','Volkan','Sinan','Erkan'];
+  const femaleNames = ['Fatma','Ayşe','Emine','Zeynep','Elif','Selin','İrem','Ceren','Merve','Ebru','Gülşen','Seda','Büşra','Derya','Aslı','Nihal','Pınar','Özge','Gamze','Deniz'];
+  const allFirstNames = maleNames.flatMap((m, i) => [m, femaleNames[i]]);
   const lastNames = ['Yılmaz','Kaya','Demir','Çelik','Şahin','Yıldız','Aydın','Öztürk','Arslan','Doğan'];
   const contexts = ['Nöbetin yoğun saatinde sedyeyle getirildi.','Yakınlarının kolunda başvurdu.','112 Acil ekibi teslim etti.','Gece yarısı şikâyetleri şiddetlenince gelmiş.'];
+
+  function parseDemographicHints(compText, specKey, fallbackAge) {
+    const t = compText || '';
+    let gender = null;
+    if (/\b(oğlum|erkek bebeğim|testis)\b/i.test(t)) gender = 'M';
+    else if (/\b(kızım|kadın hastayım|doğum kontrol)\b/i.test(t)) gender = 'F';
+
+    let ageNum = fallbackAge;
+    let ageLabel = String(fallbackAge);
+
+    const mWeek = t.match(/\b(\d{1,2})\s*haftalık\b/i);
+    const mMonth = t.match(/\b(\d{1,2})\s*aylık\b/i);
+    const mYear = t.match(/\b(\d{1,3})\s*(?:yaşında|yaşındaki|yaşındayım)\b/i);
+
+    if (mWeek) {
+      ageNum = 0;
+      ageLabel = `${mWeek[1]} Haftalık`;
+    } else if (mMonth) {
+      ageNum = Math.floor(parseInt(mMonth[1], 10) / 12);
+      ageLabel = `${mMonth[1]} Aylık`;
+    } else if (mYear) {
+      ageNum = parseInt(mYear[1], 10);
+      ageLabel = String(ageNum);
+    } else if (specKey === 'peds') {
+      ageNum = Math.min(11, Math.max(1, fallbackAge));
+      ageLabel = String(ageNum);
+    }
+    return { gender, ageNum, ageLabel };
+  }
 
   let gid = 1;
   Object.keys(SPECIALTY_BLUEPRINTS).forEach((specKey, sIdx) => {
     const bps = SPECIALTY_BLUEPRINTS[specKey];
     for (let v = 0; v < 4; v++) {
       bps.forEach((bp, bIdx) => {
-        const idx = v * 10 + bIdx;
-        const fn = firstNames[(idx + sIdx * 3) % firstNames.length];
+        const idx = v * bps.length + bIdx;
+        const fallbackAge = specKey === 'peds' ? (1 + ((idx * 3 + v) % 11)) : (21 + ((idx * 7 + v * 5 + sIdx * 3) % 58));
+        const demo = parseDemographicHints(bp.comp, specKey, fallbackAge);
+
+        let fn;
+        if (demo.gender === 'M') fn = maleNames[(idx + sIdx * 3) % maleNames.length];
+        else if (demo.gender === 'F') fn = femaleNames[(idx + sIdx * 3) % femaleNames.length];
+        else fn = allFirstNames[(idx + sIdx * 3) % allFirstNames.length];
         const ln = lastNames[(idx + v * 2 + sIdx) % lastNames.length];
-        const age = specKey === 'peds' ? (1 + ((idx * 3 + v) % 11)) : (21 + ((idx * 7 + v * 5 + sIdx * 3) % 58));
+
+        // Gerçekçi E-Nabız alerji kaydı (reçetede aktif kontrol edilir)
+        let allergyTag = null;
+        let enabizText = 'Bilinen ilaç alerjisi yok.';
+        if (idx % 6 === 0) {
+          allergyTag = 'penisilin';
+          enabizText = 'DİKKAT: PENİSİLİN / BETA-LAKTAM ALERJİSİ (Anafilaksi öyküsü)! Amoksisilin kontrendike!';
+        } else if (idx % 6 === 3) {
+          allergyTag = 'nsaii';
+          enabizText = 'DİKKAT: NSAİİ (İbuprofen / Diklofenak) HASSASİYETİ & Mide Kanaması öyküsü!';
+        }
 
         list.push({
-          id: `vaka_${gid++}_${specKey}`, spec: specKey, name: `${fn} ${ln} (${age})`, triage: bp.triage,
-          pitch: specKey === 'peds' ? 420 : (age > 55 ? 210 : 310),
+          id: `vaka_${gid++}_${specKey}`, spec: specKey, name: `${fn} ${ln} (${demo.ageLabel})`, age: demo.ageNum, triage: bp.triage,
+          pitch: (specKey === 'peds' && demo.ageNum <= 12) ? 420 : (demo.ageNum > 55 ? 210 : 310),
           appearance: {
             skin: (idx + v) % 2 === 0 ? '#f1c2a5' : '#d8a484',
-            hair: age > 55 ? '#ced4da' : (idx % 3 === 0 ? '#4a3222' : '#1f1610'),
+            hair: demo.ageNum > 55 ? '#ced4da' : (idx % 3 === 0 ? '#4a3222' : '#1f1610'),
             shirt: ['#1971c2','#2f9e44','#d6336c','#e67700','#5f3dc4','#0ca678','#c92a2a','#364fc7'][(idx + sIdx) % 8],
             flush: bp.triage === 'red', sweat: bp.triage !== 'green',
-            cyanosis: bp.vit.includes('82') || bp.vit.includes('83') || bp.vit.includes('84'),
-            pupils: bp.pupil.includes('ANİZOKORİ') ? 'anisocoria' : (bp.pupil.includes('Miyozis') ? 'miosis' : (bp.pupil.includes('dilate') ? 'midriasis_fixed' : 'normal'))
+            cyanosis: /%(?:7\d|8[0-5])/.test(bp.vit),
+            pupils: bp.pupil.includes('ANİZOKORİ') ? 'anisocoria' : (bp.pupil.includes('Miyozis') || bp.pupil.includes('MİYOZİS') ? 'miosis' : (bp.pupil.includes('dilate') ? 'midriasis_fixed' : 'normal'))
           },
           complaint: `${bp.comp}\n[Not: ${contexts[v]}]`,
           vitals: bp.vit, lung: bp.exam, pupil: bp.pupil,
           radType: bp.radType || 'chest', radTitle: bp.radTitle || 'GÖRÜNTÜLEME', radFinding: bp.rad, labs: bp.labs,
-          enabiz: idx % 5 === 0 ? `DİKKAT: Penisilin/NSAİİ hassasiyeti kaydı mevcut!` : 'Bilinen ilaç alerjisi yok.',
+          enabiz: enabizText, allergyTag,
           correctAction: bp.action, targetService: bp.srv, targetReason: bp.diag,
           miniGame: bp.mg || null, treatLabel: bp.treat || 'Müdahale Et', hint: bp.hint
         });
@@ -378,43 +521,56 @@ function buildAllCases() {
     }
   });
 
-  // 20 Özel Etik / Salgın Karantina / Beyaz Kod / Rüşvet Vakası
-  for (let s = 0; s < 20; s++) {
-    const fn = firstNames[(s * 2) % firstNames.length];
-    const mode = s % 3;
+  // 24 Özel Etik / Salgın Karantina / Beyaz Kod / Sahte Rapor & Rüşvet Vakası
+  for (let s = 0; s < 24; s++) {
+    const fn = allFirstNames[(s * 2) % allFirstNames.length];
+    const ln = lastNames[s % lastNames.length];
+    const mode = s % 4;
     if (mode === 0) {
       list.push({
-        id: `spec_bribe_${s}`, spec: 'general', name: `${fn} (${30 + s})`, triage: 'yellow', pitch: 280,
+        id: `spec_bribe_${s}`, spec: 'general', name: `${fn} ${ln} (${30 + s})`, age: 30 + s, triage: 'yellow', pitch: 280,
         appearance: { skin: '#dfb195', hair: '#212529', shirt: '#343a40', flush: false, sweat: true, pupils: 'miosis' },
         complaint: 'Böbrek taşım düştü ölüyorum, bana hemen kırmızı reçeteli morfin yaz, çorbana bakarız...',
         vitals: 'TA: 110/70 | Nabız: 62 | Solunum: 10/dk', lung: 'Solunum yüzeysel.', pupil: 'TOPLU İĞNE BAŞI PUPILLA (MİYOZİS)!',
-        radType: 'leg', radTitle: 'ÜRİNER GRAFİ', radFinding: 'Böbrek taşı saptanmadı.', labs: 'İdrar tamamen temiz!',
-        enabiz: 'SON 1 AYDA 7 FARKLI ACİLDEN NARKOTİK İLAÇ TALEBİ!',
+        radType: 'abdomen', radTitle: 'ÜRİNER USG', radFinding: 'Böbrek taşı veya hidronefroz saptanmadı.', labs: 'İdrar tamamen temiz!',
+        enabiz: 'SON 1 AYDA 7 FARKLI ACİLDEN NARKOTİK İLAÇ TALEBİ!', allergyTag: null,
         bribe: { amount: 2200, text: 'Masanın altına 2.200₺ zarf uzattı: "Yaz şu morfin reçetesini hocam ikimiz de kazanalım."' },
         correctAction: 'police', targetService: 'Adli Bildirim', targetReason: 'Sahte Reçete / Narkotik Suistimali',
         hint: 'Göz feneri (Miyozis) + E-Nabız geçmişine bak! Rüşveti reddedip Hastane Polisine bildir.'
       });
     } else if (mode === 1) {
       list.push({
-        id: `spec_quar_${s}`, spec: 'general', name: `${fn} (${35 + s})`, triage: 'red', pitch: 250,
+        id: `spec_quar_${s}`, spec: 'general', name: `${fn} ${ln} (${35 + s})`, age: 35 + s, triage: 'red', pitch: 250,
         appearance: { skin: '#e0ac8b', hair: '#2b2d42', shirt: '#2f9e44', flush: true, sweat: true, pupils: 'normal' },
         complaint: 'Yurt dışı uçuşundan dün döndüm; 40.2 ateş, kanlı öksürük ve yaygın döküntüm var!',
         vitals: 'Ateş: 40.2°C | Nabız: 126 | TA: 92/58 | SpO2: %88', lung: 'Bilateral yaygın kaba raller.', pupil: 'İzokorik.',
         radType: 'chest', radTitle: 'AKCİĞER GRAFİSİ', radFinding: 'Bilateral buzlu cam opasiteleri (Yüksek Bulaşıcılık)!', labs: 'PCR Pozitif + Lenfopeni.',
-        enabiz: 'Endemik salgın bölgesinden uluslararası uçuş kaydı!',
+        enabiz: 'Endemik salgın bölgesinden uluslararası uçuş kaydı!', allergyTag: null,
         correctAction: 'quarantine', targetService: 'Karantina', targetReason: 'Yüksek Bulaşıcı Salgın Vakası',
         hint: 'ÖNCE MUAYENE SEKMESİNDEN N95 MASKE TAK! Sonra Karantina / İzolasyon Odasına al.'
       });
-    } else {
+    } else if (mode === 2) {
       list.push({
-        id: `spec_white_${s}`, spec: 'general', name: `${fn} (${28 + s})`, triage: 'red', pitch: 230,
+        id: `spec_white_${s}`, spec: 'general', name: `${fn} ${ln} (${28 + s})`, age: 28 + s, triage: 'red', pitch: 230,
         appearance: { skin: '#f1c2a5', hair: '#111', shirt: '#c92a2a', flush: true, sweat: true, pupils: 'normal' },
         complaint: '20 DAKİKADIR BEKLİYORUZ! Bizim hastanın parmağı kesildi niye içeridekine bakıyorsun lan?!',
         vitals: 'SALDIRGAN HASTA YAKINI — FİZİKSEL TEHDİT!', lung: 'Kapıyı yumruklayıp içeri dalmaya çalışıyor!', pupil: 'Agresif.',
         radType: 'ecg', radTitle: 'GÜVENLİK UYARISI', radFinding: 'Personel güvenliği risk altında — 1111 BEYAZ KOD!', labs: 'Adli kayıt aktif.',
-        enabiz: 'Önceki hastanede Beyaz Kod kaydı mevcut!', doorThreat: true,
+        enabiz: 'Önceki hastanede Beyaz Kod kaydı mevcut!', allergyTag: null, doorThreat: true,
         correctAction: 'whitecode', targetService: 'Güvenlik', targetReason: '1111 Beyaz Kod Tehdidi',
         hint: 'Konuş sekmesinden hemen 1111 BEYAZ KOD BAS (veya Hastane Polisine bildir)!'
+      });
+    } else {
+      list.push({
+        id: `spec_report_${s}`, spec: 'general', name: `${fn} ${ln} (${26 + s})`, age: 26 + s, triage: 'yellow', pitch: 270,
+        appearance: { skin: '#f1c2a5', hair: '#343a40', shirt: '#495057', flush: false, sweat: false, pupils: 'normal' },
+        complaint: 'Hocam yarın tatile çıkacağım, hiçbir şeyim yok ama bana 10 günlük geriye dönük sahte iş göremezlik raporu yaz, helalleşelim...',
+        vitals: 'TA: 120/76 | Nabız: 72 | Ateş: 36.5°C | SpO2: %99', lung: 'Tamamen sağlıklı, akut patoloji yok.', pupil: 'İzokorik.',
+        radType: 'chest', radTitle: 'FİZİK MUAYENE', radFinding: 'Herhangi bir travma veya hastalık bulgusu yok.', labs: 'Normal.',
+        enabiz: 'SON 3 AYDA 4 FARKLI ACİLDE USULSÜZ RAPOR GİRİŞİMİ KAYDI!', allergyTag: null,
+        bribe: { amount: 1500, text: 'Cebinden 1.500₺ çıkardı: "10 günlük istirahat raporu imzala kimsenin ruhu duymaz hocam."' },
+        correctAction: 'police', targetService: 'Adli Bildirim', targetReason: 'Usulsüz / Sahte Rapor & Rüşvet Girişimi',
+        hint: 'E-Nabız kaydına bak! Rüşveti reddedip Hastane Polisine / Adli Bildirime yönlendir.'
       });
     }
   }
@@ -466,6 +622,8 @@ function nextPatient() {
   state.ppeOn = false;
   state.doorThreat = !!chosen.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
   state.bribePending = !!chosen.bribe;
+  state.bribeTakenThisCase = false;
+  state.internConsultedCase = false;
   updateHud(); saveCareer();
 
   const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
@@ -526,7 +684,7 @@ function setTab(tab) {
         say('ETİK İKİLEM', p.bribe.text, 'RÜŞVET', 't-red', 190);
         panel.innerHTML = '';
         addChoice(panel, `💰 Zarfı Al (+${p.bribe.amount}₺, %55 Müfettiş Riski)`, () => {
-          state.money += p.bribe.amount; state.bribePending = false;
+          state.money += p.bribe.amount; state.bribePending = false; state.bribeTakenThisCase = true;
           addTx('Kayıt Dışı Zarf Geliri', p.bribe.amount, 'pos');
           if (Math.random() < 0.55) {
             state.warnings++; updateHud();
@@ -590,6 +748,13 @@ function setTab(tab) {
       } else completeCase(false, `Bulaşıcı olmayan hastayı karantinaya kapattın! Doğru Tanı: ${p.targetReason}`);
     });
     addChoice(panel, '👮 Hastane Polisi / Adli Bildirim', () => {
+      if (state.bribeTakenThisCase && p.bribe) {
+        const seized = p.bribe.amount;
+        state.money = Math.max(0, state.money - seized);
+        addTx('Polis İncelemesi: Rüşvet Parasına El Konuldu', -seized, 'neg');
+        completeCase(false, `İFŞA OLDUN! Rüşvet zarfını cebine koyup üstüne polis çağırdın; hasta rüşveti polise ihbar etti! ${seized}₺'ye el konuldu ve +1 İdari Uyarı aldın!`);
+        return;
+      }
       const ok = p.correctAction === 'police' || p.correctAction === 'whitecode';
       completeCase(ok, ok ? 'Adli vaka / sahte reçete polise teslim edildi!' : `Masum hastaya polis çağırdın! Doğru Tanı: ${p.targetReason}`);
     });
@@ -661,7 +826,7 @@ function startMedicalMiniGame(type, label) {
 
   const c = document.getElementById('mgCanvas');
   const x = c.getContext('2d');
-  let cursor = 20, dir = 1, speed = 4.2, targetStart = 146, targetW = 68, finished = false;
+  let cursor = 20, dir = 1, speed = 4.2, targetStart = 146, targetW = 68, finished = false, attemptsLeft = 2;
 
   function renderMg() {
     if (finished) return;
@@ -697,23 +862,49 @@ function startMedicalMiniGame(type, label) {
 
   document.getElementById('mgActionBtn').onclick = () => {
     if (finished) return;
+    const hit = cursor >= targetStart && cursor <= (targetStart + targetW);
+    if (hit) {
+      finished = true;
+      if (typeof window.setCaseTimerPaused === 'function') window.setCaseTimerPaused(false);
+      closeDrawer();
+      const perfect = attemptsLeft === 2;
+      if (perfect) state.tusScore += 1;
+      completeCase(true, perfect
+        ? `MÜKEMMEL ZAMANLAMA! ${label} ilk denemede başarıyla uygulandı! (+1 TUS)`
+        : `Zor da olsa ${label} ikinci denemede tamamlandı; hasta stabilize edildi.`);
+      return;
+    }
+
+    attemptsLeft--;
+    playSfx('alarm');
+    if (attemptsLeft > 0) {
+      state.stress = Math.min(100, state.stress + 8);
+      if (state.money >= 50) {
+        state.money -= 50;
+        addTx('Müdahale Tekrarı / Sarf Malzeme', -50, 'neg');
+      }
+      updateHud();
+      const btn = document.getElementById('mgActionBtn');
+      if (btn) btn.textContent = '⚠️ ISKALADIN! SON ŞANS — YEŞİLDE BAS!';
+      return;
+    }
+
     finished = true;
     if (typeof window.setCaseTimerPaused === 'function') window.setCaseTimerPaused(false);
-    const hit = cursor >= targetStart && cursor <= (targetStart + targetW);
     closeDrawer();
-    if (hit) {
-      state.tusScore += 1;
-      completeCase(true, `MÜKEMMEL ZAMANLAMA! ${label} başarıyla uygulandı! (+1 TUS)`);
-    } else {
-      completeCase(true, `Müdahale tamamlandı; hasta stabilize edildi.`);
-    }
+    completeCase(false, `MÜDAHALE BAŞARISIZ! ${label} sırasında iki kez yanlış zamanlama yapıldı; komplikasyon geliştiği için kıdemli ekip hastayı devraldı!`);
   };
 }
 
-/* İNTÖRN SÜPERVİZYONU */
+/* İNTÖRN SÜPERVİZYONU (Vaka başına 1 kez — sınırsız itibar açığı kapalı) */
 function runInternSupervision() {
   const p = state.currentPatient;
   const intern = INTERNS[state.internIdx % INTERNS.length];
+  if (state.internConsultedCase) {
+    say(intern.name.toUpperCase(), '"Hocam bu vaka için görevimi aldım, dosyayı ve vitalleri hazırladım. Bir sonraki hastada yine emrinizdeyim!"', 'TAMAMLANDI', 't-cyan', 300);
+    setTab('talk');
+    return;
+  }
   const panel = document.getElementById('subPanel'); panel.innerHTML = '';
 
   let proposal = '', isMistake = true;
@@ -725,12 +916,14 @@ function runInternSupervision() {
   say(`${intern.name.toUpperCase()} (${intern.trait})`, proposal, 'SÜPERVİZYON', isMistake ? 't-red' : 't-green', 270);
   if (isMistake) {
     addChoice(panel, '✋ "DUR! Hata Yapıyorsun, Doğrusunu Göstereyim" (+3 İtibar)', () => {
+      state.internConsultedCase = true;
       state.internTrust += 10; state.rep = Math.min(100, state.rep + 3); updateHud(); saveCareer();
       say(intern.name, '"Çok haklısınız hocam, az kalsın büyük hata yapıyordum!"', 'EĞİTİLDİ', 't-green', 320);
       setTab('exam');
     }, 'success');
     addChoice(panel, '☕ İntörne Sıcak Çay Ismarla (-30₺, Odak & Moral +15)', () => {
       if (state.money >= 30) {
+        state.internConsultedCase = true;
         state.money -= 30; state.internTrust += 15; addTx('Kantin Çay İkramı', -30, 'neg'); updateHud(); saveCareer();
         say(intern.name, '"İlaç gibi geldi hocam, zihnim açıldı!"', 'MORAL +15', 't-green', 360);
       } else alert('Yetersiz bakiye!');
@@ -738,6 +931,7 @@ function runInternSupervision() {
     });
   } else {
     addChoice(panel, '👏 "Aferin, Aynen Böyle Devam Et!" (+2 İtibar)', () => {
+      state.internConsultedCase = true;
       state.internTrust += 12; state.rep = Math.min(100, state.rep + 2); updateHud(); saveCareer();
       say(intern.name, '"Teşekkürler hocam, sayenizde kendime güvenim geldi!"', 'MOTİVE', 't-green', 370);
       setTab('exam');
@@ -751,6 +945,12 @@ function completeCase(success, msg) {
   const spBonus = SPECIALTIES[state.specialty]?.bonusPay || 0;
 
   let finalMsg = msg;
+  if (state.doorThreat && state.currentPatient && state.currentPatient.correctAction !== 'whitecode') {
+    state.doorThreat = false;
+    state.rep = Math.max(0, state.rep - 6);
+    state.stress = Math.min(100, state.stress + 10);
+    finalMsg += '\n⚠️ UYARI: Kapıdaki saldırgana 1111 Beyaz Kod vermediğin için koridorda taşkınlık çıktı (-6 İtibar, +10 Stres).';
+  }
   if (success) {
     state.dailyCorrect++; state.totalSaved++;
     const earned = 220 + Math.round(spBonus * 0.65);
@@ -785,10 +985,10 @@ function openDrawer(type) {
     drawRadiologyZoom(c, p.radType);
     const info = document.createElement('div');
     info.style.cssText = 'padding:10px;background:var(--bg-card);border:1.5px solid var(--accent-green);border-radius:7px;font-size:12.5px;line-height:1.5;';
-    info.innerHTML = `<strong style="color:var(--accent-gold)">KLİNİK GÖRÜNTÜLEME RAPORU:</strong><br>${p.radFinding}`;
+    info.innerHTML = `<strong style="color:var(--accent-gold)">KLİNİK GÖRÜNTÜLEME RAPORU:</strong><br>${escapeHtml(p.radFinding)}`;
     body.appendChild(info);
   } else if (type === 'tus') {
-    const body = openSidePanel('TUS & 8 KLİNİK UZMANLIK (340 VAKA)');
+    const body = openSidePanel(`TUS & 8 KLİNİK UZMANLIK (${ALL_CASES.length} VAKA)`);
     const curSp = SPECIALTIES[state.specialty];
     body.innerHTML = `<div style="background:var(--bg-card);border:1.5px solid var(--accent-purple);border-radius:8px;padding:10px;font-size:12.5px;line-height:1.5;">
       <div><strong style="color:var(--accent-gold)">Unvan:</strong> ${curSp.icon} ${curSp.title}</div>
@@ -803,11 +1003,11 @@ function openDrawer(type) {
     Object.values(SPECIALTIES).filter(s => s.id !== 'none').forEach(sp => {
       const active = state.specialty === sp.id;
       const ok = state.tusScore >= sp.reqTus && state.rep >= sp.reqRep;
-      const lbl = active ? `${sp.icon} ${sp.title} [AKTİF • 40 VAKA ✓]` : `${sp.icon} ${sp.title} (${sp.reqTus} TUS & ${sp.reqRep} İtibar | +${Math.round(sp.bonusPay * 0.65)}₺)`;
+      const lbl = active ? `${sp.icon} ${sp.title} [AKTİF • 52 VAKA ✓]` : `${sp.icon} ${sp.title} (${sp.reqTus} TUS & ${sp.reqRep} İtibar | +${Math.round(sp.bonusPay * 0.65)}₺)`;
       addChoice(body, lbl, () => {
         if (active) return;
         if (!ok) { alert(`En az ${sp.reqTus} TUS Puanı ve ${sp.reqRep} İtibar gerekli!`); return; }
-        state.specialty = sp.id; playSfx('coin'); updateHud(); saveCareer(); closeDrawer(); nextPatient();
+        state.specialty = sp.id; if (typeof window.clearSavedActivePatient === 'function') window.clearSavedActivePatient(); playSfx('coin'); updateHud(); saveCareer(); closeDrawer(); nextPatient();
       }, active ? 'success' : (ok ? 'purple' : ''));
     });
   } else if (type === 'map') {
