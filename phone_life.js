@@ -192,7 +192,7 @@ function openPhoneApp(app) {
     const quizReadyBadge = state.tusQuizLastDay !== state.day ? `<span class="badge-dot" style="display:block;background:var(--accent-green);"></span>` : '';
     scr.innerHTML = `
       <div style="text-align:center;font-size:12px;color:var(--accent-gold);padding:4px;font-weight:700;">
-        ${state.docName}<br><span style="color:var(--accent-purple);font-size:11px;">${SPECIALTIES[state.specialty].title}</span>
+        ${escapeHtml(state.docName)}<br><span style="color:var(--accent-purple);font-size:11px;">${escapeHtml(SPECIALTIES[state.specialty].title)}</span>
       </div>
       <div class="app-grid">
         <div class="app-icon" onclick="openPhoneApp('bank')">${reqBadge}<span class="ico">💳</span><span>TıpBank</span></div>
@@ -249,7 +249,7 @@ function openPhoneApp(app) {
     state.transactions.forEach(t => {
       const r = document.createElement('div');
       r.className = 'tx-row ' + t.type;
-      r.innerHTML = `<span>${t.desc}</span><span>${t.amt >= 0 ? '+' : ''}${t.amt}₺</span>`;
+      r.innerHTML = `<span>${escapeHtml(t.desc)}</span><span>${t.amt >= 0 ? '+' : ''}${t.amt}₺</span>`;
       scr.appendChild(r);
     });
   }
@@ -261,10 +261,10 @@ function openPhoneApp(app) {
       b.style.cssText = 'background:var(--bg-card);border:1.5px solid var(--border-subtle);border-radius:8px;padding:9px;cursor:pointer;';
       b.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:800;color:var(--accent-gold);font-size:12.5px;">${ch.name}</span>
-          <span style="font-size:10px;color:var(--accent-cyan);">${ch.role || ''}</span>
+          <span style="font-weight:800;color:var(--accent-gold);font-size:12.5px;">${escapeHtml(ch.name)}</span>
+          <span style="font-size:10px;color:var(--accent-cyan);">${escapeHtml(ch.role || '')}</span>
         </div>
-        <div style="font-size:11.5px;color:#ced4da;margin-top:4px;line-height:1.35;">${last.from}: ${last.text}</div>`;
+        <div style="font-size:11.5px;color:#ced4da;margin-top:4px;line-height:1.35;">${escapeHtml(last.from)}: ${escapeHtml(last.text)}</div>`;
       b.onclick = () => openChatThread(idx);
       scr.appendChild(b);
     });
@@ -307,7 +307,7 @@ function openPhoneApp(app) {
     state.posts.forEach(pt => {
       const d = document.createElement('div');
       d.style.cssText = 'background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:7px;padding:8px;font-size:11.5px;';
-      d.innerHTML = `<strong style="color:var(--accent-cyan)">@${pt.author.replace(/\s+/g,'').toLowerCase()}</strong><br>${pt.caption}<br><span style="color:var(--accent-red)">♥ ${pt.likes} Beğeni</span>`;
+      d.innerHTML = `<strong style="color:var(--accent-cyan)">@${escapeHtml(pt.author.replace(/\s+/g,'').toLowerCase())}</strong><br>${escapeHtml(pt.caption)}<br><span style="color:var(--accent-red)">♥ ${pt.likes} Beğeni</span>`;
       scr.appendChild(d);
     });
   }
@@ -375,7 +375,7 @@ async function openChatThread(idx) {
     const isMe = m.from === state.docName;
     const d = document.createElement('div');
     d.style.cssText = `background:${isMe ? '#19324d' : 'var(--bg-card)'};border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;white-space:pre-line;`;
-    d.innerHTML = `<strong style="color:${isMe ? 'var(--accent-green)' : 'var(--accent-cyan)'}">${m.from}:</strong> ${m.text}`;
+    d.innerHTML = `<strong style="color:${isMe ? 'var(--accent-green)' : 'var(--accent-cyan)'}">${escapeHtml(m.from)}:</strong> ${escapeHtml(m.text)}`;
     list.appendChild(d);
   });
   scr.appendChild(list);
@@ -531,6 +531,48 @@ const TUS_MINI_BANK = [
     opts: ['4 faktörlü PCC + IV K vitamini', 'Sadece oral K vitamini', 'Protamin sülfat', 'Traneksamik asit tek başına'],
     ans: 0,
     pearl: 'Protrombin Kompleks Konsantresi (PCC) pıhtılaşma faktörlerini dakikalar içinde yerine koyar, IV K vitamini etkiyi kalıcı kılar.'
+  },
+  {
+    branch: 'Nöroloji',
+    q: 'Konfüzyon, oftalmopleji ve ataksi triadıyla gelen malnütrisyonlu Wernicke ensefalopatisi hastasında glukoz infüzyonundan ÖNCE verilmesi gereken vitamin hangisidir?',
+    opts: ['Tiamin (B1 Vitamini)', 'Siyanokobalamin (B12)', 'Piridoksin (B6)', 'Folik Asit'],
+    ans: 0,
+    pearl: 'Tiamin eksikliğinde glukoz verilmesi pirüvat metabolizmasını tüketerek Wernicke ensefalopatisini hızla ağırlaştırır.'
+  },
+  {
+    branch: 'Ortopedi',
+    q: 'Halı sahada topuk arkasından kopma hissiyle başvuran hastada baldır kasları sıkıldığında ayakta plantar fleksiyon olmaması hangi testin pozitifliğidir?',
+    opts: ['Thompson testi (Aşil rüptürü)', 'Lachman testi', 'McMurray testi', 'Phalen testi'],
+    ans: 0,
+    pearl: 'Thompson testi Aşil tendon rüptürü için yüksek özgüllük ve duyarlılığa sahip klinik muayene testidir.'
+  },
+  {
+    branch: 'Pediatri / Üroloji',
+    q: 'Ani başlangıçlı şiddetli tek taraflı skrotal ağrı ile gelen adölesanda kremaster refleksinin kaybı ve Doppler USG’de kan akımı yokluğu hangi acili gösterir?',
+    opts: ['Akut testis torsiyonu', 'Epididimoorşit', 'Hidrosel', 'Varikosel'],
+    ans: 0,
+    pearl: 'Testis torsiyonunda ilk 6 saat içinde acil cerrahi detorsiyon yapılmazsa testis nekrozu gelişir.'
+  },
+  {
+    branch: 'Genel Cerrahi',
+    q: 'Yaşlı hastada masif karın distansiyonu ile çekilen ayakta direkt karın grafisinde (ADKG) "kahve çekirdeği (coffee bean)" işareti hangi tanıyı gösterir?',
+    opts: ['Sigmoid volvulus', 'Akut kolesistit', 'Meckel divertikülü', 'Akut pankreatit'],
+    ans: 0,
+    pearl: 'Sigmoid kolonun kendi mezenteri etrafında dönmesi sonucu dilate ans ADKG’de dev kahve çekirdeği görünümü verir.'
+  },
+  {
+    branch: 'KBB',
+    q: 'Yaşlı diyabetik hastada şiddetli gece kulak ağrısı, dış kulak yolunda granülasyon dokusu ve kafa tabanı osteomiyeliti ile seyreden malign eksternal otitin en sık etkeni nedir?',
+    opts: ['Pseudomonas aeruginosa', 'Streptococcus pyogenes', 'Haemophilus influenzae', 'Moraxella catarrhalis'],
+    ans: 0,
+    pearl: 'Malign (nekrotizan) eksternal otitte en sık etken Pseudomonas aeruginosa’dır ve sistemik anti-psödomonal tedavi gerekir.'
+  },
+  {
+    branch: 'Toksikoloji',
+    q: 'Bilinç kaybı, solunum depresyonu (5/dk) ve toplu iğne başı pupilla (miyozis) ile getirilen opioid aşırı doz hastasında spesifik antidot hangisidir?',
+    opts: ['Nalokson', 'Flumazenil', 'Atropin', 'N-asetilsistein'],
+    ans: 0,
+    pearl: 'Nalokson kompetitif opioid reseptör antagonistidir ve solunum depresyonunu dakikalar içinde geri çevirir.'
   }
 ];
 
@@ -697,16 +739,17 @@ function endOfShiftSummary() {
   state.day++; state.hour = 20; state.seenToday = 0;
   state.dailyCorrect = 0; state.dailyWrong = 0;
   state.coffeeGivenToday = false;
+  state.staffChattedToday = {};
   state.internIdx = (state.internIdx + 1) % INTERNS.length;
 
   const spBonus = SPECIALTIES[state.specialty]?.bonusPay || 0;
   let payroll = 550 + (state.rep * 3) + Math.round(spBonus * 0.7);
   if (state.bankDebt > 0) {
-    const cut = Math.min(state.bankDebt, 600);
+    const cut = Math.min(state.bankDebt, 600, payroll);
     state.bankDebt -= cut; payroll -= cut;
-    addTx('TıpBank Otomatik Kredi Taksiti', -cut, 'neg');
+    if (cut > 0) addTx('TıpBank Otomatik Kredi Taksiti', -cut, 'neg');
   }
-  state.money += payroll;
+  state.money = Math.max(0, state.money + payroll);
   addTx(`Gün ${state.day - 1} Döner Sermaye & Nöbet Bordrosu`, payroll, 'pos');
   state.news.unshift(`GÜN ${state.day - 1} BÜLTENİ: ${state.docName}, nöbette ${cToday} hastayı başarıyla tedavi etti.`);
   updateHud(); saveCareer();
@@ -886,8 +929,14 @@ function goLocation(loc) {
   }
   else if (loc === 'pitch') {
     document.getElementById('sceneTag').textContent = 'AYDIN HALI SAHA TESİSLERİ';
-    say('HALI SAHA MAÇI', 'Takımını seç, kanattan kat edip paslaşarak oyna veya arkadaşını online davet et!', 'MAÇ', 't-green', 340);
-    addChoice(panel, '⚽ Halı Saha & EA FC 27 Maçına Çık', () => openConsole('fifa', true), 'success');
+    say('HALI SAHA MAÇI', 'Takımını seç, kanattan kat edip paslaşarak oyna veya arkadaşını online davet et! (Kişi başı saha kirası: 80₺)', 'MAÇ', 't-green', 340);
+    addChoice(panel, '⚽ Halı Saha Maçına Çık (-80₺ • Sadece Futbol)', () => {
+      if (state.money < 80) { alert('Halı saha ücreti için 80₺ gerekiyor!'); return; }
+      state.money -= 80;
+      addTx('Aydın Halı Saha Maç Ücreti', -80, 'neg');
+      playSfx('coin'); updateHud(); saveCareer();
+      openConsole('fifa', true, true);
+    }, 'success');
     addChoice(panel, '🌆 Açık Dünyaya Dön', () => enterOpenWorld());
   }
 }
@@ -942,7 +991,12 @@ function interactStaff(idx) {
     inp.value = '';
     say(st.name, '...', 'YAZIYOR', 't-yellow', 300);
     const reply = await generateAIReply(st.name, st.persona, msg);
-    st.love = Math.min(100, st.love + 3);
+    if (!state.staffChattedToday || typeof state.staffChattedToday !== 'object') state.staffChattedToday = {};
+    const cnt = state.staffChattedToday[st.id] || 0;
+    if (cnt < 2) {
+      state.staffChattedToday[st.id] = cnt + 1;
+      st.love = Math.min(100, st.love + 3);
+    }
     saveCareer();
     say(`${st.name} (${st.role})`, `"${reply}"`, `DOSTLUK ${st.love}/100`, 't-green', 340);
   };
