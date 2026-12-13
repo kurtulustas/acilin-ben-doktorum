@@ -80,7 +80,7 @@
     });
   }
 
-  /* --- 1. EK CSS STİLLERİ (SADE, DOĞAL VE GÖZ YORMAYAN ÜST KATMAN) --- */
+  /* --- 1. EK CSS STİLLERİ --- */
   const style = document.createElement('style');
   style.textContent = `
     .weather-tag {
@@ -89,6 +89,16 @@
       border-radius: 3px; padding: 2px 8px; font-family: var(--font-pixel); font-size: 9px;
       color: #cbd5e1; font-weight: 700; white-space: nowrap; pointer-events: none;
       letter-spacing: 0.3px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    /* Süre barı açıkken alttaki etiket ve butonları barın üstüne kaldır */
+    #sceneWrap.timer-active .rank-tag,
+    #sceneWrap.timer-active .zoom-hint {
+      bottom: 28px !important;
+    }
+    @media (max-width: 959px) {
+      #sceneWrap.timer-active #weatherTag {
+        bottom: 28px !important;
+      }
     }
     #careerGoalBar {
       background: rgba(8, 12, 20, 0.94);
@@ -140,7 +150,7 @@
     }
     .gameover-tip-box {
       background: rgba(16, 28, 48, 0.92); border: 1px solid rgba(81, 207, 102, 0.45);
-      border-radius: 4px; padding: 9px 11px; margin-bottom: 6px;
+      border-radius: 4px; padding: 8px 11px; margin-bottom: 4px;
       font-size: 11.5px; color: #dbe4ff; line-height: 1.45;
     }
     #epicrisisCanvas {
@@ -199,6 +209,7 @@
 
   /* --- VAKA & VARDİYA AKIŞ KORUMA DEĞİŞKENLERİ --- */
   let inShiftSummary = false;
+  let caseFinished = false;
   let savedActivePatient = null;
   let savedTimeLeft = 0;
   let savedTimeTotal = 0;
@@ -208,6 +219,7 @@
   const origCreateFresh = window.createFreshState;
   window.createFreshState = function () {
     inShiftSummary = false;
+    caseFinished = false;
     savedActivePatient = null;
     savedTimeLeft = 0;
     savedTimeTotal = 0;
@@ -239,7 +251,6 @@
     const textToScan = [p.complaint, p.history, p.exam, p.targetReason].filter(Boolean).join(' ');
     let realAge = extractExplicitAge(textToScan);
 
-    // Dev Hücreli Arterit / Temporal Arterit gibi yaşa duyarlı vakalarda yaş <50 gelirse düzelt
     if (!realAge && /dev\s+hücreli|temporal\s+arterit/i.test(textToScan)) {
       const currentMatch = typeof p.name === 'string' ? p.name.match(/\((\d{1,3})\)/) : null;
       const curAge = currentMatch ? parseInt(currentMatch[1], 10) : (typeof p.age === 'number' ? p.age : 0);
@@ -248,12 +259,10 @@
 
     if (realAge) {
       if (typeof p.age !== 'undefined') p.age = realAge;
-      if (typeof p.name === 'string') {
-        if (/\(\d{1,3}\)/.test(p.name)) {
-          p.name = p.name.replace(/\(\d{1,3}\)/, `(${realAge})`);
-        }
+      if (typeof p.name === 'string' && /\(\d{1,3}\)/.test(p.name)) {
+        p.name = p.name.replace(/\(\d{1,3}\)/, `(${realAge})`);
       }
-      const spEl = document.getElementById('dialogueSpeaker');
+      const spEl = document.getElementById('speakerName');
       if (spEl && spEl.textContent && /\(\d{1,3}\)/.test(spEl.textContent)) {
         const baseName = (p.name || '').split('(')[0].trim();
         if (!baseName || spEl.textContent.includes(baseName)) {
@@ -379,7 +388,7 @@
     addChoice(body, 'Epikriz Kartını Görüntüle / Paylaş', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
   }
 
-  /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU (OTOMATİK DURAKLATMA & KORUMALI) --- */
+  /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU --- */
   let caseTimerInterval = null;
   let caseTimeTotal = 0;
   let caseTimeLeft = 0;
@@ -389,7 +398,7 @@
   function isOverlayVisibleInDom() {
     const selectors = [
       '#drawer', '#sideDrawer', '#sidePanel', '#drawerOverlay',
-      '#consoleModal', '#arcadeModal', '#modalOverlay', '#startScreen'
+      '#consoleOverlay', '#consoleModal', '#arcadeModal', '#modalOverlay', '#startScreen'
     ];
     for (const sel of selectors) {
       const el = document.querySelector(sel);
@@ -414,6 +423,8 @@
     lastBeepSec = -1;
     const wrap = document.getElementById('caseTimerWrap');
     if (wrap) wrap.style.display = 'none';
+    const sceneWrap = document.getElementById('sceneWrap');
+    if (sceneWrap) sceneWrap.classList.remove('timer-active');
   }
   window.stopCaseTimer = stopCaseTimer;
 
@@ -430,7 +441,7 @@
 
   function startCaseTimer(patient, resumeLeft = null, resumeTotal = null) {
     stopCaseTimer();
-    if (inShiftSummary || !state.timePressure || !patient || state.location !== 'er' || state.warnings >= 3) return;
+    if (inShiftSummary || caseFinished || !state.timePressure || !patient || state.location !== 'er' || state.warnings >= 3) return;
 
     const isHard = state.diff === 'hard';
     const baseDurations = {
@@ -447,8 +458,10 @@
     const wrap = document.getElementById('caseTimerWrap');
     const fill = document.getElementById('caseTimerFill');
     const label = document.getElementById('caseTimerLabel');
+    const sceneWrap = document.getElementById('sceneWrap');
     if (!wrap || !fill || !label) return;
     wrap.style.display = 'block';
+    if (sceneWrap) sceneWrap.classList.add('timer-active');
 
     function renderTimerBar(pausedNow) {
       const pct = Math.max(0, (caseTimeLeft / caseTimeTotal) * 100);
@@ -465,11 +478,10 @@
     renderTimerBar(initiallyPaused);
 
     caseTimerInterval = setInterval(() => {
-      if (inShiftSummary || !state.timePressure || !state.currentPatient || state.warnings >= 3) {
+      if (inShiftSummary || caseFinished || !state.timePressure || !state.currentPatient || state.warnings >= 3) {
         stopCaseTimer();
         return;
       }
-      // Açık Dünya'ya çıkıldığında sayacı duraklatıp gizle ama kalan süreyi ve hastayı sakla
       if (state.location !== 'er') {
         savedTimeLeft = caseTimeLeft;
         savedTimeTotal = caseTimeTotal;
@@ -504,7 +516,7 @@
 
         let timeoutMsg;
         if (timedOutPatient.triage === 'green') {
-          timeoutMsg = `SÜRE DOLDU! ${timedOutPatient.name} (Yeşil Alan) uzun süre bekletildiği için söylenerek acili terk etti ve hasta haklarına şikâyet bıraktı. (Doğru Tanı: ${timedOutPatient.targetReason})`;
+          timeoutMsg = `SÜRE DOLDU! ${timedOutPatient.name} (Yeşil Alan) uzun süre bekletildiği için söylenerek acili terk etti ve şikâyet bıraktı. (Doğru Tanı: ${timedOutPatient.targetReason})`;
         } else if (timedOutPatient.triage === 'yellow') {
           timeoutMsg = `SÜRE DOLDU! ${timedOutPatient.name} (Sarı Alan) bekleme sırasında genel durumu kötüleştiği için nöbetçi ekip hastayı devraldı. (Doğru Tanı: ${timedOutPatient.targetReason})`;
         } else {
@@ -609,6 +621,8 @@
       goalBar.id = 'careerGoalBar';
       goalBar.onclick = () => openDrawer('careerGoals');
       hudEl.insertAdjacentElement('afterend', goalBar);
+    } else if (document.getElementById('careerGoalBar')) {
+      document.getElementById('careerGoalBar').onclick = () => openDrawer('careerGoals');
     }
 
     const sceneWrap = document.getElementById('sceneWrap');
@@ -625,7 +639,6 @@
       document.body.appendChild(toast);
     }
 
-    // Game Over sonrası Rahat Mod tercih edildiyse başlangıç ekranında otomatik seç
     if (localStorage.getItem('abd_prefer_relaxed') === '1') {
       localStorage.removeItem('abd_prefer_relaxed');
       state.timePressure = false;
@@ -782,18 +795,23 @@
     updateCareerGoalBar();
   };
 
-  /* --- 8. YAĞMURLU GECE TRAVMA, AÇIK DÜNYA KORUMASI & YAŞ EŞİTLEME --- */
+  /* --- 8. YAĞMURLU GECE TRAVMA, HARİTA / AÇIK DÜNYA KORUMASI & YAŞ EŞİTLEME --- */
   const origNextPatient = window.nextPatient;
   window.nextPatient = function () {
     stopCaseTimer();
     inShiftSummary = false;
     dialogueAutoPaused = false;
 
-    // Açık Dünya'ya çıkıp vaka bitmeden geri dönüldüyse aynı hastaya kaldığı yerden devam et
-    if (savedActivePatient && state.location === 'er' && state.warnings < 3) {
+    // Harita veya Açık Dünya'dan vaka bitmeden geri dönüldüyse (location henüz 'er' olmasa bile) aynı hastaya devam et
+    if (savedActivePatient && !caseFinished && state.warnings < 3) {
+      state.location = 'er';
+      if (typeof window.closeDrawer === 'function') closeDrawer();
+      if (typeof window.syncLocationUi === 'function') syncLocationUi();
       const resumed = savedActivePatient;
       syncPatientAgeWithComplaint(resumed);
       state.currentPatient = resumed;
+      const sceneTag = document.getElementById('sceneTag');
+      if (sceneTag) sceneTag.textContent = `${state.hospName.toUpperCase()} — ODA 1`;
       updateHud();
       saveCareer();
 
@@ -805,6 +823,7 @@
       return;
     }
 
+    caseFinished = false;
     origNextPatient();
     updateWeatherTag();
     updateCareerGoalBar();
@@ -876,7 +895,7 @@
 
   function openPrescriptionPad() {
     const p = state.currentPatient;
-    if (!p) return;
+    if (!p || caseFinished) return;
     const body = openSidePanel('E-REÇETE & HEKİM KAŞESİ');
 
     const correctRx = getCorrectRxForPatient(p);
@@ -952,8 +971,29 @@
     renderRx();
   }
 
+  function ensureNextCaseButton() {
+    if (state.warnings >= 3 || inShiftSummary || state.location !== 'er') return;
+    const panel = document.getElementById('subPanel');
+    if (!panel) return;
+    const existing = Array.from(panel.querySelectorAll('button'));
+    const hasProceed = existing.some(b => /Sıradaki|Sonraki|Nöbet|Vardiya|Özet|Bitir/i.test(b.textContent || ''));
+    if (!hasProceed) {
+      panel.innerHTML = '';
+      if (state.seenToday >= 5) {
+        addChoice(panel, 'Nöbet Özetini Gör', () => endOfShiftSummary(), 'success');
+      } else {
+        addChoice(panel, 'Sıradaki Hastayı Çağır', () => nextPatient(), 'success');
+      }
+    }
+  }
+
   const origSetTab = window.setTab;
   window.setTab = function (tab) {
+    // Vaka bittiyse alt sekmelere basılması "Sıradaki Hasta" butonunu silmesin
+    if (caseFinished && state.location === 'er' && state.warnings < 3 && !inShiftSummary) {
+      ensureNextCaseButton();
+      return;
+    }
     if (tab !== 'talk') dialogueAutoPaused = false;
     origSetTab(tab);
     if (tab === 'decide') {
@@ -1322,14 +1362,12 @@
   const origSay = window.say;
   window.say = function (speaker, text, badgeText, badgeClass, pitch) {
     let fixedSpeaker = speaker;
-    // Şikâyet metnindeki gerçek yaşı hasta başlığıyla eşitle
     const explicitAge = extractExplicitAge(text);
     if (explicitAge && typeof fixedSpeaker === 'string' && /\(\d{1,3}\)/.test(fixedSpeaker)) {
       fixedSpeaker = fixedSpeaker.replace(/\(\d{1,3}\)/, `(${explicitAge})`);
       if (state.currentPatient) syncPatientAgeWithComplaint(state.currentPatient);
     }
 
-    // İntörn / Konsültasyon / Süpervizyon diyaloğu açıkken sayacı duraklat
     const spStr = String(fixedSpeaker || '').toUpperCase();
     const bgStr = String(badgeText || '').toUpperCase();
     if (/İNTÖRN|BERK|KONSÜLTASYON|UZMAN İPUCU|SÜPERVİZYON/.test(spStr + ' ' + bgStr)) {
@@ -1349,33 +1387,62 @@
     else if (badgeText === 'ARIZA' && state.assets.car.includes('Şahin')) { state.stats.sahinBreakdowns++; checkAchievements(); }
   };
 
-  function injectGameOverModeOptions() {
+  /* Sade, tekrarsız Game Over seçenekleri */
+  function renderCleanGameOverPanel() {
     const panel = document.getElementById('subPanel');
-    if (!panel || document.getElementById('gameOverModeBox')) return;
-
-    const tip = document.createElement('div');
-    tip.id = 'gameOverModeBox';
-    tip.className = 'gameover-tip-box';
-    tip.innerHTML = state.timePressure
-      ? '<strong>İpucu:</strong> Süre baskısı fazla hızlı geldiyse <strong>Rahat Mod (Süresiz)</strong> ile vakaları acele etmeden inceleyebilirsin.'
-      : 'Başlangıç ekranına dönerek zorluk seviyesini veya oyun modunu değiştirebilirsin.';
-    panel.prepend(tip);
+    if (!panel) return;
+    panel.innerHTML = '';
 
     if (state.timePressure) {
-      addChoice(panel, 'Rahat Mod (Süresiz) ile Başlangıç Ekranına Dön', () => {
+      const tip = document.createElement('div');
+      tip.className = 'gameover-tip-box';
+      tip.innerHTML = 'Süre baskısı hızlı geldiyse <strong>Rahat Mod (Süresiz)</strong> ile vakaları acele etmeden inceleyebilirsin.';
+      panel.appendChild(tip);
+
+      addChoice(panel, 'Rahat Mod (Süresiz) ile Başla', () => {
         localStorage.setItem('abd_prefer_relaxed', '1');
         window.location.reload();
       }, 'success');
     }
-    addChoice(panel, 'Başlangıç Ekranına Dön (Mod & Zorluk Seç)', () => {
+
+    addChoice(panel, 'Başlangıç Ekranına Dön', () => {
       window.location.reload();
     }, 'purple');
+
+    addChoice(panel, 'Aynı Modda Tekrar Dene', () => {
+      const prevTimed = state.timePressure;
+      const prevName = state.docName;
+      state = createFreshState();
+      state.timePressure = prevTimed;
+      state.docName = prevName;
+      updateHud(); saveCareer(); nextPatient();
+    }, 'danger');
+
+    addChoice(panel, 'Epikriz Kartını Gör', () => openEpicrisisCard('gameover'));
+  }
+
+  if (typeof window.triggerGameOver === 'function') {
+    const origTriggerGameOver = window.triggerGameOver;
+    window.triggerGameOver = function () {
+      stopCaseTimer();
+      caseFinished = true;
+      savedActivePatient = null;
+      origTriggerGameOver.apply(this, arguments);
+      renderCleanGameOverPanel();
+    };
   }
 
   const origCompleteCase = window.completeCase;
   window.completeCase = function (success, msg) {
+    // Aynı bitmiş vaka için ikinci kez uyarı/işlem tetiklenmesini engelle
+    if (caseFinished) {
+      ensureNextCaseButton();
+      return;
+    }
+
     const ratio = getCaseRemainingRatio();
     stopCaseTimer();
+    caseFinished = true;
     savedActivePatient = null;
     savedTimeLeft = 0;
     savedTimeTotal = 0;
@@ -1394,7 +1461,9 @@
 
     if (state.warnings >= 3) {
       stopCaseTimer();
-      setTimeout(injectGameOverModeOptions, 80);
+      setTimeout(renderCleanGameOverPanel, 40);
+    } else if (!inShiftSummary) {
+      setTimeout(ensureNextCaseButton, 40);
     }
   };
 
@@ -1432,6 +1501,7 @@
   const origEndOfShift = window.endOfShiftSummary;
   window.endOfShiftSummary = function () {
     inShiftSummary = true;
+    caseFinished = true;
     stopCaseTimer();
     savedActivePatient = null;
     savedTimeLeft = 0;
@@ -1482,7 +1552,6 @@
     rollNewWeather();
     origEndOfShift();
 
-    // Vardiya özeti ekranında hasta ve sayaç kesinlikle kapalı kalsın
     state.currentPatient = null;
     stopCaseTimer();
     setTimeout(stopCaseTimer, 60);
@@ -1531,7 +1600,7 @@
 
     if (!state.timePressure) {
       stopCaseTimer();
-    } else if (!inShiftSummary && state.location === 'er' && state.currentPatient && state.warnings < 3) {
+    } else if (!inShiftSummary && !caseFinished && state.location === 'er' && state.currentPatient && state.warnings < 3) {
       startCaseTimer(state.currentPatient, savedTimeLeft > 1 ? savedTimeLeft : null, savedTimeTotal > 0 ? savedTimeTotal : null);
     }
 
