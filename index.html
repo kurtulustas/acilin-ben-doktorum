@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AÇILIN BEN DOKTORUM! v9.5 — Tam Modüler Sürüm</title>
-<meta name="description" content="16-Bit Piksel Klinik RPG, 340 Vaka, 8 Uzmanlık, Opsiyonel Süre Baskısı, Epikriz Kartı, Çift Para Birimi, Açık Dünya, TıpBank, WhatsDoc AI & PS5 Konsol. developer=kurtulustas">
+<title>AÇILIN BEN DOKTORUM! v10.0 — Tam Modüler Sürüm</title>
+<meta name="description" content="16-Bit Piksel Klinik RPG, 440 Vaka, 8 Uzmanlık, Opsiyonel Süre Baskısı, Epikriz Kartı, Çift Para Birimi, Açık Dünya, TıpBank, WhatsDoc AI & PS5 Konsol. developer=kurtulustas">
 <meta name="google-site-verification" content="AKeruBLGf17BksbQr8yZK7gF_V6_fVkC0YeOyrRmZsY" />
 <style>
   :root {
@@ -277,19 +277,20 @@
         min-height: 20px !important;
       }
 
-      /* 2. Piksel Sahne: Kırpma YOK, tüm harita ve oda eksiksiz sığar */
+      /* 2. Piksel Sahne: 1440x540 (8:3) doğal oran — esneme ve kırpma YOK */
       #sceneWrap {
         width: 100% !important;
         height: auto !important;
         min-height: 0 !important;
-        aspect-ratio: 16 / 7.2 !important;
-        max-height: 27vh !important;
+        aspect-ratio: 8 / 3 !important;
+        max-height: 28vh !important;
         flex-shrink: 0 !important;
+        background: #090d16 !important;
       }
       #gameCanvas {
         width: 100% !important;
         height: 100% !important;
-        object-fit: fill !important;
+        object-fit: contain !important;
       }
 
       /* Sahne içi etiketleri küçült ve çakışmayı sıfırla */
@@ -452,7 +453,7 @@
   <div id="startScreen">
     <div class="start-container">
       <div class="title-banner">
-        <div class="title-badge">v9.5 • 340 VAKA • 8 UZMANLIK</div>
+        <div class="title-badge">v10.0 • 440 VAKA • 8 UZMANLIK</div>
         <h1 class="game-title">AÇILIN BEN DOKTORUM!</h1>
         <div class="game-sub">Gece Acil Nöbeti • E-Reçete & Beyaz Kod • Kendi Özel Kliniğini Kur • Açık Dünya & PS5</div>
       </div>
@@ -550,7 +551,7 @@
               <span class="speaker-name" id="speakerName">SİSTEM</span>
               <span class="triage-badge t-green" id="triageBadge">HAZIR</span>
             </div>
-            <div id="dialogueText">Nöbet başladı. 340 benzersiz vaka, Açık Dünya, İnternet Kafe ve akıllı telefon uygulamaları hazır!</div>
+            <div id="dialogueText">Nöbet başladı. 440 vaka, Alerji-Duyarlı E-Reçete, Açık Dünya, İnternet Kafe ve akıllı telefon uygulamaları hazır!</div>
           </div>
           <div id="subPanel"></div>
         </div>
@@ -582,7 +583,7 @@
         <button class="icon-btn" onclick="switchConsoleGame('gta6')">🔫 GTA 6</button>
         <button class="icon-btn" onclick="switchConsoleGame('nfs')">🏎️ NFS Gece</button>
         <button class="icon-btn" onclick="switchConsoleGame('tekken')">🥊 Tekken 8</button>
-        <button class="icon-btn" style="border-color:var(--accent-green);color:var(--accent-green);" onclick="openOnlineInviteModal()">🌐 Arkadaş Davet</button>
+        <button id="btnConsoleInvite" class="icon-btn" style="border-color:var(--accent-green);color:var(--accent-green);" onclick="openOnlineInviteModal()">🌐 Arkadaş Davet</button>
         <button class="icon-btn" onclick="toggleBrowserFullscreen()">⛶ Tam Ekran</button>
         <button class="close-btn" onclick="closeConsole()">KAPAT ✕</button>
       </div>
@@ -754,6 +755,9 @@ function createFreshState() {
     ppeOn: false,
     doorThreat: false,
     bribePending: false,
+    bribeTakenThisCase: false,
+    internConsultedCase: false,
+    staffChattedToday: {},
     internIdx: 0,
     internTrust: 50,
     coffeeGivenToday: false,
@@ -868,6 +872,9 @@ function loadCareer() {
     if (!Array.isArray(state.usedCaseIds)) state.usedCaseIds = [];
     if (!Array.isArray(state.chats) || state.chats.length < 3) state.chats = fresh.chats;
     if (!Array.isArray(state.staff) || state.staff.length < 4) state.staff = fresh.staff;
+    if (typeof state.staffChattedToday !== 'object' || !state.staffChattedToday) state.staffChattedToday = {};
+    state.internConsultedCase = false;
+    state.bribeTakenThisCase = false;
     return true;
   } catch (e) { return false; }
 }
@@ -881,28 +888,60 @@ function updateHud() {
   document.getElementById('hudWarn').textContent = `⚠️${state.warnings}/3`;
   document.getElementById('clockTag').textContent = `${String(state.hour % 24).padStart(2, '0')}:00`;
   const sp = SPECIALTIES[state.specialty] || SPECIALTIES.none;
-  const totalCases = typeof ALL_CASES !== 'undefined' ? ALL_CASES.length : 340;
+  const totalCases = typeof ALL_CASES !== 'undefined' ? ALL_CASES.length : 440;
   document.getElementById('rankTag').textContent = `${sp.icon} ${sp.title.toUpperCase()} (${state.usedCaseIds.length}/${totalCases})`;
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+window.escapeHtml = escapeHtml;
+
 let typeTimer = null;
+let sayBuffer = '';
+let sayIndex = 0;
+let sayGeneration = 0;
+
 function say(speaker, text, badgeText = 'AKTİF', badgeClass = 't-green', pitch = 300) {
+  sayGeneration++;
   document.getElementById('speakerName').textContent = speaker;
   const b = document.getElementById('triageBadge');
   b.textContent = badgeText;
   b.className = 'triage-badge ' + badgeClass;
   const el = document.getElementById('dialogueText');
   el.textContent = '';
-  if (typeTimer) clearInterval(typeTimer);
-  let i = 0;
+  if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+  sayBuffer = String(text ?? '');
+  sayIndex = 0;
   typeTimer = setInterval(() => {
-    if (i < text.length) {
-      el.textContent += text[i];
-      if (i % 4 === 0 && text[i] !== ' ') playBlip(pitch);
-      i++;
-    } else clearInterval(typeTimer);
+    if (sayIndex < sayBuffer.length) {
+      el.textContent += sayBuffer[sayIndex];
+      if (sayIndex % 4 === 0 && sayBuffer[sayIndex] !== ' ') playBlip(pitch);
+      sayIndex++;
+    } else {
+      clearInterval(typeTimer);
+      typeTimer = null;
+    }
   }, 10);
 }
+
+function appendToSay(extraText, expectedGen = null) {
+  if (!extraText) return;
+  if (expectedGen !== null && expectedGen !== sayGeneration) return;
+  const chunk = '\n' + String(extraText);
+  sayBuffer += chunk;
+  const el = document.getElementById('dialogueText');
+  if (!typeTimer && el) {
+    el.textContent += chunk;
+    sayIndex = sayBuffer.length;
+  }
+}
+window.appendToSay = appendToSay;
 
 function addChoice(parent, label, onClick, extraClass = '') {
   const b = document.createElement('button');
@@ -1062,6 +1101,49 @@ function drawRadiologyZoom(c, type) {
   } else if (type === 'leg') {
     x.fillStyle = '#e9ecef'; x.fillRect(162, 16, 20, 70); x.fillRect(166, 94, 20, 72);
     x.strokeStyle = '#ff6b6b'; x.lineWidth = 2; x.strokeRect(154, 78, 46, 24);
+  } else if (type === 'abdomen') {
+    // Batın USG / Direkt Batın Grafisi
+    x.fillStyle = '#122130';
+    x.beginPath(); x.moveTo(180, 14); x.lineTo(310, 162); x.lineTo(50, 162); x.closePath(); x.fill();
+    x.strokeStyle = '#3bc9db'; x.lineWidth = 1.5; x.stroke();
+    // Organ konturları ve hedef/sıvı odağı
+    x.fillStyle = 'rgba(148, 163, 184, 0.35)';
+    x.beginPath(); x.ellipse(150, 104, 42, 26, -0.2, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(214, 114, 34, 22, 0.25, 0, Math.PI * 2); x.fill();
+    // Hedef / Patoloji işareti (Apandiks / İnvajinasyon / Safra Taşı / Volvulus)
+    x.strokeStyle = '#fcc419'; x.lineWidth = 2.5;
+    x.beginPath(); x.arc(198, 98, 20, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = '#ff6b6b'; x.lineWidth = 2;
+    x.beginPath(); x.arc(198, 98, 11, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#ff8787'; x.beginPath(); x.arc(198, 98, 4, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#74c0fc'; x.font = 'bold 9px monospace';
+    x.fillText('BATIN USG / BT KESİTİ', 18, 22);
+  } else if (type === 'angio') {
+    // BT Anjiyografi — Damar ağı ve trombüs/diseksiyon oklüzyonu
+    x.strokeStyle = '#3bc9db'; x.lineWidth = 10; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(180, 168); x.lineTo(180, 74); x.stroke();
+    x.lineWidth = 7;
+    x.beginPath(); x.moveTo(180, 78); x.lineTo(116, 36); x.moveTo(180, 78); x.lineTo(246, 36); x.stroke();
+    x.beginPath(); x.moveTo(180, 118); x.lineTo(124, 146); x.moveTo(180, 118); x.lineTo(238, 146); x.stroke();
+    // Dolum defekti / İntimal flep (kırmızı odak)
+    x.fillStyle = '#ff4d4d';
+    x.beginPath(); x.ellipse(180, 82, 12, 16, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#fcc419'; x.lineWidth = 2;
+    x.beginPath(); x.arc(180, 82, 24, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#fcc419'; x.font = 'bold 9px monospace';
+    x.fillText('BT ANJİYO • DOLUM DEFEKTİ', 18, 22);
+  } else if (type === 'neck') {
+    // Yan Boyun / Hava Yolu Grafisi (Epiglottit / Krup / Derin Boyun Apse)
+    x.fillStyle = '#64748b';
+    for (let v = 0; v < 6; v++) x.fillRect(198, 24 + v * 23, 22, 16); // Servikal vertebralar
+    x.fillStyle = '#0f172a'; x.fillRect(142, 24, 34, 138); // Trakea hava sütunu
+    x.strokeStyle = '#3bc9db'; x.lineWidth = 2; x.strokeRect(142, 24, 34, 138);
+    // Ödem / Daralma (Başparmak veya Çan Kulesi bulgusu)
+    x.fillStyle = '#ff6b6b';
+    x.beginPath(); x.ellipse(159, 76, 15, 22, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#fcc419'; x.lineWidth = 2; x.strokeRect(134, 48, 50, 56);
+    x.fillStyle = '#fcc419'; x.font = 'bold 9px monospace';
+    x.fillText('HAVA YOLU / BOYUN GRAFİSİ', 18, 22);
   } else {
     x.fillStyle = '#3bc9db'; x.fillRect(174, 20, 12, 138);
     for (let r = 0; r < 5; r++) { x.fillRect(118, 36 + r * 22, 52, 8); x.fillRect(190, 36 + r * 22, 52, 8); }
