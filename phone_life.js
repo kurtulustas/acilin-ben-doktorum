@@ -1,4 +1,4 @@
-/* ================= PHONE_LIFE.JS — AKILLI TELEFON, EKONOMİ, SOSYAL & ŞEHİR MEKÂNLARI ================= */
+/* ================= PHONE_LIFE.JS — AKILLI TELEFON, EKONOMİ, TUS MİNİ TEST & ŞEHİR MEKÂNLARI ================= */
 
 /* --- 1. HİBRİT YAPAY ZEKA MOTORU (GEMINI / OPENAI + GELİŞMİŞ DAHİLİ AI) --- */
 async function generateAIReply(characterName, persona, userMessage) {
@@ -189,6 +189,7 @@ function openPhoneApp(app) {
 
   if (app === 'home') {
     const reqBadge = state.loanRequests.length ? `<span class="badge-dot" style="display:block;"></span>` : '';
+    const quizReadyBadge = state.tusQuizLastDay !== state.day ? `<span class="badge-dot" style="display:block;background:var(--accent-green);"></span>` : '';
     scr.innerHTML = `
       <div style="text-align:center;font-size:12px;color:var(--accent-gold);padding:4px;font-weight:700;">
         ${state.docName}<br><span style="color:var(--accent-purple);font-size:11px;">${SPECIALTIES[state.specialty].title}</span>
@@ -196,7 +197,7 @@ function openPhoneApp(app) {
       <div class="app-grid">
         <div class="app-icon" onclick="openPhoneApp('bank')">${reqBadge}<span class="ico">💳</span><span>TıpBank</span></div>
         <div class="app-icon" onclick="openPhoneApp('whatsdoc')"><span class="ico">💬</span><span>WhatsDoc AI</span></div>
-        <div class="app-icon" onclick="openPhoneApp('casino')"><span class="ico">🎰</span><span>BetTıp Club</span></div>
+        <div class="app-icon" onclick="openPhoneApp('tusquiz')">${quizReadyBadge}<span class="ico">📚</span><span>TUS Mini</span></div>
         <div class="app-icon" onclick="openPhoneApp('borsa')"><span class="ico">📈</span><span>TıpBorsa</span></div>
         <div class="app-icon" onclick="openPhoneApp('yemek')"><span class="ico">🍔</span><span>NöbetYe</span></div>
         <div class="app-icon" onclick="openPhoneApp('fotogram')"><span class="ico">📸</span><span>FotoGram</span></div>
@@ -268,8 +269,8 @@ function openPhoneApp(app) {
       scr.appendChild(b);
     });
   }
-  else if (app === 'casino') {
-    openCasinoGame(scr, 'blackjack');
+  else if (app === 'tusquiz') {
+    renderTusQuizApp(scr);
   }
   else if (app === 'borsa') {
     const cr = state.crypto;
@@ -403,292 +404,291 @@ async function openChatThread(idx) {
   document.getElementById('phoneMsgInp').addEventListener('keydown', e => { if (e.key === 'Enter') sendFn(); });
 }
 
-/* --- 4. BETTIP CLUB: BLACKJACK 21, 5-KART VIDEO POKER & CANLI AT YARIŞI --- */
-const bjState = { deck: [], player: [], dealer: [], bet: 200, active: false, msg: 'Bahis miktarını seçip Blackjack elini başlat!' };
-const pkState = { deck: [], hand: [], held: [false,false,false,false,false], bet: 250, phase: 'deal', msg: '5 kart dağıt ve tutmak istediğin kartlara tıkla!' };
-const hrState = { selectedHorse: 0, running: false, msg: 'Favori atını seç ve yarışı başlat!' };
-
-const HORSES = [
-  { name: '1. Karayel', odd: 2.0, color: '#3bc9db' },
-  { name: '2. Rüzgarın Gölgesi', odd: 3.2, color: '#fcc419' },
-  { name: '3. Şahbatur', odd: 4.5, color: '#51cf66' },
-  { name: '4. Gece Nöbeti', odd: 6.5, color: '#ff6b6b' }
+/* --- 4. TUS MİNİ TEST (GÜNLÜK 3 SORULUK HIZLI KLİNİK DENEME) --- */
+const TUS_MINI_BANK = [
+  {
+    branch: 'Göz Hastalıkları',
+    q: 'Ağrısız ani görme kaybı ile gelen hastada fundusta soluk retina ve "kiraz kırmızısı maküla" (Japon bayrağı) görülüyorsa en olası tanı nedir?',
+    opts: ['Santral retinal arter tıkanıklığı', 'Akut açı kapanması glokomu', 'Santral retinal ven tıkanıklığı', 'Optik nörit'],
+    ans: 0,
+    pearl: 'Santral retinal arter tıkanıklığında retina iskemik/soluk görünür, fovea koroid dolaşımıyla kırmızı kalır.'
+  },
+  {
+    branch: 'Göz Hastalıkları',
+    q: 'Şiddetli tek taraflı göz ve baş ağrısı, kornea ödemi, mid-dilate fiks pupil ve taş gibi sert göz küresi hangi acili düşündürür?',
+    opts: ['Akut açı kapanması glokomu', 'Bakteriyel konjonktivit', 'Episklerit', 'Katarakt'],
+    ans: 0,
+    pearl: 'Akut açı kapanması glokomu oftalmolojik acildir; göz içi basıncı hızla düşürülmezse optik sinir hasarı gelişir.'
+  },
+  {
+    branch: 'Nöroloji',
+    q: '72 yaşında hastada yeni başlayan tek taraflı şakak ağrısı, çene kladikasyosu ve belirgin yüksek ESR saptandı. İlk yaklaşım ne olmalıdır?',
+    opts: ['Biyopsiyi beklemeden yüksek doz sistemik steroid', 'Önce temporal arter biyopsisi sonucunu beklemek', 'Sadece parasetamol verip taburcu etmek', 'Acil kraniyal BT anjiyografi'],
+    ans: 0,
+    pearl: 'Dev hücreli (temporal) arteritte kalıcı körlüğü önlemek için biyopsi beklenmeden hemen steroid başlanır.'
+  },
+  {
+    branch: 'Nöroloji',
+    q: '"Hayatımdaki en şiddetli baş ağrısı" (gök gürültüsü tarzı) ile acile başvuran hastada ilk istenecek görüntüleme hangisidir?',
+    opts: ['Kontrastsız beyin BT', 'Kontrastlı beyin MRG', 'Elektroensefalografi (EEG)', 'Servikal röntgen'],
+    ans: 0,
+    pearl: 'Subaraknoid kanama (SAK) şüphesinde ilk basamak tanı aracı kontrastsız beyin BT’dir.'
+  },
+  {
+    branch: 'Kardiyoloji',
+    q: 'İnferiyor MI (D2, D3, aVF ST elevasyonu) olan hastada hipotansiyon, juguler venöz dolgunluk ve temiz akciğer sesleri varsa hangi ilaçtan kaçınılmalıdır?',
+    opts: ['Nitratlar (Nitrogliserin)', 'Aspirin', 'İzotonik sıvı yüklemesi', 'Oksijen (hipoksi varsa)'],
+    ans: 0,
+    pearl: 'Sağ ventrikül MI ön yük (preload) bağımlıdır; nitratlar ani ve derin hipotansiyona yol açabilir.'
+  },
+  {
+    branch: 'Kardiyoloji',
+    q: 'Hipotansiyon, juguler venöz dolgunluk ve kalp seslerinin derinden gelmesi (Beck triadı) hangi acil durumun klasik tablosudur?',
+    opts: ['Kardiyak tamponad', 'Aort stenozu', 'İnfektif endokardit', 'Mitral yetmezlik'],
+    ans: 0,
+    pearl: 'Kardiyak tamponadda perikardiyal sıvı kalbin doluşunu engeller; acil perikardiyosentez hayat kurtarır.'
+  },
+  {
+    branch: 'Acil Tıp',
+    q: 'Tansiyon pnömotoraks kliniği (hipotansiyon, trakea deviasyonu, tek taraflı solunum sesi yokluğu) olan hastada ilk müdahale nedir?',
+    opts: ['Grafiyi beklemeden acil iğne dekompresyonu', 'PA akciğer grafisi çektirmek', 'Toraks BT istemek', 'Nebülize salbutamol başlamak'],
+    ans: 0,
+    pearl: 'Tansiyon pnömotoraks klinik bir tanıdır; görüntüleme için vakit kaybedilmeden dekompresyon yapılır.'
+  },
+  {
+    branch: 'Acil Tıp',
+    q: 'Anafilaksi tablosundaki hastada hayat kurtarıcı ilk basamak ve en öncelikli tedavi hangisidir?',
+    opts: ['İntramüsküler (IM) Adrenalin', 'IV Antihistaminik', 'Oral kortikosteroid', 'İnhale ipratropium'],
+    ans: 0,
+    pearl: 'Anafilakside ilk ilaç uyluk anterolateraline uygulanan IM adrenalindir; antihistaminik ve steroid ikincildir.'
+  },
+  {
+    branch: 'Toksikoloji',
+    q: 'Yüksek doz parasetamol (asetaminofen) zehirlenmesinde hepatotoksisiteyi önleyen spesifik antidot hangisidir?',
+    opts: ['N-asetilsistein (NAC)', 'Flumazenil', 'Nalokson', 'Atropin'],
+    ans: 0,
+    pearl: 'N-asetilsistein glutatyon depolarını yenileyerek toksik NAPQI metabolitinin karaciğere zarar vermesini önler.'
+  },
+  {
+    branch: 'Toksikoloji',
+    q: 'Organofosfat (böcek ilacı) zehirlenmesinde aşırı sekresyon, bronkore ve bradikardi gibi muskarinik bulguları geri çeviren ilk ilaç nedir?',
+    opts: ['Atropin', 'Nalokson', 'Glukagon', 'Kalsiyum glukonat'],
+    ans: 0,
+    pearl: 'Atropin muskarinik reseptörleri bloke ederek özellikle ölümcül bronkoreyi kurutur.'
+  },
+  {
+    branch: 'Genel Cerrahi',
+    q: 'Sağ üst kadran palpasyonu sırasında derin inspiryumun ağrı nedeniyle aniden kesilmesi hangi bulgudur?',
+    opts: ['Murphy bulgusu', 'Rovsing bulgusu', 'Psoas bulgusu', 'Cullen bulgusu'],
+    ans: 0,
+    pearl: 'Murphy bulgusu akut kolesistit için karakteristiktir.'
+  },
+  {
+    branch: 'Genel Cerrahi',
+    q: 'Peptik ülser perforasyonu şüphesinde ayakta direkt karın grafisinde (ADKG) en tipik bulgu hangisidir?',
+    opts: ['Diyafram altında serbest hava', 'Hava-sıvı seviyeleri', 'Kahve çekirdeği işareti', 'Kalsifiye safra taşı'],
+    ans: 0,
+    pearl: 'İçi boş organ perforasyonunda periton boşluğuna kaçan gaz diyafram kubbesi altında hilal şeklinde görülür.'
+  },
+  {
+    branch: 'Pediatri',
+    q: '10 aylık bebekte aralıklı şiddetli karın ağrısı atakları ve "çilek jölesi" kıvamında kanlı-mukuslu dışkılama hangi tanıyı düşündürür?',
+    opts: ['İntususepsiyon (İnvajinasyon)', 'Pilor stenozu', 'Akut gastroenterit', 'Hirschsprung hastalığı'],
+    ans: 0,
+    pearl: 'İntususepsiyon süt çocukluğunda bağırsak tıkanıklığının sık nedenidir; USG’de hedef (target) işareti görülür.'
+  },
+  {
+    branch: 'Pediatri',
+    q: 'Havlar tarzda öksürük, inspiratuar stridor ve boyun/akciğer grafisinde "çan kulesi (steeple)" işareti hangi hastalıkta görülür?',
+    opts: ['Krup (Akut laringotrakeobronşit)', 'Akut epiglottit', 'Bronşiolit', 'Boğmaca'],
+    ans: 0,
+    pearl: 'Krup çoğunlukla parainfluenza virüsüne bağlıdır ve subglottik daralma çan kulesi görüntüsü oluşturur.'
+  },
+  {
+    branch: 'Ortopedi',
+    q: 'Tibia kırığı sonrası alçı yapılan hastada pasif ayak parmağı germesiyle artan, analjeziklere yanıtsız orantısız ağrı neyi gösterir?',
+    opts: ['Akut kompartman sendromu', 'Normal kırık ağrısı', 'Yağ embolisi', 'Osteomiyelit'],
+    ans: 0,
+    pearl: 'Pasif germe ile orantısız ağrı kompartman sendromunun en erken ve önemli klinik bulgusudur; nabız kaybı geç bulgudur.'
+  },
+  {
+    branch: 'KBB',
+    q: 'Ani gelişen, alın kırışıklığının da silindiği tek taraflı periferik fasiyal paralizide (Bell paralizisi) temel medikal tedavi nedir?',
+    opts: ['Oral kortikosteroid (Prednizolon)', 'Tek başına antibiyotik', 'Acil cerrahi dekompresyon', 'Yalnızca B12 vitamini'],
+    ans: 0,
+    pearl: 'Bell paralizisinde ilk 72 saatte başlanan oral kortikosteroid tam iyileşme şansını belirgin artırır.'
+  },
+  {
+    branch: 'Dahiliye',
+    q: 'Diyabetik ketoasidoz (DKA) tedavisinde IV insülin infüzyonu başlamadan önce mutlaka görülmesi gereken kritik elektrolit hangisidir?',
+    opts: ['Potasyum (K+)', 'Kalsiyum (Ca2+)', 'Magnezyum (Mg2+)', 'Fosfor (P)'],
+    ans: 0,
+    pearl: 'İnsülin potasyumu hücre içine sokar; serum K+ < 3.3 mEq/L ise önce potasyum replasmanı yapılmadan insülin verilmez.'
+  },
+  {
+    branch: 'Dahiliye',
+    q: 'Warfarin aşırı dozuna bağlı hayatı tehdit eden aktif kanamada INR’yi en hızlı geri çeviren tedavi hangisidir?',
+    opts: ['4 faktörlü PCC + IV K vitamini', 'Sadece oral K vitamini', 'Protamin sülfat', 'Traneksamik asit tek başına'],
+    ans: 0,
+    pearl: 'Protrombin Kompleks Konsantresi (PCC) pıhtılaşma faktörlerini dakikalar içinde yerine koyar, IV K vitamini etkiyi kalıcı kılar.'
+  }
 ];
 
-function createDeck() {
-  const suits = ['♠','♥','♦','♣'];
-  const vals = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-  const d = [];
-  for (const s of suits) for (const v of vals) d.push({ s, v });
-  for (let i = d.length - 1; i > 0; i--) {
+let tusQuizSession = null;
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [d[i], d[j]] = [d[j], d[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return d;
+  return copy;
 }
 
-function renderCardHTML(card, idx = -1, held = false, clickable = false) {
-  const isRed = card.s === '♥' || card.s === '♦';
-  const onclick = clickable ? `onclick="togglePokerHold(${idx})"` : '';
-  return `<div class="p-card ${isRed ? 'red' : ''} ${held ? 'held' : ''}" ${onclick}>
-    <div>${card.v}</div>
-    <div style="text-align:center;font-size:15px;">${card.s}</div>
-    <div style="text-align:right;">${card.v}</div>
-    ${held ? '<span class="hold-tag">TUT</span>' : ''}
-  </div>`;
-}
-
-function bjScore(hand) {
-  let sum = 0, aces = 0;
-  for (const c of hand) {
-    if (['J','Q','K'].includes(c.v)) sum += 10;
-    else if (c.v === 'A') { sum += 11; aces++; }
-    else sum += Number(c.v);
-  }
-  while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-  return sum;
-}
-
-function openCasinoGame(scr, mode) {
-  scr.innerHTML = `
-    <div class="casino-tabs">
-      <div class="c-tab ${mode === 'blackjack' ? 'active' : ''}" onclick="openCasinoGame(document.getElementById('phoneScreen'), 'blackjack')">🃏 Blackjack 21</div>
-      <div class="c-tab ${mode === 'poker' ? 'active' : ''}" onclick="openCasinoGame(document.getElementById('phoneScreen'), 'poker')">♠️ Video Poker</div>
-      <div class="c-tab ${mode === 'horse' ? 'active' : ''}" onclick="openCasinoGame(document.getElementById('phoneScreen'), 'horse')">🏇 At Yarışı</div>
-    </div>
-    <div id="casinoBody" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div>`;
-  const cb = document.getElementById('casinoBody');
-
-  if (mode === 'blackjack') {
-    const pScore = bjScore(bjState.player);
-    const dScore = bjState.active ? '?' : bjScore(bjState.dealer);
-    cb.innerHTML = `
-      <div style="background:var(--bg-card);border:1.5px solid var(--border-subtle);border-radius:8px;padding:9px;">
-        <div style="font-size:11px;color:var(--accent-gold);font-weight:800;">KRUPİYE ELİ (${dScore})</div>
-        <div class="card-row">
-          ${bjState.dealer.map((c, idx) => (bjState.active && idx === 1) ? '<div class="p-card" style="background:#1c7ed6;color:#fff;justify-content:center;align-items:center;">?</div>' : renderCardHTML(c)).join('')}
-        </div>
-        <div style="font-size:11px;color:var(--accent-cyan);font-weight:800;margin-top:8px;">SENİN ELİN (${pScore})</div>
-        <div class="card-row">${bjState.player.map(c => renderCardHTML(c)).join('')}</div>
-        <div style="font-size:11.5px;color:#f1f3f5;text-align:center;margin-top:6px;">${bjState.msg}</div>
-      </div>`;
-    if (!bjState.active) {
-      addChoice(cb, '200₺ Bahisle Kart Dağıt', () => startBlackjack(200), 'success');
-      addChoice(cb, '500₺ Yüksek Bahisle Kart Dağıt', () => startBlackjack(500), 'danger');
-    } else {
-      addChoice(cb, 'Kart Çek (Hit)', () => bjHit(), 'success');
-      addChoice(cb, 'Kal (Stand — Krupiye Oynar)', () => bjStand());
-      if (bjState.player.length === 2 && state.money >= bjState.bet) {
-        addChoice(cb, `Bahsi 2x Katla (+${bjState.bet}₺ & Tek Kart)`, () => bjDouble(), 'purple');
-      }
-    }
-  }
-  else if (mode === 'poker') {
-    cb.innerHTML = `
-      <div style="background:var(--bg-card);border:1.5px solid var(--border-subtle);border-radius:8px;padding:9px;">
-        <div style="font-size:10px;color:var(--accent-gold);text-align:center;">J+ Çift (1x) • İki Çift (2x) • Üçlü (3x) • Kent/Floş (5-6x) • Full House (8x)</div>
-        <div class="card-row" style="margin:10px 0 16px 0;">
-          ${pkState.hand.map((c, i) => renderCardHTML(c, i, pkState.held[i], pkState.phase === 'draw')).join('')}
-        </div>
-        <div style="font-size:11.5px;color:#f1f3f5;text-align:center;">${pkState.msg}</div>
-      </div>`;
-    if (pkState.phase === 'deal') {
-      addChoice(cb, '250₺ Bahisle 5 Kart Dağıt', () => pokerDeal(250), 'success');
-      addChoice(cb, '600₺ Bahisle 5 Kart Dağıt', () => pokerDeal(600), 'danger');
-    } else {
-      addChoice(cb, 'Seçilmeyen Kartları Değiştir & Sonucu Gör', () => pokerDraw(), 'success');
-    }
-  }
-  else if (mode === 'horse') {
-    cb.innerHTML = `
-      <canvas id="raceCanvas" width="360" height="135"></canvas>
-      <div style="font-size:11.5px;color:var(--accent-gold);text-align:center;font-weight:700;">${hrState.msg}</div>`;
-    drawHorseTrack([16, 16, 16, 16]);
-    if (!hrState.running) {
-      HORSES.forEach((h, idx) => {
-        const sel = hrState.selectedHorse === idx ? ' [SEÇİLİ ✓]' : '';
-        addChoice(cb, `${h.name} (Oran: ${h.odd}x)${sel}`, () => {
-          hrState.selectedHorse = idx;
-          openCasinoGame(document.getElementById('phoneScreen'), 'horse');
-        }, hrState.selectedHorse === idx ? 'purple' : '');
-      });
-      addChoice(cb, '300₺ Bahis Yatır & Yarışı Başlat!', () => startHorseRace(300), 'success');
-    }
-  }
-}
-
-function startBlackjack(bet) {
-  if (state.money < bet) { alert('Yetersiz bakiye!'); return; }
-  state.money -= bet; updateHud();
-  bjState.bet = bet; bjState.deck = createDeck();
-  bjState.player = [bjState.deck.pop(), bjState.deck.pop()];
-  bjState.dealer = [bjState.deck.pop(), bjState.deck.pop()];
-  bjState.active = true; bjState.msg = 'Karar senin: Kart Çek veya Kal!';
-  playSfx('card');
-  if (bjScore(bjState.player) === 21) { bjStand(); return; }
-  openCasinoGame(document.getElementById('phoneScreen'), 'blackjack');
-}
-
-function bjHit() {
-  bjState.player.push(bjState.deck.pop());
-  playSfx('card');
-  if (bjScore(bjState.player) > 21) {
-    bjState.active = false;
-    bjState.msg = `21'i Aştın (${bjScore(bjState.player)})! Krupiye kazandı.`;
-    state.stress = Math.min(100, state.stress + 5);
-    addTx('BetTıp Blackjack Kaybı', -bjState.bet, 'neg');
-    updateHud(); saveCareer();
-  }
-  openCasinoGame(document.getElementById('phoneScreen'), 'blackjack');
-}
-
-function bjDouble() {
-  state.money -= bjState.bet; bjState.bet *= 2; updateHud();
-  bjState.player.push(bjState.deck.pop()); playSfx('card');
-  if (bjScore(bjState.player) > 21) {
-    bjState.active = false;
-    bjState.msg = `2x Katladın ama 21'i aştın! (-${bjState.bet}₺)`;
-    addTx('BetTıp Blackjack Kaybı', -bjState.bet, 'neg');
-    saveCareer(); openCasinoGame(document.getElementById('phoneScreen'), 'blackjack');
-  } else bjStand();
-}
-
-function bjStand() {
-  bjState.active = false;
-  while (bjScore(bjState.dealer) < 17) bjState.dealer.push(bjState.deck.pop());
-  const ps = bjScore(bjState.player), ds = bjScore(bjState.dealer);
-  if (ds > 21 || ps > ds) {
-    const win = Math.round(bjState.bet * (ps === 21 && bjState.player.length === 2 ? 2.5 : 2));
-    state.money += win;
-    bjState.msg = `KAZANDIN! (${ps} vs ${ds}) +${win}₺ hesabına geçti!`;
-    addTx('BetTıp Blackjack Kazancı', win - bjState.bet, 'pos');
-    playSfx('coin');
-  } else if (ps === ds) {
-    state.money += bjState.bet;
-    bjState.msg = `BERABERE (${ps} - ${ds})! Bahsin iade edildi.`;
-  } else {
-    bjState.msg = `KRUPİYE KAZANDI (${ds} vs ${ps}).`;
-    addTx('BetTıp Blackjack Kaybı', -bjState.bet, 'neg');
-  }
-  updateHud(); saveCareer();
-  openCasinoGame(document.getElementById('phoneScreen'), 'blackjack');
-}
-
-function pokerDeal(bet) {
-  if (state.money < bet) { alert('Yetersiz bakiye!'); return; }
-  state.money -= bet; updateHud();
-  pkState.bet = bet; pkState.deck = createDeck();
-  pkState.hand = [pkState.deck.pop(), pkState.deck.pop(), pkState.deck.pop(), pkState.deck.pop(), pkState.deck.pop()];
-  pkState.held = [false,false,false,false,false];
-  pkState.phase = 'draw';
-  pkState.msg = 'Tutmak istediğin kartlara dokun, sonra diğerlerini değiştir!';
-  playSfx('card');
-  openCasinoGame(document.getElementById('phoneScreen'), 'poker');
-}
-
-function togglePokerHold(idx) {
-  if (pkState.phase !== 'draw') return;
-  pkState.held[idx] = !pkState.held[idx];
-  playSfx('card');
-  openCasinoGame(document.getElementById('phoneScreen'), 'poker');
-}
-
-function pokerDraw() {
-  for (let i = 0; i < 5; i++) if (!pkState.held[i]) pkState.hand[i] = pkState.deck.pop();
-  pkState.phase = 'deal';
-  const mult = evaluatePokerHand(pkState.hand);
-  if (mult > 0) {
-    const prize = pkState.bet * mult;
-    state.money += prize;
-    pkState.msg = `TEBRİKLER! (${mult}x Ödeme) +${prize}₺ kazandın!`;
-    addTx('BetTıp Video Poker Kazancı', prize - pkState.bet, 'pos');
-    playSfx('coin');
-  } else {
-    pkState.msg = 'El eşleşmedi! Tekrar deneyebilirsin.';
-    addTx('BetTıp Video Poker Kaybı', -pkState.bet, 'neg');
-  }
-  updateHud(); saveCareer();
-  openCasinoGame(document.getElementById('phoneScreen'), 'poker');
-}
-
-function evaluatePokerHand(hand) {
-  const rankMap = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
-  const ranks = hand.map(c => rankMap[c.v]).sort((a,b) => a - b);
-  const suits = hand.map(c => c.s);
-  const isFlush = suits.every(s => s === suits[0]);
-  const isStraight = ranks.every((r, i) => i === 0 || r === ranks[i - 1] + 1);
-  const counts = {};
-  ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
-  const vals = Object.values(counts).sort((a,b) => b - a);
-  if (isFlush && isStraight) return 15;
-  if (vals[0] === 4) return 10;
-  if (vals[0] === 3 && vals[1] === 2) return 8;
-  if (isFlush) return 6;
-  if (isStraight) return 5;
-  if (vals[0] === 3) return 3;
-  if (vals[0] === 2 && vals[1] === 2) return 2;
-  if (vals[0] === 2) {
-    const pairRank = Number(Object.keys(counts).find(k => counts[k] === 2));
-    if (pairRank >= 11) return 1;
-  }
-  return 0;
-}
-
-function drawHorseTrack(posArr) {
-  const c = document.getElementById('raceCanvas');
-  if (!c) return;
-  const x = c.getContext('2d');
-  x.fillStyle = '#153821'; x.fillRect(0, 0, 360, 135);
-  x.fillStyle = '#1c4a2b';
-  for (let gx = 0; gx < 360; gx += 12) x.fillRect(gx, 0, 6, 135);
-  x.fillStyle = '#fff'; x.fillRect(326, 0, 4, 135);
-  HORSES.forEach((h, i) => {
-    const y = 14 + i * 30;
-    x.strokeStyle = 'rgba(255,255,255,0.28)';
-    x.beginPath(); x.moveTo(0, y + 22); x.lineTo(360, y + 22); x.stroke();
-    const px = Math.floor(posArr[i]);
-    const legOff = Math.floor(px / 4) % 2 === 0 ? 2 : -2;
-    x.fillStyle = h.color;
-    x.fillRect(px, y + 5, 22, 10); x.fillRect(px + 17, y - 1, 7, 8);
-    x.fillRect(px + 2, y + 15, 3, 5 + legOff); x.fillRect(px + 16, y + 15, 3, 5 - legOff);
-    x.fillStyle = '#111'; x.font = 'bold 9px monospace';
-    x.fillText(String(i + 1), px + 8, y + 13);
+function startTusMiniSession() {
+  const picked = shuffleArray(TUS_MINI_BANK).slice(0, 3).map(q => {
+    const indexed = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+    const shuffledOpts = shuffleArray(indexed);
+    return {
+      branch: q.branch,
+      q: q.q,
+      opts: shuffledOpts,
+      pearl: q.pearl
+    };
   });
+  tusQuizSession = {
+    questions: picked,
+    idx: 0,
+    correct: 0,
+    answered: false,
+    lastWasCorrect: false,
+    selectedIdx: -1,
+    finished: false
+  };
+  renderTusQuizApp(document.getElementById('phoneScreen'));
 }
 
-function startHorseRace(bet) {
-  if (hrState.running) return;
-  if (state.money < bet) { alert('Yetersiz bakiye!'); return; }
-  state.money -= bet; updateHud();
-  hrState.running = true; hrState.msg = 'YARIŞ BAŞLADI! Atlar son düzlüğe giriyor...';
-  openCasinoGame(document.getElementById('phoneScreen'), 'horse');
+function answerTusMini(optIdx) {
+  if (!tusQuizSession || tusQuizSession.answered || tusQuizSession.finished) return;
+  const cur = tusQuizSession.questions[tusQuizSession.idx];
+  const isOk = !!cur.opts[optIdx]?.isCorrect;
+  tusQuizSession.answered = true;
+  tusQuizSession.selectedIdx = optIdx;
+  tusQuizSession.lastWasCorrect = isOk;
+  if (isOk) {
+    tusQuizSession.correct++;
+    playSfx('coin');
+  } else {
+    playSfx('alarm');
+  }
+  renderTusQuizApp(document.getElementById('phoneScreen'));
+}
 
-  const pos = [16, 16, 16, 16];
-  const timer = setInterval(() => {
-    let winner = -1;
-    for (let i = 0; i < 4; i++) {
-      const baseSpd = i === 0 ? 3.4 : (i === 1 ? 3.1 : (i === 2 ? 2.9 : 2.7));
-      pos[i] += baseSpd + Math.random() * 4.2;
-      if (pos[i] >= 312 && winner === -1) winner = i;
+function nextTusMiniStep() {
+  if (!tusQuizSession) return;
+  if (tusQuizSession.idx + 1 < tusQuizSession.questions.length) {
+    tusQuizSession.idx++;
+    tusQuizSession.answered = false;
+    tusQuizSession.selectedIdx = -1;
+    renderTusQuizApp(document.getElementById('phoneScreen'));
+    return;
+  }
+
+  tusQuizSession.finished = true;
+  state.tusQuizLastDay = state.day;
+  const c = tusQuizSession.correct;
+  const tusGain = c === 3 ? 4 : c;
+  const moneyBonus = c === 3 ? 100 : 0;
+
+  if (tusGain > 0) state.tusScore += tusGain;
+  if (moneyBonus > 0) {
+    state.money += moneyBonus;
+    addTx('TUS Mini Test 3/3 Tam İsabet Primi', moneyBonus, 'pos');
+  }
+  updateHud();
+  saveCareer();
+  renderTusQuizApp(document.getElementById('phoneScreen'));
+}
+
+function renderTusQuizApp(scr) {
+  if (!scr) return;
+  const alreadyDoneToday = state.tusQuizLastDay === state.day && (!tusQuizSession || tusQuizSession.finished);
+
+  if (alreadyDoneToday && (!tusQuizSession || !tusQuizSession.finished)) {
+    scr.innerHTML = `
+      <div style="background:var(--bg-card);border:1.5px solid var(--accent-purple);border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:var(--font-pixel);font-size:11.5px;color:var(--accent-gold);font-weight:900;">TUS MİNİ TEST — GÜNLÜK DENEME</div>
+        <div style="font-size:12px;color:#dee2e6;line-height:1.45;">
+          Gün ${state.day} TUS Mini Testini tamamladın. Güncel TUS puanın: <strong style="color:var(--accent-purple);">${state.tusScore}</strong>.<br>
+          Yeni 3 soruluk set bir sonraki nöbet gününde açılır.
+        </div>
+      </div>`;
+    addChoice(scr, '🎓 Uzmanlık & TUS Kadrolarını Gör', () => openDrawer('tus'), 'purple');
+    return;
+  }
+
+  if (!tusQuizSession) {
+    scr.innerHTML = `
+      <div style="background:var(--bg-card);border:1.5px solid var(--accent-cyan);border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:var(--font-pixel);font-size:11.5px;color:var(--accent-cyan);font-weight:900;">TUS MİNİ TEST • GÜN ${state.day}</div>
+        <div style="font-size:12px;color:#dee2e6;line-height:1.45;">
+          Nöbet arasında 3 hızlı klinik TUS sorusu çöz:<br>
+          • Her doğru cevap: <strong>+1 TUS Puanı</strong><br>
+          • 3/3 Tam İsabet: <strong>+4 TUS Puanı & +100₺</strong><br>
+          • Her nöbet gününde 1 deneme hakkı
+        </div>
+        <div style="font-size:11px;color:var(--accent-gold);">Mevcut TUS Puanın: <strong>${state.tusScore}</strong></div>
+      </div>`;
+    addChoice(scr, '📚 3 Soruluk TUS Mini Testi Başlat', () => startTusMiniSession(), 'success');
+    return;
+  }
+
+  if (tusQuizSession.finished) {
+    const c = tusQuizSession.correct;
+    const tusGain = c === 3 ? 4 : c;
+    const bonusTxt = c === 3 ? ' + 100₺ Motivasyon Primi!' : '';
+    scr.innerHTML = `
+      <div style="background:var(--bg-card);border:1.5px solid ${c >= 2 ? 'var(--accent-green)' : 'var(--accent-gold)'};border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:var(--font-pixel);font-size:11.5px;color:var(--accent-gold);font-weight:900;">TEST TAMAMLANDI (${c}/3 DOĞRU)</div>
+        <div style="font-size:12px;color:#f1f3f5;line-height:1.45;">
+          Kazanılan TUS Puanı: <strong style="color:var(--accent-green);">+${tusGain} TUS${bonusTxt}</strong><br>
+          Yeni TUS Puanın: <strong style="color:var(--accent-purple);">${state.tusScore}</strong>
+        </div>
+      </div>`;
+    tusQuizSession = null;
+    addChoice(scr, '🎓 Uzmanlık Kadrolarını Kontrol Et', () => openDrawer('tus'), 'purple');
+    return;
+  }
+
+  const cur = tusQuizSession.questions[tusQuizSession.idx];
+  scr.innerHTML = `
+    <div style="background:var(--bg-card);border:1.5px solid var(--border-subtle);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-pixel);font-size:10px;color:var(--accent-cyan);font-weight:800;">
+        <span>SORU ${tusQuizSession.idx + 1}/3 • ${cur.branch.toUpperCase()}</span>
+        <span>DOĞRU: ${tusQuizSession.correct}</span>
+      </div>
+      <div style="font-size:12px;color:#f1f3f5;line-height:1.45;font-weight:600;">${cur.q}</div>
+    </div>`;
+
+  cur.opts.forEach((opt, i) => {
+    let cls = '';
+    let prefix = `${String.fromCharCode(65 + i)}) `;
+    if (tusQuizSession.answered) {
+      if (opt.isCorrect) { cls = 'success'; prefix = '✓ '; }
+      else if (i === tusQuizSession.selectedIdx) { cls = 'danger'; prefix = '✕ '; }
     }
-    drawHorseTrack(pos);
-    if (winner !== -1) {
-      clearInterval(timer);
-      hrState.running = false;
-      if (winner === hrState.selectedHorse) {
-        const prize = Math.round(bet * HORSES[winner].odd);
-        state.money += prize;
-        hrState.msg = `KAZANAN: ${HORSES[winner].name}! +${prize}₺ kazandın!`;
-        addTx(`BetTıp At Yarışı (${HORSES[winner].name})`, prize - bet, 'pos');
-        playSfx('coin');
-      } else {
-        hrState.msg = `Yarışı ${HORSES[winner].name} kazandı! Senin atın geride kaldı.`;
-        addTx('BetTıp At Yarışı Kaybı', -bet, 'neg');
-      }
-      updateHud(); saveCareer();
-      if (document.getElementById('raceCanvas')) openCasinoGame(document.getElementById('phoneScreen'), 'horse');
-    }
-  }, 55);
+    addChoice(scr, prefix + opt.text, () => answerTusMini(i), cls);
+  });
+
+  if (tusQuizSession.answered) {
+    const note = document.createElement('div');
+    note.style.cssText = `background:rgba(15,23,42,0.92);border-left:3px solid ${tusQuizSession.lastWasCorrect ? 'var(--accent-green)' : 'var(--accent-red)'};padding:8px 10px;border-radius:4px;font-size:11.5px;color:#dbe4ff;line-height:1.45;`;
+    note.innerHTML = `<strong>${tusQuizSession.lastWasCorrect ? 'Doğru!' : 'Yanlış!'}</strong> ${cur.pearl}`;
+    scr.appendChild(note);
+
+    const nextLabel = tusQuizSession.idx + 1 < tusQuizSession.questions.length ? 'Sonraki Soru ▸' : 'Sonucu ve TUS Puanını Gör ▸';
+    addChoice(scr, nextLabel, () => nextTusMiniStep(), 'purple');
+  }
 }
 
 /* --- 5. NÖBET SONU EPİKRİZ KARNESİ, ARAÇ SANAYİ/YAKIT & OTOBÜS 110 BPM CPR --- */
