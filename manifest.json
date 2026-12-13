@@ -1,7 +1,7 @@
 {
   "name": "Açılın Ben Doktorum!",
   "short_name": "Ben Doktorum",
-  "description": "16-Bit Piksel Acil Servis RPG, 340 Vaka, 8 Uzmanlık, Açık Dünya & PS5 Konsol",
+  "description": "16-Bit Piksel Acil Servis RPG, 440 Vaka, 8 Uzmanlık, Alerji-Duyarlı E-Reçete, Açık Dünya & PS5 Konsol",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
