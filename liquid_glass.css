@@ -1,6 +1,8 @@
+@charset "UTF-8";
+
 /* =========================================================================
-   LIQUID_GLASS.CSS â€” AÃ‡ILIN BEN DOKTORUM! Ä°Ã‡Ä°N Ã–ZEL SIVI CAM TEMASI
-   Saf CSS, sÄ±fÄ±r baÄŸÄ±mlÄ±lÄ±k, 60 FPS Canvas dostu optik cam katmanÄ±.
+   LIQUID_GLASS.CSS — AÇILIN BEN DOKTORUM! İÇİN ÖZEL SIVI CAM TEMASI
+   Saf CSS, sıfır bağımlılık, 60 FPS Canvas dostu optik cam katmanı.
    ========================================================================= */
 
 :root {
@@ -16,7 +18,7 @@
   --lg-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.32);
 }
 
-/* Arka plan camÄ±n arkasÄ±nda derinlik vermesi iÃ§in hafif ortam Ä±ÅŸÄ±ÄŸÄ± */
+/* Arka plan camın arkasında derinlik vermesi için hafif ortam ışığı */
 #app {
   background:
     radial-gradient(circle at 12% 10%, rgba(59, 201, 219, 0.14) 0%, transparent 42%),
@@ -59,7 +61,7 @@
   background: transparent !important;
 }
 
-/* ================= 2. TÃœM SIVI CAM BUTONLAR ================= */
+/* ================= 2. TÜM SIVI CAM BUTONLAR ================= */
 .icon-btn,
 .choice-btn,
 .act-btn,
@@ -82,7 +84,7 @@
   transition: transform 0.24s var(--lg-spring), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease !important;
 }
 
-/* Cam Ã¼st parlama Ã§izgisi + fare/parmak takip Ä±ÅŸÄ±ÄŸÄ± */
+/* Cam üst parlama çizgisi + fare/parmak takip ışığı */
 .icon-btn::after,
 .choice-btn::after,
 .act-btn::after,
@@ -123,7 +125,7 @@
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
 }
 
-/* SÄ±vÄ± esneme (squish) basma hissi */
+/* Sıvı esneme (squish) basma hissi */
 .icon-btn:active,
 .choice-btn:active,
 .act-btn:active,
@@ -137,7 +139,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 4px rgba(255, 255, 255, 0.22) !important;
 }
 
-/* ================= 3. RENKLÄ° CAM VARYANTLARI (TINTED GLASS) ================= */
+/* ================= 3. RENKLİ CAM VARYANTLARI (TINTED GLASS) ================= */
 .act-btn.active,
 .av-btn.active {
   background: linear-gradient(155deg, rgba(59, 201, 219, 0.30) 0%, rgba(59, 201, 219, 0.11) 100%) !important;
@@ -176,7 +178,7 @@
   color: #fff3bf !important;
 }
 
-/* ================= 4. SAHNE ROZETLERÄ° & HUD HAP TASARIMI ================= */
+/* ================= 4. SAHNE ROZETLERİ & HUD HAP TASARIMI ================= */
 .scene-tag,
 .clock-tag,
 .rank-tag,
@@ -191,7 +193,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* ================= 5. INPUT, TELEFON & KONSOL CAM KONTROLLERÄ° ================= */
+/* ================= 5. INPUT, TELEFON & KONSOL CAM KONTROLLERİ ================= */
 .pixel-input,
 .pixel-select,
 .chat-input-bar input {
@@ -233,7 +235,7 @@
   border-left-width: 3px !important;
 }
 
-/* AÃ§Ä±k DÃ¼nya & PS5 Konsol Cam Joystick ve Aksiyon TuÅŸlarÄ± */
+/* Açık Dünya & PS5 Konsol Cam Joystick ve Aksiyon Tuşları */
 #worldJoyWrap,
 #arcadeJoyBase {
   background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), rgba(15, 23, 42, 0.45)) !important;
@@ -262,7 +264,7 @@
 .btn-car {
   background: radial-gradient(circle at 30% 25%, rgba(255, 243, 191, 0.78), rgba(252, 196, 25, 0.52)) !important;
 }
-/* ================= MOBÄ°L ÃœST BAR (HUD) YATAY KAYDIRMA DÃœZELTMESÄ° ================= */
+/* ================= MOBİL ÜST BAR (HUD) YATAY KAYDIRMA DÜZELTMESİ ================= */
 #hud {
   display: flex !important;
   align-items: center !important;
@@ -284,7 +286,7 @@
   flex-shrink: 0 !important;
 }
 
-/* ================= MOBÄ°L GPU & AKICILIK OPTÄ°MÄ°ZASYONU (<= 959px) ================= */
+/* ================= MOBİL GPU & AKICILIK OPTİMİZASYONU (<= 959px) ================= */
 @media (max-width: 959px) {
   .card-box,
   .title-banner,
@@ -336,7 +338,7 @@
   }
 }
 
-/* Orta boy masaÃ¼stÃ¼ ekranlarda HUD kaydÄ±rma ipucu */
+/* Orta boy masaüstü ekranlarda HUD kaydırma ipucu */
 @media (min-width: 960px) and (max-width: 1280px) {
   #hud .icon-btn {
     padding: 4px 6px !important;
