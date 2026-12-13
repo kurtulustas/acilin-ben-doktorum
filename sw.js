@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acilin-ben-doktorum-v9-4';
+const CACHE_NAME = 'acilin-ben-doktorum-v9-5';
 const ASSETS = [
   './',
   './index.html',
