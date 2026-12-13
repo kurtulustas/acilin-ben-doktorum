@@ -1043,8 +1043,9 @@
 
   const origSetTab = window.setTab;
   window.setTab = function (tab) {
+    if (inShiftSummary || !state.currentPatient) return;
     // Vaka bittiyse alt sekmelere basılması "Sıradaki Hasta" butonunu silmesin
-    if (caseFinished && state.location === 'er' && state.warnings < 3 && !inShiftSummary) {
+    if (caseFinished && state.location === 'er' && state.warnings < 3) {
       ensureNextCaseButton();
       return;
     }
