@@ -15,6 +15,10 @@ window.addEventListener('blur', () => {
   Object.keys(keys).forEach(k => keys[k] = false);
   worldJoyVec.x = 0; worldJoyVec.y = 0;
   arcadeJoyVec.x = 0; arcadeJoyVec.y = 0;
+  const wk = document.getElementById('worldJoyKnob');
+  const ak = document.getElementById('arcadeJoyKnob');
+  if (wk) wk.style.transform = 'translate(0px, 0px)';
+  if (ak) ak.style.transform = 'translate(0px, 0px)';
 });
 
 window.addEventListener('keydown', e => {
@@ -209,17 +213,22 @@ function copyInviteCode() {
 }
 
 /* ================= KONSOL YÖNETİMİ & TAKIM SEÇİMİ ================= */
-let activeArcadeMode = null, arcadeIsCafeSession = false, arcadeAnimId = null;
+let activeArcadeMode = null, arcadeIsCafeSession = false, arcadePitchOnly = false, arcadeAnimId = null;
 
-function openConsole(defaultGame = 'fifa', isCafe = false) {
+function openConsole(defaultGame = 'fifa', isCafe = false, isPitchOnly = false) {
   closeDrawer();
   arcadeIsCafeSession = isCafe;
+  arcadePitchOnly = isPitchOnly;
   document.getElementById('consoleOverlay').classList.add('open');
   if (defaultGame === 'fifa') openTeamSelectModal();
   else launchConsoleGame(defaultGame);
 }
 
 function switchConsoleGame(mode) {
+  if (arcadePitchOnly && mode !== 'fifa') {
+    alert('Halı sahadasın! GTA 6, NFS ve Tekken 8 oynamak için İnternet Kafeye git veya evine PS5 + 4K Monitör kur.');
+    return;
+  }
   if (!arcadeIsCafeSession && (!state.assets.hasPs5 || !state.assets.hasMonitor)) {
     alert('Evde PS5 ve Monitör kurulu değil!'); return;
   }
@@ -229,7 +238,16 @@ function switchConsoleGame(mode) {
 function closeConsole() {
   if (arcadeAnimId) { cancelAnimationFrame(arcadeAnimId); arcadeAnimId = null; }
   activeArcadeMode = null;
+  arcadePitchOnly = false;
   arcadeJoyVec.x = 0; arcadeJoyVec.y = 0; keys['Space'] = false;
+  const ak = document.getElementById('arcadeJoyKnob');
+  if (ak) ak.style.transform = 'translate(0px, 0px)';
+  if (dataChannel) { try { dataChannel.close(); } catch (e) {} dataChannel = null; }
+  if (peerConn) { try { peerConn.close(); } catch (e) {} peerConn = null; }
+  isP2PHost = false;
+  remotePlayerInput = { x: 0, y: 0 };
+  const p2pSt = document.getElementById('p2pStatus');
+  if (p2pSt) { p2pSt.textContent = 'DURUM: Tek Oyunculu'; p2pSt.style.color = 'var(--accent-gold)'; }
   document.getElementById('teamSelectModal').classList.remove('show');
   document.getElementById('onlineInviteModal').classList.remove('show');
   document.getElementById('consoleOverlay').classList.remove('open');
@@ -288,6 +306,9 @@ function launchConsoleGame(mode) {
   x.clearRect(0, 0, c.width, c.height);
   x.fillStyle = '#090d16';
   x.fillRect(0, 0, c.width, c.height);
+
+  const invBtn = document.getElementById('btnConsoleInvite');
+  if (invBtn) invBtn.style.display = (mode === 'fifa') ? 'inline-flex' : 'none';
 
   if (mode === 'fifa') {
     document.getElementById('consoleTitle').textContent = `⚽ EA FC 27: ${selectedMyTeam.name} vs ${selectedOppTeam.name}`;
