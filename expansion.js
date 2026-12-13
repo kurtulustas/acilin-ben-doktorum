@@ -216,6 +216,14 @@
   let dialogueAutoPaused = false;
   let overlayOpenCount = 0;
 
+  window.clearSavedActivePatient = function () {
+    savedActivePatient = null;
+    savedTimeLeft = 0;
+    savedTimeTotal = 0;
+    caseFinished = false;
+    dialogueAutoPaused = false;
+  };
+
   const origCreateFresh = window.createFreshState;
   window.createFreshState = function () {
     inShiftSummary = false;
@@ -248,6 +256,7 @@
 
   function syncPatientAgeWithComplaint(p) {
     if (!p) return;
+    if (typeof p.name === 'string' && /\(\d+\s*(?:Aylık|Haftalık)\)/i.test(p.name)) return;
     const textToScan = [p.complaint, p.history, p.exam, p.targetReason].filter(Boolean).join(' ');
     let realAge = extractExplicitAge(textToScan);
 
@@ -811,7 +820,12 @@
       syncPatientAgeWithComplaint(resumed);
       state.currentPatient = resumed;
       const sceneTag = document.getElementById('sceneTag');
-      if (sceneTag) sceneTag.textContent = `${state.hospName.toUpperCase()} — ODA 1`;
+      const sp = SPECIALTIES[state.specialty] || SPECIALTIES.none;
+      if (sceneTag) {
+        sceneTag.textContent = state.specialty === 'none'
+          ? `${state.hospName.toUpperCase()} — ODA 1`
+          : `${sp.icon} ${sp.title.toUpperCase()} POLİKLİNİĞİ`;
+      }
       updateHud();
       saveCareer();
 
@@ -850,6 +864,8 @@
           state.currentPatient = picked;
           state.doorThreat = !!picked.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
           state.bribePending = !!picked.bribe;
+          state.bribeTakenThisCase = false;
+          state.internConsultedCase = false;
           updateHud(); saveCareer();
 
           const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
@@ -875,17 +891,27 @@
     startCaseTimer(state.currentPatient);
   };
 
-  /* --- 9. GERÇEK E-REÇETE & KAŞE SİSTEMİ --- */
+  /* --- 9. GERÇEK E-REÇETE, ALERJİ KONTROLÜ & KAŞE SİSTEMİ --- */
   const RX_DATABASE = [
     { key: 'Konjonktivit', drug: 'Moksifloksasin %0.5 Göz Damlası', dose: '3x1 Damla (7 Gün)' },
-    { key: 'Kostokondrit', drug: 'İbuprofen 400 mg Tablet + Lokal Jel', dose: '2x1 Tok Karnına' },
+    { key: 'Kostokondrit', drug: 'İbuprofen 400 mg Tablet + Lokal Jel', dose: '2x1 Tok Karnına', drugClass: 'nsaii',
+      safeAlt: { drug: 'Parasetamol 500 mg + Sıcak Kompres (Non-NSAİİ Analjezik)', dose: '3x1 Gerektiğinde' } },
     { key: 'Ürtiker',      drug: 'Setirizin 10 mg Antihistaminik', dose: '1x1 Akşam' },
     { key: 'Gerilim Tipi', drug: 'Parasetamol 500 mg + İstirahat', dose: '3x1 Gerektiğinde' },
-    { key: 'Burkulması',   drug: 'RICE + Elastik Bandaj + Diklofenak Jel', dose: '3x1 Topikal + Buz' },
+    { key: 'Burkulması',   drug: 'RICE + Elastik Bandaj + Diklofenak Jel', dose: '3x1 Topikal + Buz', drugClass: 'nsaii',
+      safeAlt: { drug: 'RICE + Elastik Bandaj + Parasetamol 500 mg (Non-NSAİİ Analjezik)', dose: '3x1 + Buz' } },
     { key: 'Gastroenterit',drug: 'Oral Rehidratasyon Sıvısı (ORS) + Probiyotik', dose: 'Bol Sıvı + 1x1 Saşe' },
-    { key: 'Rinosinüzit',  drug: 'Amoksisilin-Klavulanat 1000 mg + Nazal Yıkama', dose: '2x1 (10 Gün)' },
+    { key: 'Rinosinüzit',  drug: 'Amoksisilin-Klavulanat 1000 mg + Nazal Yıkama', dose: '2x1 (10 Gün)', drugClass: 'penisilin',
+      safeAlt: { drug: 'Azitromisin 500 mg + Nazal Yıkama (Makrolid — Beta-Laktamsız)', dose: '1x1 (3 Gün)' } },
     { key: 'Buşon',        drug: 'Gliserin Kulak Damlası (Buşon Yumuşatıcı)', dose: '3x3 Damla (5 Gün)' },
-    { key: 'Dispepsi',     drug: 'Pantoprazol 40 mg (PPI) + Reflü Diyeti', dose: '1x1 Sabah Aç' }
+    { key: 'Dispepsi',     drug: 'Pantoprazol 40 mg (PPI) + Reflü Diyeti', dose: '1x1 Sabah Aç' },
+    { key: 'Trigeminal',   drug: 'Karbamazepin 200 mg Tablet', dose: '2x1 Başlangıç Dozu' },
+    { key: 'Klavikula',    drug: 'Omuz Askısı (Velpeau) + Parasetamol 500 mg', dose: '3x1 + 3 Hafta Tespit' },
+    { key: 'Kızıl',        drug: 'Amoksisilin 50 mg/kg/gün Süspansiyon', dose: '2x1 (10 Gün)', drugClass: 'penisilin',
+      safeAlt: { drug: 'Azitromisin Süspansiyon (Makrolid — Beta-Laktamsız)', dose: '1x1 (5 Gün)' } },
+    { key: 'Otitis Media', drug: 'Amoksisilin-Klavulanat 1000 mg + Analjezik', dose: '2x1 (7 Gün)', drugClass: 'penisilin',
+      safeAlt: { drug: 'Azitromisin 500 mg + Analjezik (Makrolid — Beta-Laktamsız)', dose: '1x1 (3 Gün)' } },
+    { key: 'Anal Fissür',  drug: 'Sıcak Oturma Banyosu + Topikal Nitrogliserin %0.2 + Laksatif', dose: '2x1 Lokal + Lifli Diyet' }
   ];
 
   function getCorrectRxForPatient(p) {
@@ -896,12 +922,15 @@
   function openPrescriptionPad() {
     const p = state.currentPatient;
     if (!p || caseFinished) return;
+    const stampedCaseId = p.id;
     const body = openSidePanel('E-REÇETE & HEKİM KAŞESİ');
 
     const correctRx = getCorrectRxForPatient(p);
+    const hasConflictAllergy = !!(correctRx && correctRx.drugClass && p.allergyTag === correctRx.drugClass && correctRx.safeAlt);
     const pool = [...RX_DATABASE].sort(() => Math.random() - 0.5);
     const options = [];
     if (correctRx) options.push(correctRx);
+    if (hasConflictAllergy) options.push({ drug: correctRx.safeAlt.drug, dose: correctRx.safeAlt.dose, isSafeAlt: true });
     for (const item of pool) {
       if (options.length >= 4) break;
       if (!options.some(o => o.drug === item.drug)) options.push(item);
@@ -910,8 +939,15 @@
 
     let selectedDrug = options[0].drug;
     let selectedFreq = options[0].dose;
+    let stamping = false;
 
     function renderRx() {
+      const enabizHint = state.examDone?.enabiz
+        ? (p.allergyTag
+          ? `<div style="font-size:11px;color:#ff8787;background:rgba(201,42,42,0.16);border:1px solid rgba(255,107,107,0.5);border-radius:4px;padding:5px 8px;">⚠️ E-NABIZ ALERJİ UYARISI: ${escapeHtml(p.enabiz)}</div>`
+          : `<div style="font-size:11px;color:#51cf66;background:rgba(43,138,62,0.14);border:1px solid rgba(81,207,102,0.4);border-radius:4px;padding:5px 8px;">✓ E-Nabız kontrol edildi: İlaç alerjisi yok.</div>`)
+        : `<div style="font-size:11px;color:#fcc419;background:rgba(252,196,25,0.12);border:1px solid rgba(252,196,25,0.4);border-radius:4px;padding:5px 8px;">💡 İpucu: Reçete yazmadan önce Dosya sekmesinden E-Nabız alerji geçmişine bakman önerilir!</div>`;
+
       body.innerHTML = `
         <div class="rx-paper">
           <div class="rx-header">
@@ -919,19 +955,21 @@
             <span>GÜN ${state.day}</span>
           </div>
           <div style="font-size:11.5px;line-height:1.45;">
-            <strong>Hasta:</strong> ${p.name}<br>
-            <strong>Hekim:</strong> ${state.docName} (${SPECIALTIES[state.specialty].title})<br>
-            <strong>Seçili İlaç:</strong> <span style="color:#1864ab;font-weight:800;">${selectedDrug}</span><br>
-            <strong>Kullanım:</strong> ${selectedFreq}
+            <strong>Hasta:</strong> ${escapeHtml(p.name)}<br>
+            <strong>Hekim:</strong> ${escapeHtml(state.docName)} (${escapeHtml(SPECIALTIES[state.specialty].title)})<br>
+            <strong>Seçili İlaç:</strong> <span style="color:#1864ab;font-weight:800;">${escapeHtml(selectedDrug)}</span><br>
+            <strong>Kullanım:</strong> ${escapeHtml(selectedFreq)}
           </div>
-          <div id="rxStampVisual" class="rx-stamp" style="display:none;">KAŞELENDİ<br>${state.docName.slice(0, 18)}</div>
+          <div id="rxStampVisual" class="rx-stamp" style="display:none;">KAŞELENDİ<br>${escapeHtml(state.docName.slice(0, 18))}</div>
         </div>
+        ${enabizHint}
         <div style="font-size:11.5px;color:var(--accent-gold);font-weight:800;margin-top:4px;">1. UYGUN İLACI SEÇ:</div>
       `;
 
       options.forEach(opt => {
         const isSel = opt.drug === selectedDrug;
         addChoice(body, `${isSel ? '[SEÇİLİ]' : '[ ]'} ${opt.drug} (${opt.dose})`, () => {
+          if (stamping) return;
           selectedDrug = opt.drug;
           selectedFreq = opt.dose;
           renderRx();
@@ -943,18 +981,34 @@
       stampBtn.style.marginTop = '6px';
       stampBtn.textContent = 'REÇETEYİ KAŞELE & TABURCU ET';
       stampBtn.onclick = () => {
+        if (stamping) return;
+        stamping = true;
         playSfx('stamp');
         const stEl = document.getElementById('rxStampVisual');
         if (stEl) stEl.style.display = 'block';
         stampBtn.disabled = true;
 
         setTimeout(() => {
+          if (caseFinished || !state.currentPatient || state.currentPatient.id !== stampedCaseId) return;
           closeDrawer();
           if (p.correctAction !== 'discharge') {
             completeCase(false, `KRİTİK HATA! Yatması veya acil müdahale edilmesi gereken hastaya reçete yazıp eve gönderdin. (Tanı: ${p.targetReason})`);
             return;
           }
-          if (!correctRx || selectedDrug === correctRx.drug) {
+          const pickedObj = options.find(o => o.drug === selectedDrug);
+          if (hasConflictAllergy) {
+            if (pickedObj && pickedObj.isSafeAlt) {
+              state.stats.prescriptionsWritten++;
+              state.tusScore += 2;
+              state.money += 120;
+              addTx('E-Nabız Alerji Yakalama & Güvenli Reçete Bonusu', 120, 'pos');
+              completeCase(true, `MÜKEMMEL HEKİMLİK! E-Nabız ${p.allergyTag.toUpperCase()} alerjisini yakalayıp güvenli alternatifi (${selectedDrug}) yazdın! (+2 TUS & +120₺)`);
+            } else if (selectedDrug === correctRx.drug) {
+              completeCase(false, `KRİTİK ALERJİ HATASI! Hastanın E-Nabız kaydında ${p.allergyTag.toUpperCase()} ALERJİSİ vardı! Yazdığın ilaç (${selectedDrug}) şiddetli alerjik reaksiyona yol açtı! +1 İdari Uyarı.`);
+            } else {
+              completeCase(true, `Taburcu kararı doğru ama ilaç uyuşmadı. Eczacı alerji kaydını görüp (${correctRx.safeAlt.drug}) olarak düzeltti.`);
+            }
+          } else if (!correctRx || selectedDrug === correctRx.drug) {
             state.stats.prescriptionsWritten++;
             state.tusScore += 1;
             state.money += 80;
@@ -1020,7 +1074,7 @@
     if (state.stats.sahinBreakdowns >= 1) return { title: 'ŞAHİN\'LE SANAYİYE DÜŞEN NÖBETÇİ', sub: 'Gündüz sanayi ustası, gece Kırmızı Alan.' };
     if (state.specialty !== 'none') return { title: `${SPECIALTIES[state.specialty].title.toUpperCase()}`, sub: 'TUS bariyerini aştı, polikliniğin hâkimi.' };
     if (state.totalSaved >= 10) return { title: 'ACİL SERVİSİN DEMİRBAŞI', sub: 'Monitör ötmeden tanıyı koyuyor.' };
-    return { title: 'UYKUSUZ GECE NÖBETÇİSİ', sub: 'Elinde çay, karşısında 340 vaka.' };
+    return { title: 'UYKUSUZ GECE NÖBETÇİSİ', sub: `Elinde çay, karşısında ${ALL_CASES.length} vaka.` };
   }
 
   function openEpicrisisCard(mode = 'shift') {
@@ -1200,7 +1254,7 @@
 
     body.innerHTML = `
       <div class="clinic-banner">
-        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">${cl.name.toUpperCase()}</div>
+        <div style="font-family:var(--font-pixel);color:var(--accent-gold);font-size:12.5px;font-weight:900;">${escapeHtml(cl.name.toUpperCase())}</div>
         <div style="font-size:12px;color:var(--accent-cyan);font-weight:700;">Seviye ${cl.level}: ${tier.title}</div>
         <div style="font-size:12px;margin-top:4px;">
           • Nöbet Başı Brüt / Net Gelir: <strong style="color:#51cf66">+${perShift.toLocaleString('tr-TR')}₺ / +${netShift.toLocaleString('tr-TR')}₺</strong><br>
@@ -1527,6 +1581,14 @@
       }
     }
 
+    if (state.gameGear.proChair) {
+      state.stress = Math.max(0, state.stress - 10);
+    }
+
+    rollNewWeather();
+    origEndOfShift();
+
+    // Gelir ve giderleri bordro yattıktan SONRA uygula (TıpBorsa sıfırlama ile kira kaçırma açığı kapalı)
     const clinicIncome = calcClinicShiftIncome();
     if (clinicIncome > 0) {
       state.money += clinicIncome;
@@ -1544,13 +1606,8 @@
       state.money = Math.max(0, state.money - clinicUpkeep);
       addTx('Özel Klinik İşletme & Personel Gideri', -clinicUpkeep, 'neg');
     }
-
-    if (state.gameGear.proChair) {
-      state.stress = Math.max(0, state.stress - 10);
-    }
-
-    rollNewWeather();
-    origEndOfShift();
+    updateHud();
+    saveCareer();
 
     state.currentPatient = null;
     stopCaseTimer();
@@ -1561,9 +1618,8 @@
     if (clinicIncome > 0) extraLines.push(`• ${state.clinic.name}: +${clinicIncome.toLocaleString('tr-TR')}₺ (Gider: -${clinicUpkeep.toLocaleString('tr-TR')}₺)`);
     extraLines.push(`• Günlük Kira & Yaşam Gideri: -${livingCost}₺`);
 
-    const dlg = document.getElementById('dialogueText');
-    if (dlg) {
-      setTimeout(() => { dlg.textContent += '\n' + extraLines.join('\n'); }, 650);
+    if (typeof window.appendToSay === 'function') {
+      window.appendToSay(extraLines.join('\n'));
     }
 
     const panel = document.getElementById('subPanel');
