@@ -577,6 +577,7 @@ const TUS_MINI_BANK = [
 ];
 
 let tusQuizSession = null;
+window.resetTusMiniSession = function () { tusQuizSession = null; };
 
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -735,6 +736,8 @@ function renderTusQuizApp(scr) {
 
 /* --- 5. NÖBET SONU EPİKRİZ KARNESİ, ARAÇ SANAYİ/YAKIT & OTOBÜS 110 BPM CPR --- */
 function endOfShiftSummary() {
+  state.currentPatient = null;
+  if (typeof window.syncLocationUi === 'function') syncLocationUi();
   const cToday = state.dailyCorrect, wToday = state.dailyWrong;
   state.day++; state.hour = 20; state.seenToday = 0;
   state.dailyCorrect = 0; state.dailyWrong = 0;
@@ -802,6 +805,8 @@ function driveHomeWithCar() {
 }
 
 function startBusEmergency() {
+  state.currentPatient = null;
+  if (typeof window.syncLocationUi === 'function') syncLocationUi();
   playSfx('alarm');
   let compressions = 0;
   say('OTOBÜSTE PANİK!', '"DOKTOR VAR MI?! YOLCU YERE YIĞILDI, NABIZ YOK!" — Kalp masajı için ritmik bas (110 BPM)!', 'ACİL CPR', 't-red', 480);
