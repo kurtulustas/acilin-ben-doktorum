@@ -138,6 +138,11 @@
       border: 1px solid rgba(59, 201, 219, 0.45); border-radius: 4px; padding: 11px;
       display: flex; flex-direction: column; gap: 5px;
     }
+    .gameover-tip-box {
+      background: rgba(16, 28, 48, 0.92); border: 1px solid rgba(81, 207, 102, 0.45);
+      border-radius: 4px; padding: 9px 11px; margin-bottom: 6px;
+      font-size: 11.5px; color: #dbe4ff; line-height: 1.45;
+    }
     #epicrisisCanvas {
       width: 100%; border-radius: 4px; border: 1.5px solid var(--accent-cyan);
       background: #090d16; box-shadow: 0 6px 18px rgba(0,0,0,0.5);
@@ -192,8 +197,22 @@
 
   ensureExpansionState(state);
 
+  /* --- VAKA & VARDİYA AKIŞ KORUMA DEĞİŞKENLERİ --- */
+  let inShiftSummary = false;
+  let savedActivePatient = null;
+  let savedTimeLeft = 0;
+  let savedTimeTotal = 0;
+  let dialogueAutoPaused = false;
+  let overlayOpenCount = 0;
+
   const origCreateFresh = window.createFreshState;
   window.createFreshState = function () {
+    inShiftSummary = false;
+    savedActivePatient = null;
+    savedTimeLeft = 0;
+    savedTimeTotal = 0;
+    dialogueAutoPaused = false;
+    overlayOpenCount = 0;
     return ensureExpansionState(origCreateFresh());
   };
 
@@ -203,6 +222,46 @@
     if (ok) ensureExpansionState(state);
     return ok;
   };
+
+  /* --- HASTA YAŞI & ŞİKÂYET METNİ EŞİTLEME --- */
+  function extractExplicitAge(text) {
+    if (!text || typeof text !== 'string') return null;
+    const m = text.match(/\b(\d{1,3})\s*(?:yaşında|yaşındayım|yaşım|yaşta|yaştaki|yaş\b)/i);
+    if (m) {
+      const age = parseInt(m[1], 10);
+      if (age >= 1 && age <= 105) return age;
+    }
+    return null;
+  }
+
+  function syncPatientAgeWithComplaint(p) {
+    if (!p) return;
+    const textToScan = [p.complaint, p.history, p.exam, p.targetReason].filter(Boolean).join(' ');
+    let realAge = extractExplicitAge(textToScan);
+
+    // Dev Hücreli Arterit / Temporal Arterit gibi yaşa duyarlı vakalarda yaş <50 gelirse düzelt
+    if (!realAge && /dev\s+hücreli|temporal\s+arterit/i.test(textToScan)) {
+      const currentMatch = typeof p.name === 'string' ? p.name.match(/\((\d{1,3})\)/) : null;
+      const curAge = currentMatch ? parseInt(currentMatch[1], 10) : (typeof p.age === 'number' ? p.age : 0);
+      if (curAge > 0 && curAge < 55) realAge = 72;
+    }
+
+    if (realAge) {
+      if (typeof p.age !== 'undefined') p.age = realAge;
+      if (typeof p.name === 'string') {
+        if (/\(\d{1,3}\)/.test(p.name)) {
+          p.name = p.name.replace(/\(\d{1,3}\)/, `(${realAge})`);
+        }
+      }
+      const spEl = document.getElementById('dialogueSpeaker');
+      if (spEl && spEl.textContent && /\(\d{1,3}\)/.test(spEl.textContent)) {
+        const baseName = (p.name || '').split('(')[0].trim();
+        if (!baseName || spEl.textContent.includes(baseName)) {
+          spEl.textContent = spEl.textContent.replace(/\(\d{1,3}\)/, `(${realAge})`);
+        }
+      }
+    }
+  }
 
   /* --- 3. 5 AŞAMALI KARİYER HEDEFİ & BÜYÜK FİNAL SİSTEMİ --- */
   const CAREER_GOALS = [
@@ -320,12 +379,31 @@
     addChoice(body, 'Epikriz Kartını Görüntüle / Paylaş', () => openEpicrisisCard(state.finalReached ? 'victory' : 'shift'), 'purple');
   }
 
-  /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU --- */
+  /* --- 4. OPSİYONEL SÜRE BASKISI MOTORU (OTOMATİK DURAKLATMA & KORUMALI) --- */
   let caseTimerInterval = null;
   let caseTimeTotal = 0;
   let caseTimeLeft = 0;
   let caseTimerPaused = false;
   let lastBeepSec = -1;
+
+  function isOverlayVisibleInDom() {
+    const selectors = [
+      '#drawer', '#sideDrawer', '#sidePanel', '#drawerOverlay',
+      '#consoleModal', '#arcadeModal', '#modalOverlay', '#startScreen'
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      if (el.classList.contains('open') || el.classList.contains('show') || el.classList.contains('active')) {
+        return true;
+      }
+      const st = window.getComputedStyle(el);
+      if (st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05) {
+        if (el.offsetWidth > 0 && el.offsetHeight > 0) return true;
+      }
+    }
+    return false;
+  }
 
   function stopCaseTimer() {
     if (caseTimerInterval) {
@@ -350,9 +428,9 @@
   }
   window.getCaseRemainingRatio = getCaseRemainingRatio;
 
-  function startCaseTimer(patient) {
+  function startCaseTimer(patient, resumeLeft = null, resumeTotal = null) {
     stopCaseTimer();
-    if (!state.timePressure || !patient || state.location !== 'er') return;
+    if (inShiftSummary || !state.timePressure || !patient || state.location !== 'er' || state.warnings >= 3) return;
 
     const isHard = state.diff === 'hard';
     const baseDurations = {
@@ -360,8 +438,10 @@
       yellow: isHard ? 34 : 42,
       green: isHard ? 45 : 55
     };
-    caseTimeTotal = baseDurations[patient.triage] || 38;
-    caseTimeLeft = caseTimeTotal;
+    caseTimeTotal = (resumeTotal && resumeTotal > 0) ? resumeTotal : (baseDurations[patient.triage] || 38);
+    caseTimeLeft = (resumeLeft !== null && resumeLeft > 0) ? Math.min(resumeLeft, caseTimeTotal) : caseTimeTotal;
+    savedTimeTotal = caseTimeTotal;
+    savedTimeLeft = caseTimeLeft;
     lastBeepSec = -1;
 
     const wrap = document.getElementById('caseTimerWrap');
@@ -370,43 +450,67 @@
     if (!wrap || !fill || !label) return;
     wrap.style.display = 'block';
 
-    function renderTimerBar() {
+    function renderTimerBar(pausedNow) {
       const pct = Math.max(0, (caseTimeLeft / caseTimeTotal) * 100);
       fill.style.width = `${pct.toFixed(1)}%`;
       if (pct > 50) fill.style.background = 'linear-gradient(90deg, #22b8cf, #51cf66)';
       else if (pct > 25) fill.style.background = 'linear-gradient(90deg, #f59f00, #fcc419)';
       else fill.style.background = 'linear-gradient(90deg, #c92a2a, #ff6b6b)';
 
-      const pauseTxt = caseTimerPaused ? ' (DURAKLATILDI)' : '';
+      const pauseTxt = pausedNow ? ' (DURAKLATILDI)' : '';
       label.textContent = `SÜRE: ${Math.max(0, caseTimeLeft).toFixed(1)} sn${pauseTxt}`;
     }
 
-    renderTimerBar();
+    const initiallyPaused = caseTimerPaused || dialogueAutoPaused || overlayOpenCount > 0 || isOverlayVisibleInDom();
+    renderTimerBar(initiallyPaused);
 
     caseTimerInterval = setInterval(() => {
-      if (!state.timePressure || state.location !== 'er' || !state.currentPatient) {
+      if (inShiftSummary || !state.timePressure || !state.currentPatient || state.warnings >= 3) {
         stopCaseTimer();
         return;
       }
-      if (caseTimerPaused) {
-        renderTimerBar();
+      // Açık Dünya'ya çıkıldığında sayacı duraklatıp gizle ama kalan süreyi ve hastayı sakla
+      if (state.location !== 'er') {
+        savedTimeLeft = caseTimeLeft;
+        savedTimeTotal = caseTimeTotal;
+        stopCaseTimer();
         return;
       }
+
+      const pausedNow = caseTimerPaused || dialogueAutoPaused || overlayOpenCount > 0 || isOverlayVisibleInDom();
+      if (pausedNow) {
+        renderTimerBar(true);
+        return;
+      }
+
       caseTimeLeft -= 0.1;
+      savedTimeLeft = caseTimeLeft;
       const ceilSec = Math.ceil(caseTimeLeft);
       if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastBeepSec) {
         lastBeepSec = ceilSec;
         playBlip(740 + (5 - ceilSec) * 65, 'square', 0.04, 0.03);
       }
-      renderTimerBar();
+      renderTimerBar(false);
 
       if (caseTimeLeft <= 0) {
         const timedOutPatient = state.currentPatient;
         stopCaseTimer();
-        closeDrawer();
+        savedActivePatient = null;
+        savedTimeLeft = 0;
+        savedTimeTotal = 0;
+        if (typeof window.closeDrawer === 'function') closeDrawer();
         state.stats.timeouts++;
         playSfx('alarm');
-        completeCase(false, `SÜRE DOLDU! Kritik müdahale geciktiği için ${timedOutPatient.name} stabilize edilemedi. (Tanı: ${timedOutPatient.targetReason})`);
+
+        let timeoutMsg;
+        if (timedOutPatient.triage === 'green') {
+          timeoutMsg = `SÜRE DOLDU! ${timedOutPatient.name} (Yeşil Alan) uzun süre bekletildiği için söylenerek acili terk etti ve hasta haklarına şikâyet bıraktı. (Doğru Tanı: ${timedOutPatient.targetReason})`;
+        } else if (timedOutPatient.triage === 'yellow') {
+          timeoutMsg = `SÜRE DOLDU! ${timedOutPatient.name} (Sarı Alan) bekleme sırasında genel durumu kötüleştiği için nöbetçi ekip hastayı devraldı. (Doğru Tanı: ${timedOutPatient.targetReason})`;
+        } else {
+          timeoutMsg = `SÜRE DOLDU! Kritik müdahale geciktiği için ${timedOutPatient.name} (Kırmızı Alan) stabilize edilemedi! (Doğru Tanı: ${timedOutPatient.targetReason})`;
+        }
+        completeCase(false, timeoutMsg);
       }
     }, 100);
   }
@@ -520,6 +624,18 @@
       toast.id = 'achToast';
       document.body.appendChild(toast);
     }
+
+    // Game Over sonrası Rahat Mod tercih edildiyse başlangıç ekranında otomatik seç
+    if (localStorage.getItem('abd_prefer_relaxed') === '1') {
+      localStorage.removeItem('abd_prefer_relaxed');
+      state.timePressure = false;
+      setTimeout(() => {
+        const btns = Array.from(document.querySelectorAll('button'));
+        const relaxedBtn = btns.find(b => /Rahat Mod/i.test(b.textContent || ''));
+        if (relaxedBtn) relaxedBtn.click();
+      }, 80);
+    }
+
     updateWeatherTag();
     updateCoinsDisplay();
     updateCareerGoalBar();
@@ -666,15 +782,36 @@
     updateCareerGoalBar();
   };
 
-  /* --- 8. YAĞMURLU GECE TRAVMA & KRİZ GECESİ --- */
+  /* --- 8. YAĞMURLU GECE TRAVMA, AÇIK DÜNYA KORUMASI & YAŞ EŞİTLEME --- */
   const origNextPatient = window.nextPatient;
   window.nextPatient = function () {
     stopCaseTimer();
+    inShiftSummary = false;
+    dialogueAutoPaused = false;
+
+    // Açık Dünya'ya çıkıp vaka bitmeden geri dönüldüyse aynı hastaya kaldığı yerden devam et
+    if (savedActivePatient && state.location === 'er' && state.warnings < 3) {
+      const resumed = savedActivePatient;
+      syncPatientAgeWithComplaint(resumed);
+      state.currentPatient = resumed;
+      updateHud();
+      saveCareer();
+
+      const badgeMap = { red: ['KIRMIZI ALAN', 't-red'], yellow: ['SARI ALAN', 't-yellow'], green: ['YEŞİL ALAN', 't-green'] };
+      const [bt, bc] = badgeMap[resumed.triage] || ['ACİL', 't-yellow'];
+      say(resumed.name, `"${resumed.complaint}"\n(Acile geri döndün; bıraktığın hastanın muayenesi kaldığı yerden devam ediyor.)`, bt, bc, resumed.pitch);
+      setTab('talk');
+      startCaseTimer(resumed, savedTimeLeft > 1 ? savedTimeLeft : null, savedTimeTotal > 0 ? savedTimeTotal : null);
+      return;
+    }
+
     origNextPatient();
     updateWeatherTag();
     updateCareerGoalBar();
     const p = state.currentPatient;
-    if (!p || state.location !== 'er' || state.warnings >= 3) return;
+    if (!p || state.location !== 'er' || state.warnings >= 3 || inShiftSummary) return;
+
+    syncPatientAgeWithComplaint(p);
 
     const crisis = getCrisisNightInfo(state.day);
     const wMeta = WEATHER_META[state.weather];
@@ -690,6 +827,7 @@
           const picked = tPool[Math.floor(Math.random() * tPool.length)];
           if (state.usedCaseIds[state.usedCaseIds.length - 1] === p.id) state.usedCaseIds.pop();
           if (!state.usedCaseIds.includes(picked.id)) state.usedCaseIds.push(picked.id);
+          syncPatientAgeWithComplaint(picked);
           state.currentPatient = picked;
           state.doorThreat = !!picked.doorThreat || (state.diff === 'hard' && Math.random() < 0.18);
           state.bribePending = !!picked.bribe;
@@ -712,6 +850,9 @@
       setTab('talk');
     }
 
+    savedActivePatient = state.currentPatient;
+    savedTimeLeft = 0;
+    savedTimeTotal = 0;
     startCaseTimer(state.currentPatient);
   };
 
@@ -813,6 +954,7 @@
 
   const origSetTab = window.setTab;
   window.setTab = function (tab) {
+    if (tab !== 'talk') dialogueAutoPaused = false;
     origSetTab(tab);
     if (tab === 'decide') {
       const panel = document.getElementById('subPanel');
@@ -1149,6 +1291,8 @@
   /* --- 13. MEVCUT FONKSİYONLARA GÜVENLİ BAĞLANTILAR (HOOKS) --- */
   const origOpenDrawer = window.openDrawer;
   window.openDrawer = function (type) {
+    overlayOpenCount = Math.max(1, overlayOpenCount + 1);
+    setCaseTimerPaused(true);
     if (type === 'clinic') { renderClinicDrawer(); return; }
     if (type === 'achievements') { renderAchievementsDrawer(); return; }
     if (type === 'arcadeShop') { renderArcadeShopDrawer(); return; }
@@ -1156,18 +1300,87 @@
     origOpenDrawer(type);
   };
 
+  if (typeof window.openSidePanel === 'function') {
+    const origOpenSidePanel = window.openSidePanel;
+    window.openSidePanel = function () {
+      overlayOpenCount = Math.max(1, overlayOpenCount + 1);
+      setCaseTimerPaused(true);
+      return origOpenSidePanel.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.closeDrawer === 'function') {
+    const origCloseDrawer = window.closeDrawer;
+    window.closeDrawer = function () {
+      const res = origCloseDrawer.apply(this, arguments);
+      overlayOpenCount = 0;
+      setCaseTimerPaused(false);
+      return res;
+    };
+  }
+
   const origSay = window.say;
   window.say = function (speaker, text, badgeText, badgeClass, pitch) {
-    origSay(speaker, text, badgeText, badgeClass, pitch);
+    let fixedSpeaker = speaker;
+    // Şikâyet metnindeki gerçek yaşı hasta başlığıyla eşitle
+    const explicitAge = extractExplicitAge(text);
+    if (explicitAge && typeof fixedSpeaker === 'string' && /\(\d{1,3}\)/.test(fixedSpeaker)) {
+      fixedSpeaker = fixedSpeaker.replace(/\(\d{1,3}\)/, `(${explicitAge})`);
+      if (state.currentPatient) syncPatientAgeWithComplaint(state.currentPatient);
+    }
+
+    // İntörn / Konsültasyon / Süpervizyon diyaloğu açıkken sayacı duraklat
+    const spStr = String(fixedSpeaker || '').toUpperCase();
+    const bgStr = String(badgeText || '').toUpperCase();
+    if (/İNTÖRN|BERK|KONSÜLTASYON|UZMAN İPUCU|SÜPERVİZYON/.test(spStr + ' ' + bgStr)) {
+      dialogueAutoPaused = true;
+    } else if (/KIRMIZI ALAN|SARI ALAN|YEŞİL ALAN/.test(bgStr)) {
+      dialogueAutoPaused = false;
+    }
+
+    if (/NÖBET SONU|VARDİYA ÖZET|MESLEKTEN MEN|OYUN BİTTİ/.test(spStr + ' ' + bgStr)) {
+      stopCaseTimer();
+    }
+
+    origSay(fixedSpeaker, text, badgeText, badgeClass, pitch);
+
     if (badgeText === 'ONURLU') { state.stats.bribesRefused++; checkAchievements(); }
-    else if (badgeText === 'GÜVENLİ' && String(speaker).includes('GÜVENLİK')) { state.stats.whiteCodes++; checkAchievements(); }
+    else if (badgeText === 'GÜVENLİ' && String(fixedSpeaker).includes('GÜVENLİK')) { state.stats.whiteCodes++; checkAchievements(); }
     else if (badgeText === 'ARIZA' && state.assets.car.includes('Şahin')) { state.stats.sahinBreakdowns++; checkAchievements(); }
   };
+
+  function injectGameOverModeOptions() {
+    const panel = document.getElementById('subPanel');
+    if (!panel || document.getElementById('gameOverModeBox')) return;
+
+    const tip = document.createElement('div');
+    tip.id = 'gameOverModeBox';
+    tip.className = 'gameover-tip-box';
+    tip.innerHTML = state.timePressure
+      ? '<strong>İpucu:</strong> Süre baskısı fazla hızlı geldiyse <strong>Rahat Mod (Süresiz)</strong> ile vakaları acele etmeden inceleyebilirsin.'
+      : 'Başlangıç ekranına dönerek zorluk seviyesini veya oyun modunu değiştirebilirsin.';
+    panel.prepend(tip);
+
+    if (state.timePressure) {
+      addChoice(panel, 'Rahat Mod (Süresiz) ile Başlangıç Ekranına Dön', () => {
+        localStorage.setItem('abd_prefer_relaxed', '1');
+        window.location.reload();
+      }, 'success');
+    }
+    addChoice(panel, 'Başlangıç Ekranına Dön (Mod & Zorluk Seç)', () => {
+      window.location.reload();
+    }, 'purple');
+  }
 
   const origCompleteCase = window.completeCase;
   window.completeCase = function (success, msg) {
     const ratio = getCaseRemainingRatio();
     stopCaseTimer();
+    savedActivePatient = null;
+    savedTimeLeft = 0;
+    savedTimeTotal = 0;
+    dialogueAutoPaused = false;
+
     let finalMsg = msg;
     if (success && state.timePressure && ratio >= 0.45) {
       state.money += 80;
@@ -1178,6 +1391,11 @@
     origCompleteCase(success, finalMsg);
     checkAchievements();
     checkCareerGoals();
+
+    if (state.warnings >= 3) {
+      stopCaseTimer();
+      setTimeout(injectGameOverModeOptions, 80);
+    }
   };
 
   const origBuyHomeGear = window.buyHomeGear;
@@ -1213,7 +1431,13 @@
 
   const origEndOfShift = window.endOfShiftSummary;
   window.endOfShiftSummary = function () {
+    inShiftSummary = true;
     stopCaseTimer();
+    savedActivePatient = null;
+    savedTimeLeft = 0;
+    savedTimeTotal = 0;
+    dialogueAutoPaused = false;
+
     ensureExpansionState(state);
     const finishedDay = state.day;
     const wrongBeforeReset = state.dailyWrong;
@@ -1257,6 +1481,11 @@
 
     rollNewWeather();
     origEndOfShift();
+
+    // Vardiya özeti ekranında hasta ve sayaç kesinlikle kapalı kalsın
+    state.currentPatient = null;
+    stopCaseTimer();
+    setTimeout(stopCaseTimer, 60);
 
     const extraLines = [];
     if (crisisBonus > 0) extraLines.push(`• Kriz Gecesi Başarı Primi: +${crisisBonus}₺ & +6 İtibar`);
@@ -1302,8 +1531,8 @@
 
     if (!state.timePressure) {
       stopCaseTimer();
-    } else if (state.location === 'er' && state.currentPatient && state.warnings < 3) {
-      startCaseTimer(state.currentPatient);
+    } else if (!inShiftSummary && state.location === 'er' && state.currentPatient && state.warnings < 3) {
+      startCaseTimer(state.currentPatient, savedTimeLeft > 1 ? savedTimeLeft : null, savedTimeTotal > 0 ? savedTimeTotal : null);
     }
 
     const el = document.getElementById('achToast');
