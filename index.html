@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AÇILIN BEN DOKTORUM! v9.2 — Tam Modüler Sürüm</title>
+<title>AÇILIN BEN DOKTORUM! v9.4 — Tam Modüler Sürüm</title>
 <meta name="description" content="16-Bit Piksel Klinik RPG, 340 Vaka, 8 Uzmanlık, Opsiyonel Süre Baskısı, Epikriz Kartı, Çift Para Birimi, Açık Dünya, TıpBank, WhatsDoc AI & PS5 Konsol. developer=kurtulustas">
 <meta name="google-site-verification" content="AKeruBLGf17BksbQr8yZK7gF_V6_fVkC0YeOyrRmZsY" />
 <style>
@@ -22,12 +22,11 @@
     --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     --font-pixel: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #06090f; color: var(--text-main); font-family: var(--font-ui); touch-action: manipulation; }
-  button, a, input, select, textarea { touch-action: manipulation; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  html, body { width: 100%; height: 100%; min-height: 100%; overflow: hidden; background: #06090f; color: var(--text-main); font-family: var(--font-ui); overscroll-behavior: none; }
   input, textarea, select { user-select: text; }
 
-  #app { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; background: var(--bg-main); display: flex; flex-direction: column; overflow: hidden; }
+  #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: auto; background: var(--bg-main); display: flex; flex-direction: column; overflow: hidden; }
   #workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
   #primaryCol { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
   #sideDrawer { display: none; background: #0d1320; border-left: 2px solid var(--border-subtle); flex-direction: column; overflow: hidden; }
@@ -166,16 +165,7 @@
   .chat-input-bar { display: flex; gap: 6px; margin-top: 6px; }
   .chat-input-bar input { flex: 1; background: #090d16; border: 1.5px solid var(--border-subtle); border-radius: 6px; color: #fff; padding: 8px 10px; font-size: 12.5px; outline: none; }
   .chat-send-btn { background: #1c7ed6; color: #fff; border: none; border-radius: 6px; padding: 0 14px; font-weight: 700; font-size: 12px; cursor: pointer; }
-
-  .casino-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-  .c-tab { padding: 7px 4px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); border-radius: 6px; color: #dee2e6; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
-  .c-tab.active { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(252,196,25,0.12); }
-  .card-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
-  .p-card { width: 46px; height: 64px; background: #f8f9fa; color: #111; border-radius: 6px; border: 2px solid #adb5bd; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 5px; font-family: var(--font-pixel); font-weight: 900; font-size: 13px; cursor: pointer; position: relative; }
-  .p-card.red { color: #e03131; }
-  .p-card.held { border-color: var(--accent-gold); box-shadow: 0 0 0 2px var(--accent-gold); transform: translateY(-4px); }
-  .p-card .hold-tag { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); font-size: 8.5px; background: var(--accent-gold); color: #000; padding: 1px 4px; border-radius: 3px; }
-  #raceCanvas, #mgCanvas, #zoomCanvas, #photoCanvas { width: 100%; background: #06090f; border: 1.5px solid var(--border-subtle); border-radius: 8px; image-rendering: pixelated; }
+  #mgCanvas, #zoomCanvas, #photoCanvas { width: 100%; background: #06090f; border: 1.5px solid var(--border-subtle); border-radius: 8px; image-rendering: pixelated; }
 
   /* FULLSCREEN TV CONSOLE OVERLAY */
   #consoleOverlay { display: none; position: fixed; inset: 0; z-index: 100; background: #05080f; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
@@ -212,22 +202,27 @@
   <meta name="apple-mobile-web-app-title" content="Ben Doktorum">
   <style>
     /* iOS PWA tam ekran, çift tık zoom engeli & alt boşluk düzeltmesi */
+    * {
+      touch-action: manipulation;
+    }
     html, body {
       width: 100%;
       height: 100%;
-      height: 100dvh;
+      min-height: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
       background: #06090f;
-      touch-action: manipulation;
+      overscroll-behavior: none;
     }
     #app {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
-      height: 100dvh;
+      height: auto;
       padding-bottom: 0;
       box-sizing: border-box;
       display: flex;
@@ -236,7 +231,6 @@
 
     /* MOBİL ÖZEL DÜZEN (Telefonlar için) */
     @media (max-width: 959px) {
-      /* 1. Üst barı 2 satıra böl: üstte para/gün/itibar, altta kaydırılabilir butonlar */
       #hud {
         height: auto !important;
         min-height: 0 !important;
@@ -270,7 +264,7 @@
         font-size: 11px;
       }
 
-      /* 2. Piksel sahneyi mobilde büyüt ve hava etiketini çakışmayacak yere al */
+      /* Piksel sahneyi mobilde büyüt ve hava etiketini çakışmayacak yere al */
       #sceneWrap {
         height: 33dvh !important;
         min-height: 205px !important;
@@ -296,7 +290,7 @@
         font-size: 8.5px !important;
       }
 
-      /* 3. Alt klinik alanı & sekme butonlarını ekranın en altına tam oturt */
+      /* Alt klinik alanı & sekme butonlarını ekranın en altına tam oturt */
       #bottomZone {
         flex: 1 1 auto !important;
         min-height: 0 !important;
@@ -343,7 +337,7 @@
   <div id="startScreen">
     <div class="start-container">
       <div class="title-banner">
-        <div class="title-badge">v9.2 • 340 VAKA • 8 UZMANLIK</div>
+        <div class="title-badge">v9.4 • 340 VAKA • 8 UZMANLIK</div>
         <h1 class="game-title">AÇILIN BEN DOKTORUM!</h1>
         <div class="game-sub">Gece Acil Nöbeti • E-Reçete & Beyaz Kod • Kendi Özel Kliniğini Kur • Açık Dünya & PS5</div>
       </div>
@@ -1810,6 +1804,16 @@ window.addEventListener('beforeinstallprompt', e => {
     startContainer.insertBefore(btn, document.querySelector('.dev-footer'));
   }
 });
+
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function (e) {
+  if (e.target && e.target.closest('button, a, input, textarea, select, label, summary, .app-icon, .team-card')) return;
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
 </script>
 </body>
 </html>
