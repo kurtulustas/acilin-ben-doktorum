@@ -210,19 +210,34 @@
 
     const dist = Math.abs(p1.x - p2.x);
     if (dist < 105 && Math.abs(p1.y - p2.y) < 55) {
-      const dmg = p1.comboStep === 2 ? 15 : 10;
-      p2.hp = Math.max(0, p2.hp - dmg);
-      p2.hurtFrame = 12;
-      p2.kbVx = (p2.x >= p1.x ? 1 : -1) * (p1.comboStep === 2 ? 9.5 : 5.5);
-      hdTk.hitStop = 4;
-      hdTk.shake = p1.comboStep === 2 ? 9 : 5;
-      hdTk.comboCount++;
-      hdTk.comboResetTimer = 75;
       const hx = (p1.x + p2.x) / 2;
       const hy = p2.y - 68;
-      spawnSparks(hdTk.particles, hx, hy, p1.comboStep === 2 ? '#fcc419' : '#3bc9db', 14);
-      hdTk.popups.push({ x: p2.x, y: p2.y - 108, text: `-${dmg}`, color: '#fcc419', life: 36 });
-      playBlip(p1.comboStep === 2 ? 190 : 280, 'square', 0.06, 0.06);
+      if (p2.invuln > 0) {
+        p1.kbVx = (p1.x >= p2.x ? 1 : -1) * 7.5;
+        spawnSparks(hdTk.particles, hx, hy, '#74c0fc', 10);
+        hdTk.popups.push({ x: p2.x, y: p2.y - 108, text: 'BLOK!', color: '#74c0fc', life: 28 });
+        playBlip(520, 'triangle', 0.04, 0.05);
+      } else {
+        const dmg = p1.comboStep === 2 ? 15 : 10;
+        p2.hp = Math.max(0, p2.hp - dmg);
+        p2.hurtFrame = 11;
+        p2.hitStreak = (p2.hitStreak || 0) + 1;
+        p2.kbVx = (p2.x >= p1.x ? 1 : -1) * (p1.comboStep === 2 ? 9.5 : 5.5);
+        hdTk.hitStop = 4;
+        hdTk.shake = p1.comboStep === 2 ? 9 : 5;
+        hdTk.comboCount++;
+        hdTk.comboResetTimer = 75;
+        spawnSparks(hdTk.particles, hx, hy, p1.comboStep === 2 ? '#fcc419' : '#3bc9db', 14);
+        hdTk.popups.push({ x: p2.x, y: p2.y - 108, text: `-${dmg}`, color: '#fcc419', life: 36 });
+        playBlip(p1.comboStep === 2 ? 190 : 280, 'square', 0.06, 0.06);
+        if (p2.hitStreak >= 3 && p2.hp > 0) {
+          p2.hitStreak = 0;
+          p2.invuln = 34;
+          p2.hurtFrame = 0;
+          p1.kbVx = (p1.x >= p2.x ? 1 : -1) * 10.5;
+          hdTk.popups.push({ x: p2.x, y: p2.y - 128, text: 'GARD KIRMA!', color: '#3bc9db', life: 36 });
+        }
+      }
     } else {
       playBlip(440, 'triangle', 0.03, 0.03);
     }
@@ -239,19 +254,34 @@
 
     const dist = Math.abs(p1.x - p2.x);
     if (dist < 126 && Math.abs(p1.y - p2.y) < 65) {
-      const dmg = 18;
-      p2.hp = Math.max(0, p2.hp - dmg);
-      p2.hurtFrame = 16;
-      p2.kbVx = (p2.x >= p1.x ? 1 : -1) * 12.5;
-      hdTk.hitStop = 6;
-      hdTk.shake = 12;
-      hdTk.comboCount++;
-      hdTk.comboResetTimer = 75;
       const hx = (p1.x + p2.x) / 2;
       const hy = p2.y - 54;
-      spawnSparks(hdTk.particles, hx, hy, '#ff922b', 22);
-      hdTk.popups.push({ x: p2.x, y: p2.y - 115, text: `KRİTİK -${dmg}!`, color: '#ff6b6b', life: 42 });
-      playBlip(145, 'sawtooth', 0.09, 0.07);
+      if (p2.invuln > 0) {
+        p1.kbVx = (p1.x >= p2.x ? 1 : -1) * 9.5;
+        spawnSparks(hdTk.particles, hx, hy, '#74c0fc', 12);
+        hdTk.popups.push({ x: p2.x, y: p2.y - 115, text: 'BLOK!', color: '#74c0fc', life: 30 });
+        playBlip(520, 'triangle', 0.04, 0.05);
+      } else {
+        const dmg = 18;
+        p2.hp = Math.max(0, p2.hp - dmg);
+        p2.hurtFrame = 14;
+        p2.hitStreak = (p2.hitStreak || 0) + 1;
+        p2.kbVx = (p2.x >= p1.x ? 1 : -1) * 12.5;
+        hdTk.hitStop = 6;
+        hdTk.shake = 12;
+        hdTk.comboCount++;
+        hdTk.comboResetTimer = 75;
+        spawnSparks(hdTk.particles, hx, hy, '#ff922b', 22);
+        hdTk.popups.push({ x: p2.x, y: p2.y - 115, text: `KRİTİK -${dmg}!`, color: '#ff6b6b', life: 42 });
+        playBlip(145, 'sawtooth', 0.09, 0.07);
+        if (p2.hitStreak >= 3 && p2.hp > 0) {
+          p2.hitStreak = 0;
+          p2.invuln = 34;
+          p2.hurtFrame = 0;
+          p1.kbVx = (p1.x >= p2.x ? 1 : -1) * 11;
+          hdTk.popups.push({ x: p2.x, y: p2.y - 135, text: 'GARD KIRMA!', color: '#3bc9db', life: 36 });
+        }
+      }
     } else {
       playBlip(360, 'triangle', 0.04, 0.03);
     }
@@ -351,7 +381,7 @@
     const MIN_DIST = 62;
     const tk = {
       p1: { x: 230, y: 372, vx: 0, kbVx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 0, comboStep: 0 },
-      p2: { x: 570, y: 372, vx: 0, kbVx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 45 },
+      p2: { x: 570, y: 372, vx: 0, kbVx: 0, vy: 0, hp: 100, dispHp: 100, attackType: null, attackFrame: 0, hurtFrame: 0, cd: 45, hitStreak: 0, invuln: 0 },
       wins: 0, koTimer: 0, hitStop: 0, shake: 0, comboCount: 0, comboResetTimer: 0,
       particles: [], popups: [], t: 0
     };
@@ -395,6 +425,7 @@
         if (Math.abs(f.kbVx) < 0.1) f.kbVx = 0;
         if (f.attackFrame > 0) f.attackFrame--;
         if (f.hurtFrame > 0) f.hurtFrame--;
+        if (f.invuln > 0) f.invuln--;
         if (f.cd > 0) f.cd--;
         f.dispHp += (f.hp - f.dispHp) * 0.08;
       });
@@ -635,7 +666,7 @@
       defs: [{ x: 460, y: 150, dir: 1, num: 4 }, { x: 560, y: 295, dir: -1, num: 5 }, { x: 640, y: 210, dir: 1, num: 3 }],
       ball: { x: 179, y: 330, z: 0, vx: 0, vy: 0, vz: 0, curve: 0 },
       ballTrail: [], confetti: [], netRipple: 0,
-      ballMode: 'dribble', myGoals: 0, oppGoals: 0, shots: 0, matchFrames: 90 * 40,
+      ballMode: 'dribble', myGoals: 0, oppGoals: 0, shots: 0, matchFrames: 90 * 40, idleFrames: 0,
       bannerText: '', bannerTimer: 0, t: 0
     };
     hdFifa = fs;
@@ -659,8 +690,24 @@
             life: 60 + Math.random() * 35
           });
         }
-      } else if (who === 'save') { fs.bannerText = 'KALECİ KURTARDI!'; fs.bannerTimer = 45; }
-      else if (who === 'block') { fs.bannerText = 'DEFANS BLOKLADI!'; fs.bannerTimer = 45; }
+      } else if (who === 'opp') {
+        fs.oppGoals++;
+        playSfx('alarm');
+        fs.bannerText = `KONTRATAK GOLÜ! ${selectedOppTeam.name}`;
+        fs.bannerTimer = 70;
+      } else if (who === 'save') {
+        if (Math.random() < 0.22) {
+          fs.oppGoals++; playSfx('alarm');
+          fs.bannerText = `KALECİ ÇIKARDI, KONTRADA GOL! (${selectedOppTeam.name})`;
+          fs.bannerTimer = 70;
+        } else { fs.bannerText = 'KALECİ KURTARDI!'; fs.bannerTimer = 45; }
+      } else if (who === 'block') {
+        if (Math.random() < 0.35) {
+          fs.oppGoals++; playSfx('alarm');
+          fs.bannerText = `DEFANS KAPTI, KONTRADA GOL! (${selectedOppTeam.name})`;
+          fs.bannerTimer = 70;
+        } else { fs.bannerText = 'DEFANS BLOKLADI!'; fs.bannerTimer = 45; }
+      }
     }
 
     function loop() {
@@ -686,8 +733,14 @@
         try { dataChannel.send(JSON.stringify({ type: 'input', data: { x: ix, y: iy } })); } catch (e) {}
       }
 
+      const isP2PClient = !!(dataChannel && dataChannel.readyState === 'open' && !isP2PHost);
+      if (!isP2PClient) {
       const activeP = fs.mates[fs.activeIdx];
       if (fs.ballMode === 'dribble') {
+        if (Math.abs(ix) < 0.1 && Math.abs(iy) < 0.1) {
+          fs.idleFrames++;
+          if (fs.idleFrames > 660) { fs.idleFrames = 0; kickoff('opp'); }
+        } else { fs.idleFrames = 0; }
         activeP.x = Math.max(45, Math.min(715, activeP.x + ix * 4.1));
         activeP.y = Math.max(42, Math.min(408, activeP.y + iy * 4.1));
         fs.ball.x = activeP.x + 14; fs.ball.y = activeP.y; fs.ball.z = 0;
@@ -740,8 +793,9 @@
         if (d.y > 365 || d.y < 85) d.dir *= -1;
       });
 
+      } // end !isP2PClient
       if (isP2PHost && dataChannel && dataChannel.readyState === 'open' && p2pTick % 2 === 0) {
-        try { dataChannel.send(JSON.stringify({ type: 'state', data: { mates: fs.mates, defs: fs.defs, keeper: fs.keeper, ball: fs.ball, myGoals: fs.myGoals, oppGoals: fs.oppGoals } })); } catch (e) {}
+        try { dataChannel.send(JSON.stringify({ type: 'state', data: { mates: fs.mates, defs: fs.defs, keeper: fs.keeper, ball: fs.ball, myGoals: fs.myGoals, oppGoals: fs.oppGoals, matchFrames: fs.matchFrames } })); } catch (e) {}
       }
 
       x.setTransform(1, 0, 0, 1, 0, 0);
@@ -826,14 +880,31 @@
   /* =======================================================================
      4. GTA 6: FAR KONİLERİ, POLİS ÇAKARI, NAMLU ALEVİ, DRİFT İZİ & RADAR
      ======================================================================= */
-  let hdGtaPlayer = null, hdGtaCar = null;
+  let hdGtaPlayer = null, hdGtaCar = null, hdGtaHitsBuilding = null;
 
   window.toggleGtaVehicle = function () {
     if (!hdGtaPlayer || !hdGtaCar) return;
     if (hdGtaPlayer.inCar) {
-      hdGtaPlayer.inCar = false;
-      hdGtaPlayer.x = hdGtaCar.x + 28;
-      hdGtaPlayer.y = hdGtaCar.y;
+      const offsets = [
+        [28, 0], [-28, 0], [0, 28], [0, -28],
+        [24, 24], [-24, 24], [24, -24], [-24, -24]
+      ];
+      let exitSpot = null;
+      for (const [ox, oy] of offsets) {
+        const tx = Math.max(40, Math.min(1960, hdGtaCar.x + ox));
+        const ty = Math.max(40, Math.min(1960, hdGtaCar.y + oy));
+        if (!hdGtaHitsBuilding || !hdGtaHitsBuilding(tx, ty, 13)) {
+          exitSpot = { x: tx, y: ty };
+          break;
+        }
+      }
+      if (exitSpot) {
+        hdGtaPlayer.inCar = false;
+        hdGtaPlayer.x = exitSpot.x;
+        hdGtaPlayer.y = exitSpot.y;
+      } else {
+        playBlip(150, 'square', 0.08);
+      }
     } else if (Math.hypot(hdGtaPlayer.x - hdGtaCar.x, hdGtaPlayer.y - hdGtaCar.y) < 58) {
       hdGtaPlayer.inCar = true;
     }
@@ -853,6 +924,7 @@
     function hitsBuilding(px, py, rad) {
       return buildings.some(b => px + rad > b.x && px - rad < b.x + b.w && py + rad > b.y && py - rad < b.y + b.h);
     }
+    hdGtaHitsBuilding = hitsBuilding;
 
     const player = { x: 635, y: 635, angle: 0, hp: 100, inCar: false, fireCd: 0, muzzleFlash: 0 };
     const car = { x: 635, y: 695, angle: 0, speed: 0 };
@@ -1199,7 +1271,13 @@
         t.z += speed * 0.82;
         if (t.z > 1.15) {
           t.z = 0.04;
-          t.lane = [-0.72, -0.24, 0.24, 0.72][Math.floor(Math.random() * 4)];
+          const allLanes = [-0.72, -0.24, 0.24, 0.72];
+          const nearBlocked = new Set(traffic.filter(o => o !== t && o.z < 0.34).map(o => o.lane));
+          // Her zaman en az 1 şeridi açık bırak (kaçışı olmayan duvar oluşmasın)
+          const safePool = nearBlocked.size >= 3
+            ? Array.from(nearBlocked)
+            : allLanes.filter(l => !nearBlocked.has(l));
+          t.lane = safePool[Math.floor(Math.random() * safePool.length)];
           t.passed = false;
         }
         const zp = Math.pow(t.z, 1.7);
