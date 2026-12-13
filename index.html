@@ -726,6 +726,7 @@ const WORLD_BUILDINGS = [
 ];
 
 function createFreshState() {
+  if (typeof window.resetTusMiniSession === 'function') window.resetTusMiniSession();
   return {
     docName: 'Dr. Acil Nöbetçi',
     hospName: 'Aydın Merkez Acil Eğitim Hast.',
@@ -875,6 +876,7 @@ function loadCareer() {
     if (typeof state.staffChattedToday !== 'object' || !state.staffChattedToday) state.staffChattedToday = {};
     state.internConsultedCase = false;
     state.bribeTakenThisCase = false;
+    if (typeof window.resetTusMiniSession === 'function') window.resetTusMiniSession();
     return true;
   } catch (e) { return false; }
 }
@@ -989,11 +991,16 @@ function triggerGameOver() {
 
 /* ================= MEKÂN BAZLI ALT SEKME SENKRONİZASYONU ================= */
 let lastSyncedLocation = null;
+let lastActionsVisible = null;
 function syncLocationUi() {
+  const showActions = state.location === 'er' && !!state.currentPatient && state.warnings < 3;
+  if (lastActionsVisible !== showActions) {
+    lastActionsVisible = showActions;
+    const actions = document.getElementById('mainActions');
+    if (actions) actions.style.display = showActions ? 'grid' : 'none';
+  }
   if (lastSyncedLocation === state.location) return;
   lastSyncedLocation = state.location;
-  const actions = document.getElementById('mainActions');
-  if (actions) actions.style.display = state.location === 'er' ? 'grid' : 'none';
   if (state.location !== 'er' && typeof window.stopCaseTimer === 'function') {
     window.stopCaseTimer();
   }
