@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acilin-ben-doktorum-v9-5';
+const CACHE_NAME = 'acilin-ben-doktorum-v10-0';
 const ASSETS = [
   './',
   './index.html',
@@ -35,8 +35,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        if (response && response.ok && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
         return response;
       })
       .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
