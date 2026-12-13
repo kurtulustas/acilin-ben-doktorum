@@ -158,7 +158,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Arkadaşı baygın halde getirdi; neredeyse hiç nefes almıyor ve dudakları morarmış!',
       vit: 'TA: 88/54 | Nabız: 56 | Solunum: 5/dk! | SpO2: %78!', exam: 'Bilinç kapalı, belirgin solunum depresyonu ve siyanoz.', pupil: 'İğne ucu (TOPLU İĞNE MİYOZİS)!',
       rad: 'Opioid Toksidromu (Koma + Bradipne + Miyozis)!', labs: 'Kan Gazı: pCO2 68 mmHg (Solunumsal asidoz).', hint: 'Opioid triadı! Hemen Nalokson müdahalesi uygula.' },
-    { diag: 'Klasik / Egzersiz Sıcak Çarpması (Heat Stroke)', triage: 'red', action: 'treat', mg: 'decon', treat: 'Hızlı Evaporatif Soğutma + Buz Paketi + IV Sıvı', srv: 'Acil Resüsitasyon', radType: 'brain', radTitle: 'VÜCUT ISIS & KLİNİK TAKİP',
+    { diag: 'Klasik / Egzersiz Sıcak Çarpması (Heat Stroke)', triage: 'red', action: 'treat', mg: 'decon', treat: 'Hızlı Evaporatif Soğutma + Buz Paketi + IV Sıvı', srv: 'Acil Resüsitasyon', radType: 'brain', radTitle: 'VÜCUT ISISI & KLİNİK TAKİP',
       comp: 'Aydın sıcağında öğlen tarlada çalışırken birden sayıklamaya başlayıp yere yığıldı!',
       vit: 'Ateş: 41.4°C! | TA: 86/50 | Nabız: 144 | SpO2: %94', exam: 'Cilt alev gibi sıcak ve kuru; belirgin deliryum/konfüzyon!', pupil: 'İzokorik.',
       rad: 'Santral sinir sistemi disfonksiyonu + >40.5°C hipertermi!', labs: 'CK: 8.400 | Kreatinin: 2.1 | Laktat: 4.8', hint: 'Ateş düşürücü (parasetamol) işe yaramaz! Hemen aktif fiziksel soğutma uygula.' }
@@ -412,7 +412,7 @@ const SPECIALTY_BLUEPRINTS = {
       comp: 'Bisikletten düşüp sol böğrümü çarptım, sol omzumun ucuna ağrı vuruyor ve başım dönüyor!',
       vit: 'TA: 80/48 | Nabız: 136', exam: 'Sol üst kadran hassasiyeti + Kehr bulgusu.', pupil: 'İzokorik.',
       rad: 'FAST USG: Batında bol serbest sıvı!', labs: 'Hb: 8.1 g/dL!', hint: 'Acil splenektomi için Genel Cerrahiye yatır.' },
-    { diag: 'Tromboze Eksternal Hemoroid', triage: 'yellow', action: 'treat', mg: 'decon', treat: 'Lokal Anestezi ile Trombüs Eksizyonu', srv: 'Genel Cerrahi', radType: 'leg', radTitle: 'ANAL MUAYENE',
+    { diag: 'Tromboze Eksternal Hemoroid', triage: 'yellow', action: 'treat', mg: 'decon', treat: 'Lokal Anestezi ile Trombüs Eksizyonu', srv: 'Genel Cerrahi', radType: 'abdomen', radTitle: 'ANAL MUAYENE',
       comp: 'Dünden beri makatımda aniden çıkan mor renkli çok ağrılı şişlik var!',
       vit: 'TA: 132/82 | Ateş: 36.7°C', exam: '1.5 cm gergin tromboze eksternal hemoroid.', pupil: 'İzokorik.',
       rad: 'Gerekmedi.', labs: 'Gerekmedi.', hint: 'İlk 72 saatte lokal eksizyon yap!' },
@@ -488,13 +488,16 @@ function buildAllCases() {
         else fn = allFirstNames[(idx + sIdx * 3) % allFirstNames.length];
         const ln = lastNames[(idx + v * 2 + sIdx) % lastNames.length];
 
-        // Gerçekçi E-Nabız alerji kaydı (reçetede aktif kontrol edilir)
+        // Gerçekçi E-Nabız alerji kaydı (reçetede aktif kontrol edilir; tek seçenekli acil tedavilerle çelişmez)
+        const txText = `${bp.treat || ''} ${bp.hint || ''}`.toLowerCase();
+        const usesNsaii = bp.action !== 'discharge' && /ibuprofen|diklofenak|nsaii|aspirin/i.test(txText);
+        const usesBetaLactam = bp.action !== 'discharge' && /penisilin|amoksisilin|seftriakson|sefazolin/i.test(txText);
         let allergyTag = null;
         let enabizText = 'Bilinen ilaç alerjisi yok.';
-        if (idx % 6 === 0) {
+        if (idx % 6 === 0 && !usesBetaLactam) {
           allergyTag = 'penisilin';
           enabizText = 'DİKKAT: PENİSİLİN / BETA-LAKTAM ALERJİSİ (Anafilaksi öyküsü)! Amoksisilin kontrendike!';
-        } else if (idx % 6 === 3) {
+        } else if (idx % 6 === 3 && !usesNsaii) {
           allergyTag = 'nsaii';
           enabizText = 'DİKKAT: NSAİİ (İbuprofen / Diklofenak) HASSASİYETİ & Mide Kanaması öyküsü!';
         }
@@ -634,6 +637,9 @@ function nextPatient() {
 }
 
 function setTab(tab) {
+  const p = state.currentPatient;
+  if (!p || state.location !== 'er' || state.warnings >= 3) return;
+
   state.tab = tab;
   ['tabTalk','tabExam','tabFile','tabDecide'].forEach(id => document.getElementById(id).classList.remove('active'));
   const map = { talk: 'tabTalk', exam: 'tabExam', file: 'tabFile', decide: 'tabDecide' };
@@ -641,8 +647,6 @@ function setTab(tab) {
 
   const panel = document.getElementById('subPanel');
   panel.innerHTML = '';
-  const p = state.currentPatient;
-  if (!p || state.location !== 'er' || state.warnings >= 3) return;
 
   if (tab === 'talk') {
     addChoice(panel, '💬 Şikâyeti Tekrar Dinle (Anamnez)', () => {
